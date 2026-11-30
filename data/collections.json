@@ -64,7 +64,7 @@
         "currency": "GBP"
       },
       "title": "FORGE DENIM JACKET",
-      "type": "OUTERWEAR STUDY",
+      "type": "MADE TO ORDER",
       "price": "£175.00",
       "model": "src/collections/placeholders/GLN_DENIM_JACKET.glb",
       "images": [
@@ -89,7 +89,8 @@
           "alt": "FORGE DENIM JACKET editorial at Shibuya Crossing in Japan, 2025"
         }
       ],
-      "description": "A temporary garment study used to establish the PIONEERS OF GREATNESS collection showroom. Final product story, materials and release details will replace this preview copy.",
+      "description": "FORGE, by PIONEERS OF GREATNESS. Made to order in your chosen size. Start your enquiry below; we will confirm availability, production time and delivery before your order is accepted.",
+      "specification": "DENIM JACKET · S–XL · FINAL MATERIAL, FIT AND CONSTRUCTION DETAILS TO BE CONFIRMED",
       "colours": ["BLACK"],
       "sizes": ["S", "M", "L", "XL"]
     },

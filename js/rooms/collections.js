@@ -100,13 +100,13 @@ export function initCollections() {
         });
     };
 
-    const buildSizes = (product) => {
+    const buildSizes = (product, selectedSize) => {
         sizeOptions.replaceChildren(...product.sizes.map((value) => {
             const button = document.createElement("button");
             button.type = "button";
             button.textContent = value;
             button.setAttribute("aria-label", `Select size ${value}`);
-            button.setAttribute("aria-pressed", "false");
+            button.setAttribute("aria-pressed", String(value === selectedSize));
             button.addEventListener("click", () => {
                 sizeOptions.querySelectorAll("button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
                 sizeFeedback.textContent = `SIZE ${value} SELECTED`;
@@ -115,16 +115,16 @@ export function initCollections() {
             });
             return button;
         }));
-        sizeFeedback.textContent = "CHOOSE YOUR SIZE";
+        sizeFeedback.textContent = selectedSize ? `SIZE ${selectedSize} SELECTED` : "CHOOSE YOUR SIZE";
     };
 
     const fillProduct = (index) => {
         const product = products[index];
         type.textContent = product.type;
         title.textContent = product.title;
-        order.product(product, orderSettings);
+        const selectedSize = order.product(product, orderSettings);
         description.textContent = product.description;
-        spec.textContent = `${product.colours.join(" / ")} · PLACEHOLDER MATERIAL AND CONSTRUCTION DETAILS`;
+        spec.textContent = `${product.colours.join(" / ")} · ${product.specification || "MATERIAL AND CONSTRUCTION DETAILS TO BE CONFIRMED"}`;
         imageCount = product.images?.length || placeholderTemplates.length;
         ensureImageSlots(imageCount);
         productImages.forEach((image, itemIndex) => {
@@ -144,7 +144,7 @@ export function initCollections() {
         imageIndicators.forEach((indicator, itemIndex) => { indicator.hidden = itemIndex >= imageCount; });
         imagePrevious.hidden = imageCount < 2;
         imageNext.hidden = imageCount < 2;
-        buildSizes(product);
+        buildSizes(product, selectedSize);
         setProductImage(0);
     };
 
@@ -234,7 +234,7 @@ export function initCollections() {
         togglePanel(name);
         if (openPanel === "enquiry") {
             drawer.scrollTop = 0;
-            (sizeOptions.querySelector('[aria-pressed="true"]') || sizeOptions.querySelector("button"))?.focus({ preventScroll: true });
+            order.focus();
         }
     }));
     back.addEventListener("click", (event) => {
