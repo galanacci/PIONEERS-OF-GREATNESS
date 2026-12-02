@@ -76,8 +76,7 @@
     .collections-product-placeholder { padding: 34px 18px; }
     .collections-placeholder-title { font-size: 22px; }
     .collections-placeholder-copy { font-size: 7px; }
-    .collections-image-previous { left: 14px; }
-    .collections-image-next { right: 14px; }
+    .collections-image-step { display: none; }
     .collections-image-indicators { bottom: 202px; }
     .collections-product-identity { bottom: 128px; width: calc(100% - 44px); }
     .collections-product-identity h2 { font-size: 16px; }
