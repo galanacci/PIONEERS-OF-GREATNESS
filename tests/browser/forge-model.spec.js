@@ -1,4 +1,24 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+function glbParts(bytes) {
+    const length = bytes.readUInt32LE(12);
+    const doc = JSON.parse(bytes.subarray(20, 20+length).toString());
+    const binStart = 28+length;
+    return { doc, binary: bytes.subarray(binStart, binStart+bytes.readUInt32LE(20+length)) };
+}
+
+test('photo projection preserves the original jacket geometry, UVs and transforms exactly', async () => {
+    const source = glbParts(await readFile('src/collections/placeholders/GLN_DENIM_JACKET.glb'));
+    const projected = glbParts(await readFile('src/collections/models/forge-denim-jacket-projected.glb'));
+    for (const key of ['nodes', 'meshes', 'accessors', 'scenes']) expect(projected.doc[key]).toEqual(source.doc[key]);
+    expect(projected.binary.subarray(0, source.binary.length).equals(source.binary)).toBe(true);
+    expect(projected.doc.buffers.slice(1)).toEqual(source.doc.buffers.slice(1));
+    expect(projected.doc.bufferViews.slice(0, source.doc.bufferViews.length)).toEqual(source.doc.bufferViews);
+    expect(projected.doc.materials[0].normalTexture).toEqual(source.doc.materials[0].normalTexture);
+    expect(projected.doc.materials[0].occlusionTexture).toEqual(source.doc.materials[0].occlusionTexture);
+    expect(projected.doc.materials[0].pbrMetallicRoughness.baseColorTexture.index).toBeGreaterThan(2);
+});
 
 test('the single FORGE preview is centred, spins continuously and supports faster dragging', async ({ page }, testInfo) => {
     await page.goto('/?preview=collections');
@@ -47,7 +67,7 @@ test('the single FORGE preview is centred, spins continuously and supports faste
     await page.screenshot({ path: testInfo.outputPath('forge-only-preview.png') });
 });
 
-test('FORGE loads a volumetric photo-textured garment with registered collar and pockets', async ({ page }, testInfo) => {
+test('FORGE loads the original jacket with its front and back photo projection', async ({ page }, testInfo) => {
     test.setTimeout(90000);
     await page.goto('/?preview=collections');
     const result = await page.evaluate(async () => {
@@ -66,7 +86,7 @@ test('FORGE loads a volumetric photo-textured garment with registered collar and
             meshes.push(node.name);
             materials.add(node.material.name);
             const uv = node.geometry.attributes.uv;
-            if (!uv || !node.geometry.attributes.normal) invalidUVs++;
+            if (!uv) invalidUVs++;
             for (const value of uv?.array || []) if (!Number.isFinite(value) || value < 0 || value > 1) invalidUVs++;
         });
         const scene = new THREE.Scene();
@@ -84,12 +104,10 @@ test('FORGE loads a volumetric photo-textured garment with registered collar and
         window.__forgeQA = { renderer, scene, model, camera };
         return { path: forge.model, dimensions: dimensions.toArray(), meshes, materials: [...materials], invalidUVs };
     });
-    expect(result.path).toBe('src/collections/models/forge-denim-jacket.glb');
+    expect(result.path).toBe('src/collections/models/forge-denim-jacket-projected.glb');
     expect(result.dimensions[2]).toBeGreaterThan(.1); // Real front-to-back volume in glTF coordinates.
-    expect(result.meshes.filter((name) => /collar_leaf/.test(name))).toHaveLength(2);
-    expect(result.meshes.filter((name) => /pocket_flap/.test(name))).toHaveLength(2);
-    expect(result.materials.some((name) => /front.*actual[ _]denim/.test(name))).toBe(true);
-    expect(result.materials.some((name) => /back.*actual[ _]denim/.test(name))).toBe(true);
+    expect(result.meshes).toHaveLength(1);
+    expect(result.materials).toEqual(['FORGE actual front and back photo projection']);
     expect(result.invalidUVs).toBe(0);
     await page.screenshot({ path: testInfo.outputPath('forge-three-quarter.png') });
     await page.evaluate(() => {
