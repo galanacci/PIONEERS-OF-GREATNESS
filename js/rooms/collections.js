@@ -138,9 +138,7 @@ export function initCollections() {
         type.textContent = product.type;
         title.textContent = product.title;
         const selectedSize = order.product(product, orderSettings);
-        description.replaceChildren(...(product.details || []).map((detail) => {
-            const item = document.createElement('li'); item.textContent = detail; return item;
-        }));
+        description.textContent = (product.details || []).join(' · ');
         imageCount = product.images?.length || placeholderTemplates.length;
         ensureImageSlots(imageCount);
         productImages.forEach((image, itemIndex) => {
