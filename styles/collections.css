@@ -55,9 +55,9 @@
 .collections-product-spec { margin: 0; color: rgba(255,255,255,.42); font-size: 8px; line-height: 1.6; }
 .collections-size-options { display: flex; justify-content: center; gap: 10px; }
 .collections-size-options button { min-width: 54px; min-height: 42px; padding: 0 14px; border: 1px solid rgba(255,255,255,.48); background: #000; color: #fff; font-family: var(--font-brand); font-size: 10px; }
-/* Only the selected size uses the purple action palette. */
+/* Selection keeps its purple fill; focus and hover use the shared accent. */
 .collections-size-options button[aria-pressed="false"] { border-color: rgba(255,255,255,.48); background: #000; color: #fff; }
-.collections-size-options button[aria-pressed]:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.collections-size-options button[aria-pressed]:focus-visible { outline: 2px solid var(--collections-purple); outline-offset: 3px; }
 .collections-size-feedback { min-height: 12px; margin: 14px 0 0; color: rgba(255,255,255,.62); font-size: 8px; }
 .collections-cart-empty { margin: 0; color: rgba(255,255,255,.52); font-size: 9px; }
 .collections-cart-empty[hidden] { display: none; }
@@ -117,7 +117,7 @@
 .collections-order-breakdown dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
 .collections-order-email, [data-collections-panel="enquiry"] > button { display: block; width: 100%; box-sizing: border-box; padding: 12px; margin-top: 12px; border: 1px solid #f5f5f5; color: #121212; background: #f5f5f5; font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
 [data-collections-panel="enquiry"] [hidden] { display: none; }
-.collections-order-email:focus-visible, [data-collections-panel="enquiry"] :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.collections-order-email:focus-visible, [data-collections-panel="enquiry"] :focus-visible { outline: 2px solid var(--collections-purple); outline-offset: 3px; }
 
 .collections-order-size { min-inline-size: 0; margin: 18px 0; padding: 0; border: 0; }
 .collections-order-size .collections-size-options { justify-content: flex-start; flex-wrap: wrap; }
@@ -127,8 +127,7 @@
 .collections-order-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 24px; padding: 0; list-style: none; counter-reset: order-step; }
 .collections-order-progress li { counter-increment: order-step; padding-top: 10px; border-top: 2px solid #4f4f4f; color: #b8b8b8; font-size: 11px; line-height: 1.4; }
 .collections-order-progress li::before { content: "0" counter(order-step); display: block; margin-bottom: 4px; font-family: var(--font-brand); font-size: 12px; }
-.collections-order-progress li[aria-current="step"] { color: #fff; border-color: #c5a3ff; }
-.collections-order-progress li.is-complete { border-color: #777; color: #fff; }
+.collections-order-progress li[aria-current="step"], .collections-order-progress li.is-complete { color: #fff; border-color: var(--collections-purple); }
 .collections-order-step-title { margin: 0 0 18px; color: #fff; font-family: var(--font-brand); font-size: 12px; letter-spacing: .08em; }
 .collections-order-note { color: #bdbdbd; font-size: 12px; line-height: 1.7; }
 .collections-order-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -145,8 +144,14 @@
 .collections-order-form .collections-order-primary { flex: 1; background: #f5f5f5; color: #121212; font-weight: 700; }
 .collections-order-form button:disabled { opacity: .45; cursor: default; }
 .collections-order-form .collections-order-secondary { background: transparent; }
-.collections-order-form .collections-order-secondary:is(:hover,:active) { background: #232323; }
-.collections-order-form .collections-order-primary:enabled:is(:hover,:active), .collections-order-email:is(:hover,:active) { background: #dedede; }
+[data-collections-panel="enquiry"] :is(button:enabled:not([aria-pressed="true"]), a[href]):is(:focus-visible,:active) { color: var(--collections-purple); border-color: var(--collections-purple); }
+[data-collections-panel="enquiry"] :is(input, select, textarea):focus { border-color: var(--collections-purple); }
+[data-collections-panel="enquiry"] .collections-order-form :is(.collections-order-primary, .collections-order-secondary):enabled:is(:focus-visible,:active), .collections-order-email[href]:is(:focus-visible,:active) { background: #000; }
+@media (hover:hover) and (pointer:fine) {
+    [data-collections-panel="enquiry"] :is(button:enabled:not([aria-pressed="true"]), a[href]):hover { color: var(--collections-purple); border-color: var(--collections-purple); }
+    [data-collections-panel="enquiry"] :is(input, select, textarea):hover { border-color: var(--collections-purple); }
+    [data-collections-panel="enquiry"] .collections-order-form :is(.collections-order-primary, .collections-order-secondary):enabled:hover, .collections-order-email[href]:hover { background: #000; }
+}
 .collections-order-timeline { padding-left: 22px; color: #dedede; }
 .collections-order-timeline li { padding: 0 0 12px 6px; }
 .collections-order-draft + button { width: 100%; margin: 10px 0 28px; }
