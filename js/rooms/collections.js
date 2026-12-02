@@ -45,6 +45,7 @@ export function initCollections() {
     let imageCount = productImages.length;
     let openPanel = null;
     let readySent = false;
+    let imageSwipe = null;
 
     const sendReady = () => {
         if (readySent) return;
@@ -135,6 +136,7 @@ export function initCollections() {
                 content.src = asset.src;
                 content.alt = asset.alt;
                 content.decoding = "async";
+                content.draggable = false;
             } else {
                 content.querySelector("[data-collections-image-title]").textContent = product.title;
             }
@@ -160,6 +162,7 @@ export function initCollections() {
     };
 
     const hideProduct = () => {
+        imageSwipe = null;
         closePanels();
         room.classList.remove("is-product-open");
         page.classList.remove("is-visible");
@@ -229,6 +232,22 @@ export function initCollections() {
 
     imagePrevious.addEventListener("click", () => setProductImage(imageIndex - 1));
     imageNext.addEventListener("click", () => setProductImage(imageIndex + 1));
+    imageContainer.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0 || selected < 0 || openPanel || imageCount < 2) return;
+        imageSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        imageContainer.setPointerCapture(event.pointerId);
+    });
+    imageContainer.addEventListener("pointerup", (event) => {
+        const gesture = imageSwipe;
+        imageSwipe = null;
+        if (!gesture || gesture.id !== event.pointerId || selected < 0 || openPanel) return;
+        const dx = event.clientX - gesture.x;
+        const dy = event.clientY - gesture.y;
+        if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
+        setProductImage(imageIndex + (dx < 0 ? 1 : -1));
+    });
+    imageContainer.addEventListener("pointercancel", () => { imageSwipe = null; });
+    imageContainer.addEventListener("lostpointercapture", () => { imageSwipe = null; });
     actionButtons.forEach((button) => button.addEventListener("click", () => {
         const name = button.dataset.collectionsAction;
         togglePanel(name);
