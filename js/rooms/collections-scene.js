@@ -21,6 +21,7 @@ class CollectionsScene {
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 1.18;
         this.renderer.domElement.className = "collections-renderer";
+        this.renderer.domElement.style.touchAction = "none";
         this.renderer.domElement.setAttribute("aria-hidden", "true");
         this.loader = new GLTFLoader();
         this.raycaster = new THREE.Raycaster();

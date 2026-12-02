@@ -34,7 +34,8 @@ test('the single FORGE preview is centred, spins continuously and supports faste
         const drag = item.orientation.rotation.y - dragBefore;
         item.orientation.rotation.y = before + .3;
         viewer.renderer.render(viewer.scene, viewer.camera);
-        return { count: viewer.items.length, automatic, drag, x, hit, activations };
+        return { count: viewer.items.length, automatic, drag, x, hit, activations,
+            touchAction: getComputedStyle(viewer.renderer.domElement).touchAction };
     });
     expect(result.count).toBe(1);
     expect(result.x).toBeCloseTo(0);
@@ -42,6 +43,7 @@ test('the single FORGE preview is centred, spins continuously and supports faste
     expect(result.hit).toBe(0);
     expect(result.drag).toBeCloseTo(1.6);
     expect(result.activations).toBe(0);
+    expect(result.touchAction).toBe('none');
     await page.screenshot({ path: testInfo.outputPath('forge-only-preview.png') });
 });
 
