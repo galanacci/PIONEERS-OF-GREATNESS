@@ -109,6 +109,13 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expect(photos.first()).toHaveAttribute("src", /front-cutout\.webp$/);
     await expect(photos.first()).toHaveAttribute("alt", /Front view.*FORGE denim jacket/);
     const touch = testInfo.project.name === 'mobile' ? await page.context().newCDPSession(page) : null;
+    if (touch) {
+        const portrait = page.viewportSize();
+        await page.setViewportSize({ width: 900, height: 393 });
+        await expect(page.locator('.collections-image-previous')).toBeHidden();
+        await expect(page.locator('.collections-image-next')).toBeHidden();
+        await page.setViewportSize(portrait);
+    }
     for (const selector of ['.collections-image-previous', '.collections-image-next']) {
         if (touch) await expect(page.locator(selector)).toBeHidden();
         else await expect(page.locator(selector)).toBeVisible();
