@@ -53,6 +53,9 @@ class CollectionsScene {
         this.onPointerUp = this.onPointerUp.bind(this);
         this.onPointerLeave = this.onPointerLeave.bind(this);
         this.onVisibility = () => document.hidden ? this.stop() : this.start();
+        this.onContextLost = (event) => {
+            event.preventDefault(); this.stop(); this.hooks?.onUnavailable?.();
+        };
     }
 
     loadProduct(product, index) {
@@ -129,6 +132,7 @@ class CollectionsScene {
         canvas.addEventListener("pointerup", this.onPointerUp);
         canvas.addEventListener("pointercancel", this.onPointerLeave);
         canvas.addEventListener("pointerleave", this.onPointerLeave);
+        canvas.addEventListener('webglcontextlost', this.onContextLost);
         document.addEventListener("visibilitychange", this.onVisibility);
         this.resize();
         this.items.forEach((item, index) => item.loaded && hooks.onLoaded(index, false));
@@ -146,6 +150,7 @@ class CollectionsScene {
         canvas.removeEventListener("pointerup", this.onPointerUp);
         canvas.removeEventListener("pointercancel", this.onPointerLeave);
         canvas.removeEventListener("pointerleave", this.onPointerLeave);
+        canvas.removeEventListener('webglcontextlost', this.onContextLost);
         canvas.remove();
         this.host = null;
         this.hooks = null;

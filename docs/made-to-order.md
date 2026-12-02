@@ -1,14 +1,21 @@
 # Made-to-order journey
 
-1. **Size & delivery:** Choose a size or request help; choose a delivery region. UK delivery is included. International delivery charges and the total shown are final. Aim to make and dispatch FORGE within 2–3 weeks of receiving payment, plus delivery time.
-2. **Delivery address:** Enter the recipient’s name, address line 1, town/city/locality and country. Address line 2, county/state/region and notes are optional. A postcode is required for UK delivery; postcode/ZIP is optional for other destinations. PoG replies to the sender.
+1. **Size:** Choose a size or request help. Before entering an address, customers are told the payment email will contain a Monzo bank-transfer payment link. Delivery is not quoted until a country is selected. Aim to make and dispatch FORGE within 2–3 weeks of receiving payment, plus delivery time.
+2. **Delivery address:** Choose the delivery country and enter the recipient’s name, address line 1 and town/city/locality. Country alone determines the delivery region and charge; there is no separate region selector or free-text country. Address line 2, county/state/region and notes are optional. A postcode is required for GB/UK delivery; postcode/ZIP is optional for other destinations. The final delivery charge and total update before review. PoG replies to the sender.
 3. **Review:** Check the piece, size, delivery address, final costs and enquiry reference. Nothing is due on the website. PoG replies with a single-use payment link for the total shown, including delivery, to pay by bank transfer. Back allows edits and reopening the same piece in the same tab preserves the draft.
 4. **Email:** Prepare a prefilled draft with the delivery address, then send it from your own email app. Copy the text if your mail app does not open. The website does not submit the enquiry, store details in browser storage, take payment or confirm an order.
 
-The test URL `/?preview=collections&payment-test=forge` generates a TEST reference and has no email handoff. Only FORGE is available to enquire about in the Collections preview. See [FORGE made to order](../MADE-TO-ORDER.md) for the manual quote, emailed payment link and fulfilment process. No live link is ever displayed in the enquiry flow.
+The test URL `/?preview=collections&payment-test=forge` generates a TEST reference and has no email handoff. Only FORGE is available to enquire about in the Collections preview. See [FORGE made to order](../MADE-TO-ORDER.md) for the emailed payment link and fulfilment process. No live link is ever displayed in the enquiry flow.
+
+## Country routing and showroom fallback
+
+`js/rooms/delivery-countries.js` contains English country/territory names and delivery routing derived from Unicode CLDR 49. GB routes to UK; US/CA to USA & Canada; AU/NZ to Australia & New Zealand; CLDR Europe and Asia to their corresponding regions; remaining recognised destinations to Rest of the world. This means, for example, France is Europe, Mexico is Rest of the world, and Türkiye/Cyprus follow CLDR Asia. Change the explicit routing data if the shipping policy changes. Unknown or blank countries are never assigned a default price. Data and license are local; no country/address lookup is sent externally.
+
+Product metadata is loaded independently of the 3D module. If WebGL creation, module/model loading, or the active WebGL context fails, the showroom displays a keyboard/touch-accessible View FORGE image card. A model/module stall also exposes the card after 12 seconds. The same photos, details and enquiry flow work without a renderer. Public preview gates remain unchanged.
 
 ## Verification
 
 - `npm run validate`
 - `npx playwright test tests/browser/made-to-order.spec.js --workers=2`
+- `npx playwright test tests/browser/collections-fallback.spec.js --workers=2`
 - `npx playwright test tests/browser/rooms.spec.js --grep "Collections stays|FORGE DENIM" --workers=2`

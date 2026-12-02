@@ -35,10 +35,15 @@ export function initCollections() {
     if (!type || !title || !price || !description || !spec || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
     const order = initMadeToOrder(page);
+    const fallback = document.createElement('div');
+    fallback.className = 'collections-fallback'; fallback.hidden = true;
+    stage.append(fallback);
     let orderSettings = {};
     let products = [];
     let scene;
     let loading;
+    let showroomUnavailable = false;
+    let showroomTimeout;
     let focused = 0;
     let selected = -1;
     let hovered = -1;
@@ -161,6 +166,7 @@ export function initCollections() {
     };
 
     const revealProduct = () => {
+        fallback.inert = true;
         fillProduct(focused);
         closePanels();
         room.classList.add("is-product-open");
@@ -172,6 +178,7 @@ export function initCollections() {
     };
 
     const hideProduct = () => {
+        fallback.inert = false;
         imageSwipe = null;
         closePanels();
         room.classList.remove("is-product-open");
@@ -195,23 +202,56 @@ export function initCollections() {
         back.setAttribute("aria-label", "Back");
     };
 
+    const showFallback = () => {
+        clearTimeout(showroomTimeout);
+        showroomUnavailable = true;
+        scene?.detach(); canvas.hidden = true;
+        fallback.replaceChildren(...products.map((product, index) => {
+            const card = document.createElement('button');
+            card.type = 'button'; card.className = 'collections-fallback-card';
+            card.setAttribute('aria-label', `View ${product.title}`);
+            if (product.images?.[0]) {
+                const image = document.createElement('img');
+                image.src = product.images[0].src; image.alt = ''; image.draggable = false;
+                card.append(image);
+            }
+            const label = document.createElement('span');
+            label.textContent = product.id === 'preview-piece-01' ? 'VIEW FORGE' : `VIEW ${product.title}`;
+            card.append(label); card.addEventListener('click', () => selectProduct(index));
+            return card;
+        }));
+        fallback.hidden = false;
+        stage.classList.add('is-ready'); stage.setAttribute('aria-busy', 'false');
+        status.textContent = ''; sendReady();
+    };
+
     const mount = async () => {
-        loading ||= Promise.all([
-            fetch("data/collections.json").then((response) => {
-                if (!response.ok) throw new Error("Collections data unavailable");
-                return response.json();
-            }),
-            import("./collections-scene.js")
-        ]);
+        loading ||= fetch('data/collections.json').then((response) => {
+            if (!response.ok) throw new Error('Collections data unavailable');
+            return response.json();
+        });
         try {
-            const [data, module] = await loading;
+            const data = await loading;
+            if (!Array.isArray(data.products) || !data.products.length) throw new Error('No collection products available');
             products = data.products;
             orderSettings = data.madeToOrder || {};
+            if (!room.classList.contains('is-open')) return;
+            if (showroomUnavailable) {
+                showFallback();
+                if (selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
+                return;
+            }
+            clearTimeout(showroomTimeout);
+            showroomTimeout = setTimeout(showFallback, 12000);
+            const module = await import('./collections-scene.js');
+            if (!room.classList.contains('is-open') || showroomUnavailable) return;
             scene = module.mountCollectionsScene(canvas, products, {
                 onLoaded(index, failed) {
-                    if (failed) console.warn(`Collection placeholder ${index + 1} could not be loaded.`);
+                    if (failed) showFallback();
                 },
+                onUnavailable: showFallback,
                 onReady() {
+                    clearTimeout(showroomTimeout);
                     stage.classList.add("is-ready");
                     stage.setAttribute("aria-busy", "false");
                     status.textContent = "";
@@ -229,12 +269,17 @@ export function initCollections() {
                 }
             });
             scene.setFocus(focused, null);
-            stage.classList.add("is-ready");
-            if (new URLSearchParams(window.location.search).get("payment-test") === "forge") selectProduct(0);
-            sendReady();
+            if (selected < 0 && new URLSearchParams(window.location.search).get("payment-test") === "forge") selectProduct(0);
         } catch (error) {
-            console.error(error);
-            status.textContent = "COLLECTIONS PREVIEW UNAVAILABLE";
+            clearTimeout(showroomTimeout);
+            console.warn('Collections showroom unavailable:', error);
+            if (products.length) {
+                showFallback();
+                if (selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
+                return;
+            }
+            status.textContent = "COLLECTIONS COULD NOT LOAD. PLEASE TRY AGAIN.";
+            loading = null;
             stage.setAttribute("aria-busy", "false");
             sendReady();
         }
@@ -310,6 +355,7 @@ export function initCollections() {
     });
     window.addEventListener("pog:room-closed", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
+        clearTimeout(showroomTimeout);
         scene?.detach();
         closeProduct();
     });

@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { quoteFor } from "../../js/rooms/made-to-order.js";
+import { deliveryCountry } from '../../js/rooms/delivery-countries.js';
 
 test.setTimeout(90000);
 const enquiry = (page) => page.getByRole("button", { name: "Made-to-order enquiry", exact: true });
@@ -31,12 +32,12 @@ async function openForge(page, { configured = false, testMode = false, missingCo
 }
 
 async function fillCustomer(page) {
+    await page.getByLabel('DELIVERY COUNTRY', { exact: true }).selectOption('GB');
     await page.getByLabel("FULL NAME", { exact: true }).fill("Test Customer");
     await page.getByLabel("ADDRESS LINE 1", { exact: true }).fill("10 Example Street");
     await page.getByLabel("ADDRESS LINE 2 (OPTIONAL)", { exact: true }).fill("Flat 2");
     await page.getByLabel("TOWN / CITY / LOCALITY", { exact: true }).fill("London");
     await page.getByLabel("POSTCODE / ZIP", { exact: false }).fill("SW1A 1AA");
-    await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill("United Kingdom");
     await page.getByLabel("FIT QUESTIONS / ORDER NOTES (OPTIONAL)").fill("Please confirm sleeve length.");
 }
 
@@ -51,7 +52,8 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     await openForge(page);
     await expect(page.locator('[data-collections-action="size"]')).toHaveCount(0);
     await expect(page.locator("#collections-product-price")).toContainText("£175.00");
-    await expect(page.locator(".collections-order-intro")).toContainText("unique payment link to pay by bank transfer");
+    await expect(page.locator(".collections-order-intro")).toContainText("Monzo payment link to pay by bank transfer");
+    await expect(page.getByLabel('DELIVERY REGION', { exact: true })).toHaveCount(0);
     const progress = page.locator(".collections-order-progress");
     await expect(progress.locator('[aria-current="step"]')).toHaveCSS("border-top-color", "rgb(155, 112, 223)");
     await expect(progress.getByText("Delivery address")).toHaveCSS("border-top-color", "rgb(79, 79, 79)");
@@ -108,7 +110,7 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     await expect(page.locator(".collections-order-final-copy")).toContainText("has not been sent");
     await expect(page.locator(".collections-order-timeline")).toContainText("use it to pay by bank transfer");
     await expect(page.locator('.collections-order-timeline')).toContainText('single-use payment link');
-    await expect(page.locator('#collections-product-drawer')).not.toContainText(/Monzo/i);
+    await expect(page.locator('.collections-order-intro')).toContainText('Monzo payment link');
     if (testInfo.project.name === 'desktop') {
         await link.hover();
         await expect(link).toHaveCSS('color', 'rgb(155, 112, 223)');
@@ -131,8 +133,10 @@ test("customer details are validated and preserved when editing or reopening FOR
     await openForge(page, { extraStudy: true });
     await page.getByRole("button", { name: "Select size L", exact: true }).click();
     await continueButton(page).click();
+    await page.getByLabel('DELIVERY COUNTRY', { exact: true }).selectOption('GB');
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.getByLabel("FULL NAME", { exact: true })).toBeFocused();
+    await page.mouse.move(0, 0);
     await expect(page.getByLabel("ADDRESS LINE 1", { exact: true })).toHaveCSS("background-color", "rgb(23, 23, 23)");
     await expect(page.getByLabel("ADDRESS LINE 1", { exact: true })).toHaveCSS("border-top-color", "rgb(115, 115, 115)");
     await fillCustomer(page);
@@ -147,10 +151,10 @@ test("customer details are validated and preserved when editing or reopening FOR
         await expect(field).toBeFocused();
         await field.fill(value);
     }
-    await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill(" ");
+    await page.getByLabel("DELIVERY COUNTRY", { exact: true }).selectOption('');
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.getByLabel("DELIVERY COUNTRY", { exact: true })).toBeFocused();
-    await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill("United Kingdom");
+    await page.getByLabel("DELIVERY COUNTRY", { exact: true }).selectOption('GB');
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     const reference = (await page.locator(".collections-order-review").innerText()).match(/POG-[A-F0-9]{12}/)[0];
     await page.getByRole("button", { name: "BACK", exact: true }).click();
@@ -176,23 +180,37 @@ test("customer details are validated and preserved when editing or reopening FOR
     await expect(page.locator("#collections-order-name")).toHaveValue("");
 });
 
-test("regional delivery charges are final and stay consistent through the enquiry draft", async ({ page }) => {
+test("address country determines final delivery charges and updates review and draft", async ({ page }) => {
     await openForge(page, { configured: true });
     await page.getByRole("button", { name: "Select size XL", exact: true }).click();
-    const regions = [["uk", "£175.00"], ["europe", "£195.00"], ["north-america", "£205.00"], ["asia", "£210.00"], ["oceania", "£210.00"], ["rest-of-world", "£215.00"]];
-    for (const [region, total] of regions) {
-        await page.getByLabel("DELIVERY REGION", { exact: true }).selectOption(region);
+    await expect(page.locator('.collections-order-breakdown:visible')).toHaveCount(0);
+    await continueButton(page).click();
+    const country = page.getByLabel('DELIVERY COUNTRY', { exact: true });
+    const destinations = [['GB','£175.00'],['FR','£195.00'],['US','£205.00'],['CA','£205.00'],['JP','£210.00'],['AU','£210.00'],['NZ','£210.00'],['BR','£215.00'],['MX','£215.00']];
+    for (const [code, total] of destinations) {
+        await country.selectOption(code);
         await expect(page.locator('.collections-order-breakdown:visible')).toContainText(`${total} GBP`);
         await expect(page.locator('.collections-order-breakdown:visible dt')).toHaveText(['Piece', 'Delivery', 'Total']);
         await expect(page.locator('#collections-product-price')).not.toContainText('ESTIMATED');
         await expect(page.locator('.collections-order-note').filter({ hasText: 'Delivery is an estimate' })).toHaveCount(0);
     }
-    await expect(page.getByLabel("DELIVERY REGION", { exact: true })).toHaveCSS("border-radius", "0px");
-    await continueButton(page).click();
+    await expect(country).toHaveCSS('border-radius', '0px');
     await fillCustomer(page);
+    await country.selectOption('US');
+    await expect(page.locator('.collections-order-breakdown:visible')).toContainText('£205.00 GBP');
+    await country.selectOption('FR');
+    await expect(page.locator('.collections-order-address-note')).toContainText('Import duties and local taxes');
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
-    await expect(page.locator(".collections-order-feedback")).toContainText("country and delivery region do not match");
-    await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill("Brazil");
+    await expect(page.locator('.collections-order-review')).toContainText('France');
+    await expect(page.locator('.collections-order-review')).toContainText('Europe (outside UK)');
+    await expect(page.locator('.collections-order-breakdown:visible')).toContainText('£195.00 GBP');
+    await expect(page.locator('.collections-order-breakdown:visible')).not.toContainText('£205.00');
+    await page.getByRole('button', { name: 'PREPARE EMAIL ENQUIRY', exact: true }).click();
+    await expect(page.getByLabel('Enquiry details to copy')).toHaveValue(/Delivery: £20.00\nTotal: £195.00 GBP/);
+    await expect(page.getByLabel('Enquiry details to copy')).toHaveValue(/France/);
+    await page.getByRole('button', { name: 'EDIT ENQUIRY', exact: true }).click();
+    await page.getByRole('button', { name: 'BACK', exact: true }).click();
+    await country.selectOption('BR');
     await page.getByLabel("ADDRESS LINE 2 (OPTIONAL)", { exact: true }).fill("");
     await page.getByLabel("TOWN / CITY / LOCALITY", { exact: true }).fill("São Paulo");
     await page.getByLabel("COUNTY / STATE / REGION (OPTIONAL)", { exact: true }).fill("SP");
@@ -204,6 +222,14 @@ test("regional delivery charges are final and stay consistent through the enquir
     await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Delivery: £40.00\nTotal: £215.00 GBP/);
     await expect(page.getByLabel("Enquiry details to copy")).not.toHaveValue(/Estimated total|Estimated delivery|Please confirm the dispatch estimate|not a confirmed order/);
     await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Delivery address:\n10 Example Street\nSão Paulo\nSP\nBrazil/);
+});
+
+test('delivery country routing recognises configured destinations and rejects unknown values', () => {
+    for (const [code, region] of [['GB','uk'],['FR','europe'],['US','north-america'],['CA','north-america'],['JP','asia'],['AU','oceania'],['NZ','oceania'],['BR','rest-of-world'],['MX','rest-of-world']]) {
+        expect(deliveryCountry(code)?.market).toBe(region);
+    }
+    expect(deliveryCountry('fr')?.name).toBe('France');
+    for (const unknown of ['', 'ZZ', 'not a country']) expect(deliveryCountry(unknown)).toBeNull();
 });
 
 test("legacy bank settings never expose payment and fit help can be requested", async ({ page }) => {
@@ -225,6 +251,13 @@ test("legacy bank settings never expose payment and fit help can be requested", 
 });
 
 test("test mode walks through every step without an email link or a real payment request", async ({ page }) => {
+    await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+            if (['webgl', 'webgl2', 'experimental-webgl'].includes(type)) return null;
+            return original.call(this, type, ...args);
+        };
+    });
     await openForge(page, { configured: true, testMode: true });
     await reviewOrder(page);
     await expect(page.locator(".collections-order-test-banner")).toContainText("DO NOT TRANSFER MONEY");
