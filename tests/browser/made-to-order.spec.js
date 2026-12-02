@@ -91,7 +91,7 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     await expect(page.locator(".collections-order-review")).toContainText(/Delivery address.*10 Example Street.*Flat 2.*London.*SW1A 1AA.*United Kingdom/s);
     await expect(page.locator(".collections-order-review")).toContainText("2–3 weeks from receipt of payment. Delivery time is separate.");
     await expect(page.locator(".collections-order-instructions")).toContainText("Nothing is due now");
-    await expect(page.locator(".collections-order-instructions")).toContainText("single-use payment link to pay by bank transfer");
+    await expect(page.locator(".collections-order-instructions")).toContainText("single-use payment link for the total shown, including delivery");
     await expect(page.locator(".collections-bank-details, .collections-order-payment-status, #collections-order-email")).toHaveCount(0);
     await expect(page.locator('.collections-order-breakdown:visible')).toContainText("£175.00 GBP");
     await page.getByRole("button", { name: "PREPARE EMAIL ENQUIRY", exact: true }).click();
@@ -100,7 +100,9 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     const link = page.getByRole("link", { name: "OPEN EMAIL TO SEND ENQUIRY", exact: true });
     const href = decodeURIComponent(await link.getAttribute("href"));
     expect(href.startsWith("mailto:service@pioneersofgreatness.com?")).toBe(true);
-    for (const text of ["Size: M", "Total: £175.00 GBP", "Estimated dispatch: 2–3 weeks from receipt of payment", "Delivery address:\n10 Example Street\nFlat 2\nLondon\nSW1A 1AA\nUnited Kingdom", "Please confirm sleeve length.", "Please confirm the dispatch estimate and the final total including delivery.", "not a confirmed order"]) expect(href).toContain(text);
+    for (const text of ["Size: M", "Total: £175.00 GBP", "Estimated dispatch: 2–3 weeks from receipt of payment", "Delivery address:\n10 Example Street\nFlat 2\nLondon\nSW1A 1AA\nUnited Kingdom", "Please confirm sleeve length."]) expect(href).toContain(text);
+    expect(href).not.toContain("Please confirm the dispatch estimate and the final total including delivery.");
+    expect(href).not.toContain("I understand this is an enquiry, not a confirmed order.");
     expect(href).toMatch(/POG-[A-F0-9]{12}/);
     expect(href).not.toMatch(/confirm availability|monzo\.com\/pay\//i);
     await expect(page.locator(".collections-order-final-copy")).toContainText("has not been sent");
@@ -174,13 +176,16 @@ test("customer details are validated and preserved when editing or reopening FOR
     await expect(page.locator("#collections-order-name")).toHaveValue("");
 });
 
-test("regional estimates stay consistent and never invite an unconfirmed international transfer", async ({ page }) => {
+test("regional delivery charges are final and stay consistent through the enquiry draft", async ({ page }) => {
     await openForge(page, { configured: true });
     await page.getByRole("button", { name: "Select size XL", exact: true }).click();
     const regions = [["uk", "£175.00"], ["europe", "£195.00"], ["north-america", "£205.00"], ["asia", "£210.00"], ["oceania", "£210.00"], ["rest-of-world", "£215.00"]];
     for (const [region, total] of regions) {
         await page.getByLabel("DELIVERY REGION", { exact: true }).selectOption(region);
         await expect(page.locator('.collections-order-breakdown:visible')).toContainText(`${total} GBP`);
+        await expect(page.locator('.collections-order-breakdown:visible dt')).toHaveText(['Piece', 'Delivery', 'Total']);
+        await expect(page.locator('#collections-product-price')).not.toContainText('ESTIMATED');
+        await expect(page.locator('.collections-order-note').filter({ hasText: 'Delivery is an estimate' })).toHaveCount(0);
     }
     await expect(page.getByLabel("DELIVERY REGION", { exact: true })).toHaveCSS("border-radius", "0px");
     await continueButton(page).click();
@@ -194,9 +199,10 @@ test("regional estimates stay consistent and never invite an unconfirmed interna
     await page.getByLabel("POSTCODE / ZIP (OPTIONAL)", { exact: true }).fill("");
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.locator("#collections-product-drawer")).not.toContainText("TEST-IBAN");
-    await expect(page.locator(".collections-order-instructions")).toContainText("confirm");
+    await expect(page.locator(".collections-order-instructions")).toContainText("total shown, including delivery");
     await page.getByRole("button", { name: "PREPARE EMAIL ENQUIRY", exact: true }).click();
-    await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Estimated total: £215.00 GBP/);
+    await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Delivery: £40.00\nTotal: £215.00 GBP/);
+    await expect(page.getByLabel("Enquiry details to copy")).not.toHaveValue(/Estimated total|Estimated delivery|Please confirm the dispatch estimate|not a confirmed order/);
     await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Delivery address:\n10 Example Street\nSão Paulo\nSP\nBrazil/);
 });
 

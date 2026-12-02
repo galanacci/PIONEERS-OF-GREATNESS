@@ -1,4 +1,4 @@
-// Prices use integer minor units; delivery estimates never become payment requests.
+// Prices use integer minor units; preparing an enquiry never initiates payment.
 export function quoteFor(product, marketId) {
     const pricing = product.madeToOrder;
     const market = pricing?.markets?.find((entry) => entry.id === marketId);
@@ -89,14 +89,14 @@ export function initMadeToOrder(page) {
         customer[key] = input; fieldLabels[key] = caption;
         input.addEventListener("input", () => input.setCustomValidity(""));
     });
-    steps[1].append(fieldGrid, element("p", "collections-order-note", "We’ll use your address to confirm delivery costs and ship your order. The site does not send it automatically. It’s included in the email draft for you to review before sending."));
+    steps[1].append(fieldGrid, element("p", "collections-order-note", "We’ll use your address to ship your order. The site does not send it automatically. It’s included in the email draft for you to review before sending."));
 
     const review = element("dl", "collections-order-review");
     const reviewCosts = element("dl", "collections-order-breakdown");
     const instructions = element("p", "collections-order-instructions");
     const process = element("ol", "collections-order-timeline");
     [
-        "We reply with your confirmed size, dispatch estimate, and final total including delivery.",
+        "We review your size and delivery details.",
         "Our reply includes a single-use payment link. If you’d like to go ahead, use it to pay by bank transfer.",
         "Once we verify payment, we confirm your order and start making your piece.",
         "We email you the dispatch details when your piece is ready."
@@ -149,11 +149,11 @@ export function initMadeToOrder(page) {
         summary.textContent = `${product.title} · ${sizeLabel() || "CHOOSE YOUR SIZE"}`;
         deliveryNote.textContent = !enabled ? "This piece is a private preview. Enquiries are not open yet." : cost.international
             ? `${cost.shippingEstimate ? "Delivery is an estimate. We will confirm the final delivery cost before you pay. " : ""}Import duties and local taxes may be charged separately by your destination country.`
-            : "UK delivery is included. We’ll confirm the total and dispatch estimate by email.";
+            : "UK delivery is included in the total shown.";
         rowsInto(breakdown, costRows()); rowsInto(reviewCosts, costRows());
         rowsInto(review, [["Piece", product.title], ["Size", sizeLabel() || "Choose your size"], ["Delivery region", cost?.label || "To be confirmed"],
             ...personRows(), ["Estimated dispatch", dispatchEstimate], ["Enquiry reference", reference]]);
-        instructions.textContent = "Nothing is due now. We’ll reply with the confirmed total including delivery and a single-use payment link to pay by bank transfer.";
+        instructions.textContent = "Nothing is due now. We’ll email you a single-use payment link for the total shown, including delivery.";
         steps.forEach((section, index) => { section.hidden = index !== step; });
         progressItems.forEach((item, index) => {
             if (index === step) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");
@@ -166,7 +166,7 @@ export function initMadeToOrder(page) {
         if (step !== 3) return;
         details = `${testMode ? "TEST ONLY. DO NOT SEND OR TRANSFER MONEY.\n" : ""}MADE-TO-ORDER ENQUIRY: ${reference}\n${[
             ["Piece", product.title], ["Size", sizeLabel()], ["Delivery region", cost.label], ...costRows(), ["Estimated dispatch", dispatchEstimate], ...personRows(),
-        ].map(([key, value]) => key === "Delivery address" ? `${key}:\n${value}` : `${key}: ${value}`).join("\n")}\n\nPlease confirm the dispatch estimate and the final total including delivery. I understand this is an enquiry, not a confirmed order.\n`;
+        ].map(([key, value]) => key === "Delivery address" ? `${key}:\n${value}` : `${key}: ${value}`).join("\n")}\n`;
         draft.value = details; email.hidden = testMode || !contactReady; email.removeAttribute("href");
         if (!email.hidden) email.href = `mailto:${config.enquiryEmail}?subject=${encodeURIComponent(`Made to order — ${reference}`)}&body=${encodeURIComponent(details)}`;
         finalCopy.textContent = testMode ? "Test enquiry ready. Nothing has been sent and no payment has been taken. The steps below preview the real journey."

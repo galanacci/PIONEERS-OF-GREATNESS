@@ -20,35 +20,35 @@
             "id": "europe",
             "label": "Europe (outside UK)",
             "shippingMinor": 2000,
-            "shippingEstimate": true,
+            "shippingEstimate": false,
             "international": true
           },
           {
             "id": "north-america",
             "label": "USA & Canada",
             "shippingMinor": 3000,
-            "shippingEstimate": true,
+            "shippingEstimate": false,
             "international": true
           },
           {
             "id": "asia",
             "label": "Asia",
             "shippingMinor": 3500,
-            "shippingEstimate": true,
+            "shippingEstimate": false,
             "international": true
           },
           {
             "id": "oceania",
             "label": "Australia & New Zealand",
             "shippingMinor": 3500,
-            "shippingEstimate": true,
+            "shippingEstimate": false,
             "international": true
           },
           {
             "id": "rest-of-world",
             "label": "Rest of the world",
             "shippingMinor": 4000,
-            "shippingEstimate": true,
+            "shippingEstimate": false,
             "international": true
           }
         ],
@@ -81,7 +81,7 @@
           "alt": "FORGE DENIM JACKET editorial at Shibuya Crossing in Japan, 2025"
         }
       ],
-      "description": "FORGE, by PIONEERS OF GREATNESS. Made to order in your chosen size. Send an enquiry for your size and destination. We’ll reply with the confirmed total and a payment link to pay by bank transfer.",
+      "description": "FORGE, by PIONEERS OF GREATNESS. Made to order in your chosen size. Send an enquiry for your size and destination. We’ll email you a payment link for the total shown, including delivery, to pay by bank transfer.",
       "specification": "DENIM JACKET · S–XL · FINAL MATERIAL, FIT AND CONSTRUCTION DETAILS TO BE CONFIRMED",
       "colours": [
         "BLACK"
