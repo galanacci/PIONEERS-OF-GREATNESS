@@ -85,7 +85,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });
 
-test("FORGE DENIM JACKET is the only preview piece and shows its product and Japan editorial images", async ({ page }) => {
+test("FORGE DENIM JACKET is the only preview piece and shows its product and Japan editorial images", async ({ page }, testInfo) => {
     test.setTimeout(60000);
     await page.goto("/?preview=collections");
     const catalogue = await (await page.request.get('/data/collections.json')).json();
@@ -108,6 +108,33 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expect.poll(() => photos.first().evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.first()).toHaveAttribute("src", /front-cutout\.webp$/);
     await expect(photos.first()).toHaveAttribute("alt", /Front view.*FORGE denim jacket/);
+    const touch = testInfo.project.name === 'mobile' ? await page.context().newCDPSession(page) : null;
+    const swipe = async (dx, dy = 0) => {
+        const box = await page.locator('.collections-product-images').boundingBox();
+        const x = box.x + box.width/2, y = box.y + box.height/2;
+        if (touch) {
+            await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] });
+            for (let i = 1; i <= 4; i++) await touch.send('Input.dispatchTouchEvent', {
+                type: 'touchMove', touchPoints: [{ x: x+dx*i/4, y: y+dy*i/4, id: 1 }]
+            });
+            await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        } else {
+            await page.mouse.move(x, y); await page.mouse.down();
+            await page.mouse.move(x+dx, y+dy, { steps: 4 }); await page.mouse.up();
+        }
+    };
+    await swipe(-120);
+    await expect(page.locator('[data-collections-product-image]').nth(1)).toHaveClass(/is-active/);
+    await swipe(120);
+    await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
+    await swipe(120);
+    await expect(page.locator('[data-collections-product-image]').nth(4)).toHaveClass(/is-active/);
+    await swipe(-120);
+    await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
+    await swipe(20);
+    await swipe(0, 100);
+    await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
+    await touch?.detach();
     await expect(page.locator("[data-collections-product-image]").nth(4)).not.toHaveAttribute("hidden");
     await expect(page.locator(".collections-image-indicators span").nth(4)).toBeVisible();
     await page.locator(".collections-image-next").click();
