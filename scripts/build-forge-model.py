@@ -1,183 +1,293 @@
-"""Bake front/back photographs onto the ORIGINAL GLB, without editing geometry.
+"""Build the FORGE showroom garment from its front/back product photographs.
 
-Run through `node scripts/project-forge-textures.mjs`. Blender supplies NumPy
-and image encoding only: no mesh import, reconstruction, remeshing or export.
-The original GLB binary chunk is copied verbatim; a new colour atlas is appended.
+Run with Blender 5+: blender -b --python scripts/build-forge-model.py
+Photograph coordinates register the silhouette, curved back yoke, pockets and
+long collar. The garment is a closed, curved shell with separate volumetric
+sleeves and collar leaves, rather than the previous unrelated jacket scan.
+This is a visual product model, not a manufacturing or fit simulation.
 """
-import base64
-import json
 import math
-import struct
-import sys
+import os
 from pathlib import Path
 
 import bpy
-import numpy as np
+import bmesh
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT/'src/collections/placeholders/GLN_DENIM_JACKET.glb'
-DEST = ROOT/'src/collections/models/forge-denim-jacket-projected.glb'
-SIZE = 3072
+PRODUCTS = ROOT / 'src/collections/products'
+DEST = ROOT / 'src/collections/models/forge-denim-jacket.glb'
+QA = Path(os.environ.get('FORGE_RENDER_DIR', str(ROOT.parent / 'tmp/forge-final')))
+W, H = 1792, 2390
+SCALE = .0005
 
 
-def read_glb(path):
-    data = path.read_bytes()
-    length = struct.unpack_from('<I', data, 12)[0]
-    doc = json.loads(data[20:20+length])
-    start = 20+length
-    count = struct.unpack_from('<I', data, start)[0]
-    return doc, data[start+8:start+8+count]
+def interp(x, points):
+    for (a, va), (b, vb) in zip(points, points[1:]):
+        if x <= b:
+            return va + (vb - va) * max(0, min(1, (x - a) / (b - a)))
+    return points[-1][1]
 
 
-def accessor(doc, binary, index):
-    a = doc['accessors'][index]; view = doc['bufferViews'][a['bufferView']]
-    uri = doc['buffers'][view['buffer']].get('uri')
-    if uri:
-        binary = base64.b64decode(uri.split(',', 1)[1])
-    dtype = {5123: '<u2', 5125: '<u4', 5126: '<f4'}[a['componentType']]
-    components = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3}[a['type']]
-    offset = view.get('byteOffset', 0)+a.get('byteOffset', 0)
-    stride = view.get('byteStride', np.dtype(dtype).itemsize*components)
-    return np.ndarray((a['count'], components), dtype=dtype, buffer=binary,
-                      offset=offset, strides=(stride, np.dtype(dtype).itemsize)).copy()
+def edges(y):
+    left = interp(y, [(390, 750), (475, 675), (625, 400),
+                      (750, 455), (900, 475), (1200, 430), (1710, 350)])
+    right = 1792 - left
+    return left, right
 
 
-def raster_triangle(points, size):
-    low = np.maximum(np.floor(points.min(axis=0)).astype(int), 0)
-    high = np.minimum(np.ceil(points.max(axis=0)).astype(int), size-1)
-    if np.any(high < low): return None
-    matrix = np.stack([points[1]-points[0], points[2]-points[0]], axis=1)
-    if abs(np.linalg.det(matrix)) < 1e-10: return None
-    xx, yy = np.meshgrid(np.arange(low[0], high[0]+1), np.arange(low[1], high[1]+1))
-    q = np.stack([xx.ravel(), yy.ravel()], axis=1)
-    b = (q-points[0])@np.linalg.inv(matrix).T
-    valid = (b[:, 0] >= -1e-5)&(b[:, 1] >= -1e-5)&(b.sum(axis=1) <= 1.00001)
-    return q[valid], b[valid]
+def depth(x, y, back=False):
+    left, right = edges(max(y, 625))
+    u = max(-1, min(1, (x - 896) / ((right - left) * .5)))
+    fullness = .018 + .052 * math.cos(u * math.pi * .5)
+    fullness += .0015 * math.sin(x * .041 + y * .027) * math.sin(math.pi * (y - 625) / 1085)
+    return fullness if back else -fullness
 
 
-def sample(photo, x, y):
-    h, w = photo.shape[:2]
-    x = np.clip(x, 0, w-2); y = np.clip(y, 0, h-2)
-    ix, iy = x.astype(int), y.astype(int)
-    fx, fy = (x-ix)[:, None], (y-iy)[:, None]
-    colour = ((photo[iy, ix]*(1-fx)+photo[iy, ix+1]*fx)*(1-fy)
-              +(photo[iy+1, ix]*(1-fx)+photo[iy+1, ix+1]*fx)*fy)
-    # Only the absent/background pixels use a quiet denim swatch. Never project
-    # the white studio backdrop onto the preserved garment edges or hanger.
-    missing = colour[:, 3] < .98
-    if missing.any():
-        sx = (810 + (x[missing]*.12).astype(int)%45).astype(int)
-        sy = (1330 + (y[missing]*.2).astype(int)%170).astype(int)
-        colour[missing] = photo[sy, sx]
-    return colour[:, :3]
+def xyz(x, y, d):
+    return ((x - 896) * SCALE, d, (2000 - y) * SCALE)
 
 
-def main():
-    args = sys.argv[sys.argv.index('--')+1:]
-    scratch = Path(args[0])
-    doc, binary = read_glb(SOURCE)
-    primitive = doc['meshes'][0]['primitives'][0]
-    original = accessor(doc, binary, primitive['attributes']['POSITION'])
-    uv = accessor(doc, binary, primitive['attributes']['TEXCOORD_0'])
-    # glTF UVs use image-top origin; Blender's image pixel array is bottom-up.
-    # Flip only the bake canvas coordinates, never the original UV accessor.
-    bake_uv = uv*np.array([1, -1])+np.array([0, 1])
-    triangles = accessor(doc, binary, primitive['indices']).reshape(-1, 3)
-    # Projection-camera frame only. These coordinates are NEVER written to GLB.
-    x, up, z = original.T
-    pos = np.stack([(x+z)/math.sqrt(2), (x-z)/math.sqrt(2), up], axis=1)
-    photos = []
-    for side in ('front', 'back'):
-        image = bpy.data.images.load(str(scratch/(side+'.png')))
-        photo = np.array(image.pixels[:], dtype=np.float32).reshape(image.size[1], image.size[0], 4)[::-1]
-        photos.append(photo)
+def photo_uv(x, y, back=False, body_panel=False):
+    if back:
+        x = W - x
+        if body_panel:
+            y = 390 + (y - 390) * (1290 / 1320)
+    # Keep UVs inside the photographed fabric, including the slanted cuffs.
+    outline = [(385, 755), (475, 675), (625, 410 if back else 400),
+               (750, 355 if back else 330), (900, 322 if back else 290),
+               (1200, 247 if back else 219), (1500, 180 if back else 158),
+               (1700, 142 if back else 127), (1900, 108),
+               (1970, 115), (1990, 161 if back else 137), (2010, 260)]
+    edge = interp(y, outline) + 7
+    x = max(edge, min(W-edge, x))
+    return (x / W, 1 - y / H)
 
-    # The nearer/farther surfaces of the original mesh define which projector
-    # reaches each texel. This avoids flipping photos across folds by normal sign.
-    depth_size = 512
-    lo = pos[:, [0, 2]].min(axis=0); span = np.ptp(pos[:, [0, 2]], axis=0)
-    projected = (pos[:, [0, 2]]-lo)/span*(depth_size-1)
-    near = np.full((depth_size, depth_size), np.inf)
-    far = np.full_like(near, -np.inf)
-    for tri in triangles:
-        result = raster_triangle(projected[tri], depth_size)
-        if result is None: continue
-        q, b = result
-        depth = pos[tri[0], 1]+b[:, 0]*(pos[tri[1], 1]-pos[tri[0], 1])+b[:, 1]*(pos[tri[2], 1]-pos[tri[0], 1])
-        near[q[:, 1], q[:, 0]] = np.minimum(near[q[:, 1], q[:, 0]], depth)
-        far[q[:, 1], q[:, 0]] = np.maximum(far[q[:, 1], q[:, 0]], depth)
-    # Fill raster cracks from neighbouring valid depths.
-    for _ in range(5):
-        valid = np.isfinite(near)
-        for axis in (0, 1):
-            for shift in (-1, 1):
-                take = ~valid & np.roll(valid, shift, axis=axis)
-                near[take] = np.roll(near, shift, axis=axis)[take]
-                far[take] = np.roll(far, shift, axis=axis)[take]
 
-    atlas = np.zeros((SIZE, SIZE, 4), dtype=np.float32); atlas[:] = (.022, .026, .035, 1)
-    covered = np.zeros((SIZE, SIZE), dtype=bool)
-    for tri in triangles:
-        result = raster_triangle(bake_uv[tri]*(SIZE-1), SIZE)
-        if result is None: continue
-        q, b = result
-        p = pos[tri[0]]+b[:, 0, None]*(pos[tri[1]]-pos[tri[0]])+b[:, 1, None]*(pos[tri[2]]-pos[tri[0]])
-        # Two orthographic projections, registered to collar/chest/hem heights.
-        px = 896+(p[:, 0]-.035)*2700
-        py = np.interp(p[:, 2], [0, .05, .11, .46, .60, .70, .738],
-                       [2000, 1880, 1700, 900, 625, 390, 390])
-        front = sample(photos[0], px, py)
-        back_y = np.interp(py, [390, 625, 900, 1700, 1880, 2000], [390, 625, 900, 1670, 1880, 2000])
-        back = sample(photos[1], 1792-1-px, back_y)
-        r = np.clip(((p[:, [0, 2]]-lo)/span*(depth_size-1)).astype(int), 0, depth_size-1)
-        a, c = near[r[:, 1], r[:, 0]], far[r[:, 1], r[:, 0]]
-        midpoint = (a+c)*.5
-        midpoint = np.where(np.isfinite(midpoint), midpoint, .005+.08*(p[:, 0]-.035))
-        transition = np.maximum(np.where(np.isfinite(c-a), c-a, .04)*.12, .002)
-        front_weight = np.clip(.5+(midpoint-p[:, 1])/transition, 0, 1)[:, None]
-        atlas[q[:, 1], q[:, 0], :3] = front*front_weight+back*(1-front_weight)
-        covered[q[:, 1], q[:, 0]] = True
-    for _ in range(12):
-        filled = covered.copy()
-        for axis in (0, 1):
-            for shift in (-1, 1):
-                mask = np.roll(covered, shift, axis=axis)&~filled
-                atlas[mask] = np.roll(atlas, shift, axis=axis)[mask]; filled[mask] = True
-        covered = filled
-    image = bpy.data.images.new('FORGE front and back projection', width=SIZE, height=SIZE, alpha=False)
-    image.pixels.foreach_set(atlas.ravel())
-    image.filepath_raw = str(scratch/'projection.jpg'); image.file_format = 'JPEG'; image.save()
-    jpeg = (scratch/'projection.jpg').read_bytes()
+def material(side):
+    mat = bpy.data.materials.new('FORGE / ' + side + ' / actual denim photograph')
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get('Principled BSDF')
+    bsdf.inputs['Roughness'].default_value = .93
+    image = bpy.data.images.load(str(PRODUCTS / ('forge-denim-jacket-' + side + '.jpg')))
+    tex = mat.node_tree.nodes.new('ShaderNodeTexImage')
+    tex.image = image
+    tex.extension = 'EXTEND'
+    mat.node_tree.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+    return mat
 
-    # Append-only GLB edit: every byte in the original binary is retained.
-    appended = binary+b'\0'*((-len(binary))%4)
-    view_index = len(doc['bufferViews'])
-    doc['bufferViews'].append({'buffer': 0, 'byteOffset': len(appended), 'byteLength': len(jpeg)})
-    appended += jpeg+b'\0'*((-len(jpeg))%4)
-    image_index = len(doc['images'])
-    doc['images'].append({'bufferView': view_index, 'mimeType': 'image/jpeg', 'name': 'FORGE front/back projection'})
-    texture_index = len(doc['textures'])
-    doc['textures'].append({'sampler': 0, 'source': image_index})
-    mat = doc['materials'][primitive['material']]
-    mat['name'] = 'FORGE actual front and back photo projection'
-    pbr = mat['pbrMetallicRoughness']
-    pbr['baseColorTexture'] = {'index': texture_index}
-    pbr['baseColorFactor'] = [1, 1, 1, 1]
-    pbr['metallicFactor'] = 0
-    doc['buffers'][0]['byteLength'] = len(appended)
-    encoded = json.dumps(doc, separators=(',', ':')).encode()
-    encoded += b' '*((-len(encoded))%4)
-    result = (struct.pack('<III', 0x46546C67, 2, 12+8+len(encoded)+8+len(appended))
-              +struct.pack('<II', len(encoded), 0x4E4F534A)+encoded
-              +struct.pack('<II', len(appended), 0x004E4942)+appended)
-    DEST.parent.mkdir(parents=True, exist_ok=True); DEST.write_bytes(result)
-    final_doc, final_binary = read_glb(DEST)
-    for field in ('nodes', 'meshes', 'accessors'):
-        assert final_doc[field] == read_glb(SOURCE)[0][field], field+' changed'
-    assert final_binary[:len(binary)] == binary, 'Original binary was altered'
-    print('Original geometry, topology, UVs and binary: unchanged')
-    print('Photo-projected GLB:', DEST, len(result), 'bytes')
+
+def make_mesh(name, verts, faces, uvs, materials, face_materials=None):
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata(verts, [], faces)
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    for mat in materials:
+        mesh.materials.append(mat)
+    layer = mesh.uv_layers.new(name='Photograph registration')
+    for poly in mesh.polygons:
+        for loop in poly.loop_indices:
+            layer.data[loop].uv = uvs[mesh.loops[loop].vertex_index]
+        poly.use_smooth = True
+        if face_materials:
+            poly.material_index = face_materials[poly.index]
+            if poly.material_index == 2:
+                # Side/shoulder bridges use a clean fabric swatch. Interpolating
+                # across unrelated front/back UVs would sample the photo backdrop.
+                for loop in poly.loop_indices:
+                    vertex = mesh.vertices[mesh.loops[loop].vertex_index].co
+                    fabric_y = max(1250, min(1600, 2000-vertex.z/SCALE))
+                    layer.data[loop].uv = ((820+vertex.y*100)/W, 1-fabric_y/H)
+    return obj
+
+
+def body(mats):
+    cols, rows = 64, 72
+    verts, uvs, faces, mi = [], [], [], []
+    size = (cols + 1) * (rows + 1)
+    for back in (False, True):
+        for j in range(rows + 1):
+            v = j / rows
+            for i in range(cols + 1):
+                u = i / cols
+                x_top = 400 + u * 992
+                top = interp(x_top, [(400, 625), (675, 475), (750, 490),
+                                    (896, 655), (1042, 490), (1117, 475), (1392, 625)])
+                if back:
+                    top = interp(x_top, [(400, 625), (675, 475), (750, 465),
+                                        (896, 480), (1042, 465), (1117, 475), (1392, 625)])
+                y = top + (1710 - top) * v
+                left, right = edges(y)
+                x = (1 - v) * x_top + v * (left + u * (right - left))
+                # Boundary follows the true armhole and side seam throughout.
+                if i == 0: x = left
+                if i == cols: x = right
+                verts.append(xyz(x, y, depth(x, y, back)))
+                uvs.append(photo_uv(x, y, back, body_panel=True))
+        base = size if back else 0
+        for j in range(rows):
+            for i in range(cols):
+                a = base + j * (cols + 1) + i
+                face = (a, a + 1, a + cols + 2, a + cols + 1)
+                faces.append(face[::-1] if back else face); mi.append(int(back))
+    # Join side seams and hem; leave the neckline open between collar leaves.
+    for j in range(rows):
+        for i in (0, cols):
+            a = j * (cols + 1) + i; b = a + cols + 1
+            faces.append((a, b, b + size, a + size)); mi.append(2)
+    for i in range(cols):
+        a = rows * (cols + 1) + i
+        faces.append((a, a + size, a + size + 1, a + 1)); mi.append(2)
+        if i < 18 or i >= 46:
+            faces.append((i, i + 1, i + 1 + size, i + size)); mi.append(2)
+    return make_mesh('FORGE / curved body and open neckline', verts, faces, uvs, mats, mi)
+
+
+def sleeve(side, mats):
+    verts, uvs, faces, mi = [], [], [], []
+    rows, cols = 80, 28
+    outer = [(625, 400), (750, 330), (900, 285), (1200, 220),
+             (1500, 160), (1700, 125), (1900, 100), (2000, 95)]
+    inner = [(625, 415), (750, 470), (900, 475), (1200, 440),
+             (1500, 380), (1700, 350), (1900, 325), (2000, 300)]
+    size = (rows + 1) * (cols + 1)
+    for back in (False, True):
+        for j in range(rows + 1):
+            for i in range(cols + 1):
+                u = i / cols
+                v = j / rows
+                y = 625 + 1375*v + (-25 + 30*u)*max(0,(v-.88)/.12)
+                a, b = interp(y, outer), interp(y, inner)
+                x = a + (b - a) * u
+                if side == 'right': x = W - x
+                radius = .012 + .027 * math.sin(math.pi * u)
+                d = radius if back else -radius
+                verts.append(xyz(x, y, d)); uvs.append(photo_uv(x, y, back))
+        base = size if back else 0
+        for j in range(rows):
+            for i in range(cols):
+                a = base + j * (cols + 1) + i
+                faces.append((a, a + 1, a + cols + 2, a + cols + 1)); mi.append(int(back))
+    for j in range(rows):
+        for i in (0, cols):
+            a = j * (cols + 1) + i; b = a + cols + 1
+            faces.append((a, b, b + size, a + size)); mi.append(2)
+    # Open cuff: the volume and reverse surface remain visible when rotated.
+    for i in range(cols):
+        a = rows * (cols + 1) + i
+        faces.append((a, a + size, a + size + 1, a + 1)); mi.append(2)
+    return make_mesh('FORGE / ' + side + ' sleeve', verts, faces, uvs, mats, mi)
+
+
+def panel(name, outline, mat, offset=0, collar=False):
+    # Subdivide in photographic space so curved panels retain exact texture registration.
+    mesh = bpy.data.meshes.new(name)
+    mesh.from_pydata([(x, y, 0) for x, y in outline], [], [tuple(range(len(outline)))])
+    bm = bmesh.new(); bm.from_mesh(mesh)
+    bmesh.ops.triangulate(bm, faces=list(bm.faces))
+    bmesh.ops.subdivide_edges(bm, edges=list(bm.edges), cuts=8, use_grid_fill=True)
+    bm.to_mesh(mesh); bm.free()
+    verts, uvs = [], []
+    for vert in mesh.vertices:
+        x, y = vert.co.x, vert.co.y
+        d = depth(x, y) - offset
+        if collar:
+            d = -.025 - .075 * max(0, min(1, (y - 385) / 480))
+        verts.append(xyz(x, y, d)); uvs.append(photo_uv(x, y))
+    faces = [tuple(p.vertices) for p in mesh.polygons]
+    bpy.data.meshes.remove(mesh)
+    obj = make_mesh(name, verts, faces, uvs, [mat])
+    solid = obj.modifiers.new('Fabric thickness', 'SOLIDIFY'); solid.thickness = .0018
+    solid.offset = 0
+    return obj
+
+
+def collar_band(mat):
+    verts, uvs, faces = [], [], []
+    cols, rows = 40, 8
+    for j in range(rows+1):
+        v = j/rows
+        for i in range(cols+1):
+            angle = math.pi*i/cols
+            x = 896 + 146*math.cos(angle)
+            y = 390 + 85*v
+            verts.append(xyz(x, y, -.025+.075*math.sin(angle)))
+            uvs.append(photo_uv(x, y, True))
+    for j in range(rows):
+        for i in range(cols):
+            a = j*(cols+1)+i
+            faces.append((a,a+1,a+cols+2,a+cols+1))
+    obj = make_mesh('FORGE / curved back collar stand', verts, faces, uvs, [mat])
+    solid = obj.modifiers.new('Collar fabric thickness','SOLIDIFY')
+    solid.thickness=.002; solid.offset=0
+
+
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    front, back = material('front'), material('back')
+    edge_mat = front.copy(); edge_mat.name = 'FORGE / photographed denim seam edges'
+    mats = [front, back, edge_mat]
+    body(mats)
+    sleeve('left', mats); sleeve('right', mats)
+    left = [(747, 385), (680, 470), (665, 545), (715, 735),
+            (791, 867), (895, 655), (815, 570), (775, 475)]
+    panel('FORGE / long left collar leaf', left, mats[0], collar=True)
+    panel('FORGE / long right collar leaf', [(W-x, y) for x,y in left], mats[0], collar=True)
+    collar_band(mats[1])
+    lining = [(750, 390), (1042, 390), (1010, 570), (896, 655), (782, 570)]
+    obj = panel('FORGE / inside neck and label', lining, mats[0])
+    for v in obj.data.vertices: v.co.y = .015
+    pocket = [(530, 935), (793, 935), (793, 1115), (668, 1205), (540, 1135)]
+    flap = [(524, 906), (801, 906), (799, 970), (665, 1020), (528, 964)]
+    for side in ('left', 'right'):
+        poly = pocket if side == 'left' else [(W-x,y) for x,y in pocket]
+        panel('FORGE / '+side+' chest pocket', poly, mats[0], offset=.0025)
+        poly = flap if side == 'left' else [(W-x,y) for x,y in flap]
+        panel('FORGE / '+side+' pocket flap', poly, mats[0], offset=.005)
+    # Recalculate smooth outward normals for the shell and apply fabric thickness.
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != 'MESH': continue
+        bpy.context.view_layer.objects.active = obj; obj.select_set(True)
+        for modifier in list(obj.modifiers): bpy.ops.object.modifier_apply(modifier=modifier.name)
+        bm = bmesh.new(); bm.from_mesh(obj.data)
+        bmesh.ops.recalc_face_normals(bm, faces=list(bm.faces))
+        bm.to_mesh(obj.data); bm.free()
+        obj.select_set(False)
+    DEST.parent.mkdir(parents=True, exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=str(DEST), export_format='GLB',
+                              export_image_format='JPEG', export_jpeg_quality=92,
+                              export_texcoords=True, export_normals=True,
+                              export_materials='EXPORT', export_extras=True)
+    print('FORGE model:', DEST, 'bytes:', DEST.stat().st_size)
+    if os.environ.get('FORGE_SKIP_RENDER') != '1':
+        render()
+
+
+def render():
+    QA.mkdir(parents=True, exist_ok=True)
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'; scene.cycles.samples = 20
+    scene.render.resolution_x = 1000; scene.render.resolution_y = 1000
+    scene.render.resolution_percentage = 100
+    scene.world = bpy.data.worlds.new('Studio'); scene.world.use_nodes = True
+    scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.055,.055,.06,1)
+    scene.world.node_tree.nodes['Background'].inputs[1].default_value = .7
+    scene.view_settings.view_transform = 'AgX'
+    camdata = bpy.data.cameras.new('QA'); cam = bpy.data.objects.new('QA', camdata)
+    scene.collection.objects.link(cam); scene.camera = cam
+    camdata.type = 'ORTHO'; camdata.ortho_scale = .94
+    lightdata = bpy.data.lights.new('Softbox', 'AREA'); lightdata.energy=65; lightdata.size=1.8
+    lamp=bpy.data.objects.new('Softbox',lightdata); scene.collection.objects.link(lamp)
+    center=Vector((0,0,.4))
+    for name, delta in [('front',(0,-2,0)),('back',(0,2,0)),
+                        ('three-quarter',(1,-2,.1)),('side',(2,-.2,0))]:
+        cam.location=center+Vector(delta); cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
+        lamp.location=center+Vector(delta)*.6+Vector((-.4,0,.7))
+        lamp.rotation_euler=(center-lamp.location).to_track_quat('-Z','Y').to_euler()
+        scene.render.filepath=str(QA/(name+'.png')); bpy.ops.render.render(write_still=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(QA/'forge.blend'))
 
 
 if __name__ == '__main__':
-    main()
+    build()
