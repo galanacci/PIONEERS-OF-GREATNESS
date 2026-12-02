@@ -51,23 +51,52 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     await openForge(page);
     await expect(page.locator('[data-collections-action="size"]')).toHaveCount(0);
     await expect(page.locator("#collections-product-price")).toContainText("£175.00");
-    await expect(page.locator(".collections-order-intro")).toContainText("unique Monzo link to pay by bank transfer");
+    await expect(page.locator(".collections-order-intro")).toContainText("unique payment link to pay by bank transfer");
     const progress = page.locator(".collections-order-progress");
-    await expect(progress.locator('[aria-current="step"]')).toHaveCSS("border-top-color", "rgb(197, 163, 255)");
+    await expect(progress.locator('[aria-current="step"]')).toHaveCSS("border-top-color", "rgb(155, 112, 223)");
     await expect(progress.getByText("Delivery address")).toHaveCSS("border-top-color", "rgb(79, 79, 79)");
     await expect(continueButton(page)).toHaveCSS("background-color", "rgb(245, 245, 245)");
+    if (testInfo.project.name === 'desktop') {
+        await continueButton(page).hover();
+        await expect(continueButton(page)).toHaveCSS('color', 'rgb(155, 112, 223)');
+        await expect(continueButton(page)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+        await expect(continueButton(page)).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+        await page.mouse.move(0, 0);
+    }
     await expect(page.locator(".collections-order-dispatch")).toHaveText("We aim to make and dispatch your piece within 2–3 weeks of receiving payment. Delivery time is separate.");
     await continueButton(page).click();
     await expect(page.getByRole("status").filter({ hasText: "Choose a size to continue" })).toBeVisible();
-    await reviewOrder(page);
+    await page.getByRole('button', { name: 'Select size M', exact: true }).click();
+    await continueButton(page).click();
+    await expect(progress.locator('li').nth(0)).toHaveClass('is-complete');
+    await expect(progress.locator('li').nth(0)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+    await expect(progress.locator('li').nth(1)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+    await expect(progress.locator('li').nth(2)).toHaveCSS('border-top-color', 'rgb(79, 79, 79)');
+    const nameField = page.getByLabel('FULL NAME', { exact: true });
+    await nameField.focus();
+    await expect(nameField).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+    await expect(nameField).toHaveCSS('outline-color', 'rgb(155, 112, 223)');
+    if (testInfo.project.name === 'desktop') {
+        const addressField = page.getByLabel('ADDRESS LINE 1', { exact: true });
+        await addressField.hover();
+        await expect(addressField).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+        await page.mouse.move(0, 0);
+    }
+    await page.screenshot({ path: testInfo.outputPath('purple-delivery-address.png') });
+    await fillCustomer(page);
+    await page.getByRole('button', { name: 'REVIEW YOUR ENQUIRY', exact: true }).click();
+    await expect(progress.locator('.is-complete')).toHaveCount(2);
+    for (let i = 0; i < 3; i++) await expect(progress.locator('li').nth(i)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
     await expect(page.locator(".collections-order-review")).toContainText("Test Customer");
     await expect(page.locator(".collections-order-review")).toContainText(/Delivery address.*10 Example Street.*Flat 2.*London.*SW1A 1AA.*United Kingdom/s);
     await expect(page.locator(".collections-order-review")).toContainText("2–3 weeks from receipt of payment. Delivery time is separate.");
     await expect(page.locator(".collections-order-instructions")).toContainText("Nothing is due now");
-    await expect(page.locator(".collections-order-instructions")).toContainText("single-use Monzo link to pay by bank transfer");
+    await expect(page.locator(".collections-order-instructions")).toContainText("single-use payment link to pay by bank transfer");
     await expect(page.locator(".collections-bank-details, .collections-order-payment-status, #collections-order-email")).toHaveCount(0);
     await expect(page.locator('.collections-order-breakdown:visible')).toContainText("£175.00 GBP");
     await page.getByRole("button", { name: "PREPARE EMAIL ENQUIRY", exact: true }).click();
+    await expect(progress.locator('.is-complete')).toHaveCount(3);
+    for (let i = 0; i < 4; i++) await expect(progress.locator('li').nth(i)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
     const link = page.getByRole("link", { name: "OPEN EMAIL TO SEND ENQUIRY", exact: true });
     const href = decodeURIComponent(await link.getAttribute("href"));
     expect(href.startsWith("mailto:service@pioneersofgreatness.com?")).toBe(true);
@@ -76,6 +105,15 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     expect(href).not.toMatch(/confirm availability|monzo\.com\/pay\//i);
     await expect(page.locator(".collections-order-final-copy")).toContainText("has not been sent");
     await expect(page.locator(".collections-order-timeline")).toContainText("use it to pay by bank transfer");
+    await expect(page.locator('.collections-order-timeline')).toContainText('single-use payment link');
+    await expect(page.locator('#collections-product-drawer')).not.toContainText(/Monzo/i);
+    if (testInfo.project.name === 'desktop') {
+        await link.hover();
+        await expect(link).toHaveCSS('color', 'rgb(155, 112, 223)');
+        await expect(link).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+        await expect(link).toHaveCSS('background-color', 'rgb(0, 0, 0)');
+        await page.mouse.move(0, 0);
+    }
     await expect(page.locator("[data-collections-panel=enquiry] a[href]")).toHaveCount(1);
     await page.screenshot({ path: testInfo.outputPath("enquiry-ready.png") });
     await page.evaluate(() => Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => { throw new Error("Unavailable"); } } }));
