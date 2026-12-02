@@ -3,7 +3,7 @@ import { quoteFor } from "../../js/rooms/made-to-order.js";
 
 test.setTimeout(90000);
 const enquiry = (page) => page.getByRole("button", { name: "Made-to-order enquiry", exact: true });
-const continueButton = (page) => page.getByRole("button", { name: "CONTINUE TO YOUR DETAILS", exact: true });
+const continueButton = (page) => page.getByRole("button", { name: "CONTINUE TO DELIVERY ADDRESS", exact: true });
 
 async function openForge(page, { configured = false, testMode = false, missingContact = false, extraStudy = false } = {}) {
     if (configured || missingContact || extraStudy) await page.route("**/data/collections.json", async (route) => {
@@ -32,7 +32,10 @@ async function openForge(page, { configured = false, testMode = false, missingCo
 
 async function fillCustomer(page) {
     await page.getByLabel("FULL NAME", { exact: true }).fill("Test Customer");
-    await page.getByLabel("POSTCODE / ZIP (OPTIONAL)").fill("SW1A 1AA");
+    await page.getByLabel("ADDRESS LINE 1", { exact: true }).fill("10 Example Street");
+    await page.getByLabel("ADDRESS LINE 2 (OPTIONAL)", { exact: true }).fill("Flat 2");
+    await page.getByLabel("TOWN / CITY / LOCALITY", { exact: true }).fill("London");
+    await page.getByLabel("POSTCODE / ZIP", { exact: false }).fill("SW1A 1AA");
     await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill("United Kingdom");
     await page.getByLabel("FIT QUESTIONS / ORDER NOTES (OPTIONAL)").fill("Please confirm sleeve length.");
 }
@@ -44,26 +47,31 @@ async function reviewOrder(page) {
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
 }
 
-test("UK customer prepares an enquiry without paying or giving a full address", async ({ page }, testInfo) => {
+test("UK customer reviews the full delivery address and prepares an enquiry without paying", async ({ page }, testInfo) => {
     await openForge(page);
     await expect(page.locator('[data-collections-action="size"]')).toHaveCount(0);
     await expect(page.locator("#collections-product-price")).toContainText("£175.00");
     await expect(page.locator(".collections-order-intro")).toContainText("unique Monzo link to pay by bank transfer");
+    const progress = page.locator(".collections-order-progress");
+    await expect(progress.locator('[aria-current="step"]')).toHaveCSS("border-top-color", "rgb(197, 163, 255)");
+    await expect(progress.getByText("Delivery address")).toHaveCSS("border-top-color", "rgb(79, 79, 79)");
+    await expect(continueButton(page)).toHaveCSS("background-color", "rgb(245, 245, 245)");
     await expect(page.locator(".collections-order-dispatch")).toHaveText("We aim to make and dispatch your piece within 2–3 weeks of receiving payment. Delivery time is separate.");
     await continueButton(page).click();
     await expect(page.getByRole("status").filter({ hasText: "Choose a size to continue" })).toBeVisible();
     await reviewOrder(page);
     await expect(page.locator(".collections-order-review")).toContainText("Test Customer");
+    await expect(page.locator(".collections-order-review")).toContainText(/Delivery address.*10 Example Street.*Flat 2.*London.*SW1A 1AA.*United Kingdom/s);
     await expect(page.locator(".collections-order-review")).toContainText("2–3 weeks from receipt of payment. Delivery time is separate.");
     await expect(page.locator(".collections-order-instructions")).toContainText("Nothing is due now");
     await expect(page.locator(".collections-order-instructions")).toContainText("single-use Monzo link to pay by bank transfer");
-    await expect(page.locator(".collections-bank-details, .collections-order-payment-status, #collections-order-address, #collections-order-email")).toHaveCount(0);
+    await expect(page.locator(".collections-bank-details, .collections-order-payment-status, #collections-order-email")).toHaveCount(0);
     await expect(page.locator('.collections-order-breakdown:visible')).toContainText("£175.00 GBP");
     await page.getByRole("button", { name: "PREPARE EMAIL ENQUIRY", exact: true }).click();
     const link = page.getByRole("link", { name: "OPEN EMAIL TO SEND ENQUIRY", exact: true });
     const href = decodeURIComponent(await link.getAttribute("href"));
     expect(href.startsWith("mailto:service@pioneersofgreatness.com?")).toBe(true);
-    for (const text of ["Size: M", "Total: £175.00 GBP", "Estimated dispatch: 2–3 weeks from receipt of payment", "Delivery country: United Kingdom", "Postcode / ZIP: SW1A 1AA", "Please confirm sleeve length.", "Please confirm the dispatch estimate and the final total including delivery.", "not a confirmed order"]) expect(href).toContain(text);
+    for (const text of ["Size: M", "Total: £175.00 GBP", "Estimated dispatch: 2–3 weeks from receipt of payment", "Delivery address:\n10 Example Street\nFlat 2\nLondon\nSW1A 1AA\nUnited Kingdom", "Please confirm sleeve length.", "Please confirm the dispatch estimate and the final total including delivery.", "not a confirmed order"]) expect(href).toContain(text);
     expect(href).toMatch(/POG-[A-F0-9]{12}/);
     expect(href).not.toMatch(/confirm availability|monzo\.com\/pay\//i);
     await expect(page.locator(".collections-order-final-copy")).toContainText("has not been sent");
@@ -85,7 +93,20 @@ test("customer details are validated and preserved when editing or reopening FOR
     await continueButton(page).click();
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.getByLabel("FULL NAME", { exact: true })).toBeFocused();
+    await expect(page.getByLabel("ADDRESS LINE 1", { exact: true })).toHaveCSS("background-color", "rgb(23, 23, 23)");
+    await expect(page.getByLabel("ADDRESS LINE 1", { exact: true })).toHaveCSS("border-top-color", "rgb(115, 115, 115)");
     await fillCustomer(page);
+    for (const [label, value] of [
+        ["ADDRESS LINE 1", "10 Example Street"],
+        ["TOWN / CITY / LOCALITY", "London"],
+        ["POSTCODE / ZIP", "SW1A 1AA"]
+    ]) {
+        const field = page.getByLabel(label, { exact: true });
+        await field.fill(" ");
+        await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
+        await expect(field).toBeFocused();
+        await field.fill(value);
+    }
     await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill(" ");
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.getByLabel("DELIVERY COUNTRY", { exact: true })).toBeFocused();
@@ -94,8 +115,10 @@ test("customer details are validated and preserved when editing or reopening FOR
     const reference = (await page.locator(".collections-order-review").innerText()).match(/POG-[A-F0-9]{12}/)[0];
     await page.getByRole("button", { name: "BACK", exact: true }).click();
     await page.getByLabel("FULL NAME", { exact: true }).fill("Updated Customer");
+    await page.getByLabel("ADDRESS LINE 1", { exact: true }).fill("12 Example Street");
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.locator(".collections-order-review")).toContainText("Updated Customer");
+    await expect(page.locator(".collections-order-review")).toContainText("12 Example Street");
     await page.screenshot({ path: testInfo.outputPath("review-enquiry.png") });
     await page.keyboard.press("Escape");
     await page.keyboard.press("Escape");
@@ -104,6 +127,7 @@ test("customer details are validated and preserved when editing or reopening FOR
     await expect(page.locator(".collections-order-review")).toContainText(reference);
     await page.getByRole("button", { name: "BACK", exact: true }).click();
     await expect(page.getByLabel("FULL NAME", { exact: true })).toHaveValue("Updated Customer");
+    await expect(page.getByLabel("ADDRESS LINE 1", { exact: true })).toHaveValue("12 Example Street");
     await page.getByRole("button", { name: "BACK", exact: true }).click();
     await expect(page.getByRole("button", { name: "Select size L", exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:collections-open-product", { detail: { index: 1 } })));
@@ -126,11 +150,16 @@ test("regional estimates stay consistent and never invite an unconfirmed interna
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.locator(".collections-order-feedback")).toContainText("country and delivery region do not match");
     await page.getByLabel("DELIVERY COUNTRY", { exact: true }).fill("Brazil");
+    await page.getByLabel("ADDRESS LINE 2 (OPTIONAL)", { exact: true }).fill("");
+    await page.getByLabel("TOWN / CITY / LOCALITY", { exact: true }).fill("São Paulo");
+    await page.getByLabel("COUNTY / STATE / REGION (OPTIONAL)", { exact: true }).fill("SP");
+    await page.getByLabel("POSTCODE / ZIP (OPTIONAL)", { exact: true }).fill("");
     await page.getByRole("button", { name: "REVIEW YOUR ENQUIRY", exact: true }).click();
     await expect(page.locator("#collections-product-drawer")).not.toContainText("TEST-IBAN");
     await expect(page.locator(".collections-order-instructions")).toContainText("confirm");
     await page.getByRole("button", { name: "PREPARE EMAIL ENQUIRY", exact: true }).click();
     await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Estimated total: £215.00 GBP/);
+    await expect(page.getByLabel("Enquiry details to copy")).toHaveValue(/Delivery address:\n10 Example Street\nSão Paulo\nSP\nBrazil/);
 });
 
 test("legacy bank settings never expose payment and fit help can be requested", async ({ page }) => {

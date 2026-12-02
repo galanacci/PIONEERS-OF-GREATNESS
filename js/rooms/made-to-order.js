@@ -37,11 +37,12 @@ export function initMadeToOrder(page) {
     const heading = element("h3", "collections-panel-label", "MADE TO ORDER");
     heading.id = "collections-order-heading";
     panel.setAttribute("aria-labelledby", heading.id);
+    panel.dataset.touchFeedback = "off";
     const intro = element("p", "collections-order-intro", "Choose your size and send an enquiry. Nothing is due now. We’ll email you a unique Monzo link to pay by bank transfer.");
     const testBanner = element("p", "collections-order-test-banner", "TEST ENQUIRY. NO EMAIL WILL BE SENT. DO NOT TRANSFER MONEY.");
     const progress = element("ol", "collections-order-progress");
     progress.setAttribute("aria-label", "Made-to-order progress");
-    const progressItems = ["Size & delivery", "Your details", "Review", "Email"].map((label) => {
+    const progressItems = ["Size & delivery", "Delivery address", "Review", "Email"].map((label) => {
         const item = element("li", "", label); progress.append(item); return item;
     });
     const form = element("form", "collections-order-form");
@@ -50,7 +51,7 @@ export function initMadeToOrder(page) {
         const section = element("section", "collections-order-step");
         section.dataset.orderStep = index + 1; form.append(section); return section;
     });
-    const titles = ["01 / SIZE & DELIVERY", "02 / YOUR DETAILS", "03 / REVIEW YOUR ENQUIRY", "04 / YOUR ENQUIRY IS READY"].map((title, index) => {
+    const titles = ["01 / SIZE & DELIVERY", "02 / DELIVERY ADDRESS", "03 / REVIEW YOUR ENQUIRY", "04 / YOUR ENQUIRY IS READY"].map((title, index) => {
         const node = element("h4", "collections-order-step-title", title);
         node.tabIndex = -1; steps[index].append(node); return node;
     });
@@ -65,12 +66,16 @@ export function initMadeToOrder(page) {
     const fitNote = element("p", "collections-order-note", "Unsure of your size? Select “Help me choose” and add any fit questions in the notes.");
     steps[0].append(sizeFields, marketLabel, select, summary, breakdown, deliveryNote, dispatchNote, fitNote);
 
-    const customer = {};
+    const customer = {}, fieldLabels = {};
     const fieldGrid = element("div", "collections-order-fields");
     const fieldSpecs = [
         ["name", "FULL NAME", "name", true, 120],
+        ["address1", "ADDRESS LINE 1", "address-line1", true, 140],
+        ["address2", "ADDRESS LINE 2 (OPTIONAL)", "address-line2", false, 140],
+        ["city", "TOWN / CITY / LOCALITY", "address-level2", true, 80],
+        ["region", "COUNTY / STATE / REGION (OPTIONAL)", "address-level1", false, 80],
+        ["postcode", "POSTCODE / ZIP", "postal-code", false, 30],
         ["country", "DELIVERY COUNTRY", "country-name", true, 80],
-        ["postcode", "POSTCODE / ZIP (OPTIONAL)", "postal-code", false, 30],
         ["notes", "FIT QUESTIONS / ORDER NOTES (OPTIONAL)", "off", false, 400]
     ];
     fieldSpecs.forEach(([key, label, autocomplete, required, maxLength]) => {
@@ -78,13 +83,13 @@ export function initMadeToOrder(page) {
         const caption = element("label", "", label);
         const input = element(key === "notes" ? "textarea" : "input");
         input.id = `collections-order-${key}`; input.name = key;
-        input.autocomplete = autocomplete; input.required = required; input.maxLength = maxLength;
+        input.autocomplete = autocomplete === "off" ? "off" : `section-forge shipping ${autocomplete}`; input.required = required; input.maxLength = maxLength;
         if (key === "notes") input.rows = 3;
         caption.htmlFor = input.id; wrapper.append(caption, input); fieldGrid.append(wrapper);
-        customer[key] = input;
+        customer[key] = input; fieldLabels[key] = caption;
         input.addEventListener("input", () => input.setCustomValidity(""));
     });
-    steps[1].append(fieldGrid, element("p", "collections-order-note", "We’ll reply to the email you send. We’ll ask for your full delivery address after reviewing your enquiry."));
+    steps[1].append(fieldGrid, element("p", "collections-order-note", "We’ll use your address to confirm delivery costs and ship your order. The site does not send it automatically. It’s included in the email draft for you to review before sending."));
 
     const review = element("dl", "collections-order-review");
     const reviewCosts = element("dl", "collections-order-breakdown");
@@ -110,7 +115,7 @@ export function initMadeToOrder(page) {
     feedback.setAttribute("role", "status");
     const navigation = element("div", "collections-order-navigation");
     const previous = element("button", "collections-order-secondary", "BACK"); previous.type = "button";
-    const next = element("button", "collections-order-primary", "CONTINUE TO YOUR DETAILS"); next.type = "submit";
+    const next = element("button", "collections-order-primary", "CONTINUE TO DELIVERY ADDRESS"); next.type = "submit";
     navigation.append(previous, next); form.append(feedback, navigation);
     panel.replaceChildren(testBanner, heading, intro, progress, form);
 
@@ -123,8 +128,9 @@ export function initMadeToOrder(page) {
         return cost ? [["Piece", cost.baseDisplay], [cost.shippingEstimate ? "Estimated delivery" : "Delivery", cost.shippingMinor === 0 ? "Included" : cost.shippingDisplay],
             [cost.shippingEstimate ? "Estimated total" : "Total", `${cost.display} ${cost.currency}`]] : [];
     };
-    const personRows = () => [["Name", customer.name.value.trim()], ["Delivery country", customer.country.value.trim()],
-        ...(customer.postcode.value.trim() ? [["Postcode / ZIP", customer.postcode.value.trim()]] : []),
+    const deliveryAddress = () => ["address1", "address2", "city", "region", "postcode", "country"]
+        .map((key) => customer[key].value.trim()).filter(Boolean).join("\n");
+    const personRows = () => [["Name", customer.name.value.trim()], ["Delivery address", deliveryAddress()],
         ...(customer.notes.value.trim() ? [["Notes", customer.notes.value.trim()]] : [])];
     const moveTo = (value) => {
         step = value; render(); drawer.scrollTop = 0; titles[step].focus({ preventScroll: true });
@@ -132,6 +138,8 @@ export function initMadeToOrder(page) {
     const render = () => {
         const cost = quote(), contactReady = validEmail(config.enquiryEmail);
         const enabled = Boolean(product.madeToOrder?.enabled && cost);
+        customer.postcode.required = Boolean(cost && !cost.international);
+        fieldLabels.postcode.textContent = customer.postcode.required ? "POSTCODE / ZIP" : "POSTCODE / ZIP (OPTIONAL)";
         const dispatchTarget = product.madeToOrder?.leadTime;
         const dispatchEstimate = dispatchTarget ? `${dispatchTarget} from receipt of payment. Delivery time is separate.` : "To be confirmed by email before payment.";
         dispatchNote.hidden = !enabled || !dispatchTarget;
@@ -153,12 +161,12 @@ export function initMadeToOrder(page) {
         });
         previous.hidden = step === 0; previous.textContent = step === 3 ? "EDIT ENQUIRY" : "BACK";
         next.hidden = step === 3; next.disabled = !enabled || (!testMode && !contactReady);
-        next.textContent = ["CONTINUE TO YOUR DETAILS", "REVIEW YOUR ENQUIRY", testMode ? "PREVIEW TEST ENQUIRY" : "PREPARE EMAIL ENQUIRY"][step] || "";
+        next.textContent = ["CONTINUE TO DELIVERY ADDRESS", "REVIEW YOUR ENQUIRY", testMode ? "PREVIEW TEST ENQUIRY" : "PREPARE EMAIL ENQUIRY"][step] || "";
         feedback.textContent = enabled && !testMode && !contactReady ? "Enquiries are temporarily unavailable. Please try again later." : "";
         if (step !== 3) return;
         details = `${testMode ? "TEST ONLY. DO NOT SEND OR TRANSFER MONEY.\n" : ""}MADE-TO-ORDER ENQUIRY: ${reference}\n${[
             ["Piece", product.title], ["Size", sizeLabel()], ["Delivery region", cost.label], ...costRows(), ["Estimated dispatch", dispatchEstimate], ...personRows(),
-        ].map(([key, value]) => `${key}: ${value}`).join("\n")}\n\nPlease confirm the dispatch estimate and the final total including delivery. I understand this is an enquiry, not a confirmed order.\n`;
+        ].map(([key, value]) => key === "Delivery address" ? `${key}:\n${value}` : `${key}: ${value}`).join("\n")}\n\nPlease confirm the dispatch estimate and the final total including delivery. I understand this is an enquiry, not a confirmed order.\n`;
         draft.value = details; email.hidden = testMode || !contactReady; email.removeAttribute("href");
         if (!email.hidden) email.href = `mailto:${config.enquiryEmail}?subject=${encodeURIComponent(`Made to order — ${reference}`)}&body=${encodeURIComponent(details)}`;
         finalCopy.textContent = testMode ? "Test enquiry ready. Nothing has been sent and no payment has been taken. The steps below preview the real journey."
@@ -177,7 +185,7 @@ export function initMadeToOrder(page) {
             for (const input of Object.values(customer)) {
                 input.setCustomValidity(input.required && !input.value.trim() ? "Please complete this field." : "");
                 if (!input.checkValidity()) {
-                    moveTo(1); input.reportValidity(); feedback.textContent = "Check your name and delivery country before continuing."; return;
+                    moveTo(1); input.reportValidity(); feedback.textContent = "Complete the required delivery address fields before continuing."; return;
                 }
             }
             const ukCountry = /^(united kingdom|uk|u\.?k\.?|gb|great britain|britain|england|scotland|wales|northern ireland)$/i.test(customer.country.value.trim());

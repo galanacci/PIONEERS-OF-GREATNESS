@@ -1,10 +1,10 @@
 # FORGE made to order
 
-FORGE is an enquiry, not a checkout. Customers choose S–XL (or **Help me choose**), select a delivery region, and see £175 including UK delivery or an estimated total for international delivery. They add their name, delivery country, optional postcode/ZIP and fit questions, review the details, and send a prefilled email themselves. There is also a copy option.
+FORGE is an enquiry, not a checkout. Customers choose S–XL (or **Help me choose**), select a delivery region, and see £175 including UK delivery or an estimated total for international delivery. They add their name and full delivery address, optionally include fit questions, review the details, and send a prefilled email themselves. There is also a copy option.
 
 ## Handling an enquiry
 
-1. Match the email to its enquiry reference. Confirm the size, delivery destination and dispatch estimate. FORGE is made to order; there is no stock check. Ask for the full address in the email thread when needed to confirm delivery.
+1. Match the email to its enquiry reference. Confirm the size, delivery destination and dispatch estimate. FORGE is made to order; there is no stock check. Use the address provided to confirm delivery and follow up in the same email thread if anything is unclear.
 2. Calculate the final GBP total including delivery. UK: £175 including delivery. For other destinations, use the confirmed GBP total (piece plus delivery), not the website estimate.
 3. Create a single-use Monzo bank-transfer link for the final total. Put the exact POG enquiry reference in the request’s reference or description. Check the amount and reference, then reply to the original enquiry with the final total, dispatch estimate and payment link. No separate acceptance email is needed. Never use an example link or reuse a previous link. Keep live links and bank details out of the website, repository and test fixtures.
 4. Check the payment provider for receipt of the full amount and match it to the enquiry reference before confirming the order or starting production. Aim to make and dispatch FORGE within 2–3 weeks of receiving payment. Delivery time is additional. Email dispatch details when ready.
