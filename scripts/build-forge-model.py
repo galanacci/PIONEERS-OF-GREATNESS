@@ -95,9 +95,10 @@ def make_mesh(name, verts, faces, uvs, materials, face_materials=None):
             if poly.material_index == 2:
                 # Side/shoulder bridges use a clean fabric swatch. Interpolating
                 # across unrelated front/back UVs would sample the photo backdrop.
-                for n, loop in enumerate(poly.loop_indices):
-                    layer.data[loop].uv = ((800 + (n % 2)*48)/W,
-                                          1-(1400 + (n//2)*48)/H)
+                for loop in poly.loop_indices:
+                    vertex = mesh.vertices[mesh.loops[loop].vertex_index].co
+                    fabric_y = max(1250, min(1600, 2000-vertex.z/SCALE))
+                    layer.data[loop].uv = ((820+vertex.y*100)/W, 1-fabric_y/H)
     return obj
 
 
@@ -259,7 +260,8 @@ def build():
                               export_texcoords=True, export_normals=True,
                               export_materials='EXPORT', export_extras=True)
     print('FORGE model:', DEST, 'bytes:', DEST.stat().st_size)
-    render()
+    if os.environ.get('FORGE_SKIP_RENDER') != '1':
+        render()
 
 
 def render():
