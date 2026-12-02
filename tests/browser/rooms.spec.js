@@ -77,7 +77,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("#collections-size-options button").first()).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Escape");
     await expect(page.locator("#collections-product-drawer")).toHaveAttribute("inert", "");
-    await page.locator(".collections-image-next").click();
+    await page.keyboard.press('ArrowRight');
     await expect(page.locator("[data-collections-product-image]").nth(1)).toHaveClass(/is-active/);
     await page.keyboard.press("Escape");
     await expect(page.locator("#collections-product-sheet")).toHaveAttribute("aria-hidden", "true");
@@ -109,6 +109,17 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expect(photos.first()).toHaveAttribute("src", /front-cutout\.webp$/);
     await expect(photos.first()).toHaveAttribute("alt", /Front view.*FORGE denim jacket/);
     const touch = testInfo.project.name === 'mobile' ? await page.context().newCDPSession(page) : null;
+    if (touch) {
+        const portrait = page.viewportSize();
+        await page.setViewportSize({ width: 900, height: 393 });
+        await expect(page.locator('.collections-image-previous')).toBeHidden();
+        await expect(page.locator('.collections-image-next')).toBeHidden();
+        await page.setViewportSize(portrait);
+    }
+    for (const selector of ['.collections-image-previous', '.collections-image-next']) {
+        if (touch) await expect(page.locator(selector)).toBeHidden();
+        else await expect(page.locator(selector)).toBeVisible();
+    }
     const swipe = async (dx, dy = 0) => {
         const box = await page.locator('.collections-product-images').boundingBox();
         const x = box.x + box.width/2, y = box.y + box.height/2;
@@ -134,31 +145,32 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await swipe(20);
     await swipe(0, 100);
     await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
-    await touch?.detach();
+    const nextImage = () => touch ? swipe(-120) : page.locator('.collections-image-next').click();
     await expect(page.locator("[data-collections-product-image]").nth(4)).not.toHaveAttribute("hidden");
     await expect(page.locator(".collections-image-indicators span").nth(4)).toBeVisible();
-    await page.locator(".collections-image-next").click();
+    await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(1)).toHaveClass(/is-active/);
     await expectFourFiveFrame();
     await expect.poll(() => photos.nth(1).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(1)).toHaveAttribute("src", /back-cutout\.webp$/);
-    await page.locator(".collections-image-next").click();
+    await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(2)).toHaveClass(/is-active/);
     await expectFourFiveFrame();
     await expect.poll(() => photos.nth(2).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(2)).toHaveAttribute("src", /detail\.webp$/);
-    await page.locator(".collections-image-next").click();
+    await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(3)).toHaveClass(/is-active/);
     await expectFourFiveFrame();
     await expect.poll(() => photos.nth(3).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(3)).toHaveAttribute("src", /editorial-japan-2025-01\.webp$/);
-    await page.locator(".collections-image-next").click();
+    await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(4)).toHaveClass(/is-active/);
     await expectFourFiveFrame();
     await expect.poll(() => photos.nth(4).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(4)).toHaveAttribute("src", /editorial-japan-2025-02\.webp$/);
-    await page.locator(".collections-image-next").click();
+    await nextImage();
     await expect(page.locator("[data-collections-product-image]").first()).toHaveClass(/is-active/);
+    await touch?.detach();
 });
 
 test("presentation controls match the viewing device", async ({ page }, testInfo) => {

@@ -35,6 +35,9 @@
 .collections-image-step:is(:hover,:focus-visible) { border: 0; outline: 0; color: var(--collections-purple); }
 .collections-image-previous { left: clamp(30px,12vw,230px); }
 .collections-image-next { right: clamp(30px,12vw,230px); }
+@media (max-width:760px), (hover:none) and (pointer:coarse) {
+    .collections-image-step { display: none; }
+}
 .collections-image-indicators { position: absolute; left: 50%; bottom: 188px; display: flex; gap: 7px; transform: translateX(-50%); }
 .collections-image-indicators span { width: 3px; height: 3px; border-radius: 50%; background: rgba(255,255,255,.24); }
 .collections-image-indicators span.is-active { background: #fff; }
@@ -76,8 +79,6 @@
     .collections-product-placeholder { padding: 34px 18px; }
     .collections-placeholder-title { font-size: 22px; }
     .collections-placeholder-copy { font-size: 7px; }
-    .collections-image-previous { left: 14px; }
-    .collections-image-next { right: 14px; }
     .collections-image-indicators { bottom: 202px; }
     .collections-product-identity { bottom: 128px; width: calc(100% - 44px); }
     .collections-product-identity h2 { font-size: 16px; }
