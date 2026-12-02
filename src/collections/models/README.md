@@ -1,29 +1,22 @@
-# FORGE photo projection on the original mesh
+# FORGE showroom model
 
-`forge-denim-jacket-projected.glb` uses the original
-`../placeholders/GLN_DENIM_JACKET.glb` mesh without reconstruction or reshaping.
-Its vertices, triangles, UV coordinates and node transforms are unchanged.
+`forge-denim-jacket.glb` replaces the unrelated scanned denim jacket for FORGE.
+The existing front/back product JPGs supply its embedded colour textures.
+The mesh follows the photographed silhouette and has curved front/back body
+surfaces, volumetric sleeves, separate long collar leaves, neck lining and raised
+chest pockets/flaps. The back yoke is registered to the actual back photograph.
+Side and shoulder bridges sample a clean denim area, avoiding photo backgrounds.
 
-The existing front/back product photographs are projected from opposing cameras
-and baked into the original UV atlas. The original geometry's depth determines
-which photograph reaches each surface. Transparent photo backgrounds are excluded.
-Only the base-colour texture is replaced. The original normal and occlusion
-textures are preserved to retain the original model's surface shading.
-
-Rebuild with Node and Blender 5+:
+Rebuild from the repository root with Blender 5 or newer:
 
 ```powershell
-node scripts/project-forge-textures.mjs
+& 'C:\Program Files\Blender Foundation\Blender 5.2\blender.exe' -b --python scripts/build-forge-model.py
 ```
 
-Set `BLENDER_PATH` if Blender is installed elsewhere. The Node helper decodes the
-existing WebP photographs into a temporary directory and removes only that
-directory when finished. Blender supplies NumPy/image encoding, but does not
-import, recreate or re-export the mesh. The Python baker copies the original GLB
-binary unchanged and appends the new texture; it verifies geometry metadata and
-the original binary before finishing. Browser tests independently compare the
-source and projected mesh data.
+The script writes the GLB here and four review renders plus a Blender working file
+to `../tmp/forge-final` (override with `FORGE_RENDER_DIR`). Export occurs before
+studio lights/cameras are added. No external texture requests are needed at run time.
 
-Photo seams follow the projection while the original model's physical folds,
-collar and pockets retain their existing shapes. No attempt is made to rebuild
-them to match the photographs.
+This is a photographic visual reconstruction, not a dimensionally verified fit or
+manufacturing model. Hidden surfaces are approximated from the two views. Keep
+the product gallery as the authoritative source for fabric and construction details.
