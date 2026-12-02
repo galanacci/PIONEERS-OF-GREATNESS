@@ -41,11 +41,11 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.getByRole("button", { name: "Select a piece in the collection" })).toBeDisabled();
     const roomControlsBox = await page.locator(".collections-room-actions").boundingBox();
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:collections-open-product", {
-        detail: { index: 1 }
+        detail: { index: 0 }
     })));
     await expect(page.locator("#collections-product-sheet")).toHaveClass(/is-visible/);
-    await expect(page.locator("#collections-product-title")).toHaveText("COLLECTION PIECE 02");
-    await expect(page.locator(".collections-product-image")).toHaveCount(3);
+    await expect(page.locator("#collections-product-title")).toHaveText("FORGE DENIM JACKET");
+    await expect(page.locator(".collections-product-image")).toHaveCount(5);
     await expect(page.locator("#collections-room .room-return")).toHaveAttribute("aria-label", "Back to collection");
     const productControlsBox = await page.locator(".collections-product-actions").boundingBox();
     const productCreditBox = await page.locator(".collections-product-credit").boundingBox();
@@ -76,7 +76,6 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     }
     await page.locator("#collections-size-options button").first().click();
     await expect(page.locator("#collections-size-options button").first()).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator(".collections-order-instructions")).toContainText("private preview");
     await page.keyboard.press("Escape");
     await expect(page.locator("#collections-product-drawer")).toHaveAttribute("inert", "");
     await page.locator(".collections-image-next").click();
@@ -87,9 +86,11 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });
 
-test("FORGE DENIM JACKET shows product and Japan editorial images without changing other pieces", async ({ page }) => {
+test("FORGE DENIM JACKET is the only preview piece and shows its product and Japan editorial images", async ({ page }) => {
     test.setTimeout(60000);
     await page.goto("/?preview=collections");
+    const catalogue = await (await page.request.get('/data/collections.json')).json();
+    expect(catalogue.products.map((product) => product.title)).toEqual(['FORGE DENIM JACKET']);
     await openMenu(page);
     await page.getByRole("menuitem", { name: "COLLECTIONS" }).click();
     await expect(page.locator("#collections-stage")).toHaveClass(/is-ready/, { timeout: 20000 });
@@ -132,13 +133,6 @@ test("FORGE DENIM JACKET shows product and Japan editorial images without changi
     await expect(photos.nth(4)).toHaveAttribute("src", /editorial-japan-2025-02\.webp$/);
     await page.locator(".collections-image-next").click();
     await expect(page.locator("[data-collections-product-image]").first()).toHaveClass(/is-active/);
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:collections-open-product", {
-        detail: { index: 1 }
-    })));
-    await expect(page.locator(".collections-product-photo")).toHaveCount(0);
-    await expect(page.locator("[data-collections-product-image]:not([hidden]) .collections-product-placeholder")).toHaveCount(3);
-    await expect(page.locator("[data-collections-product-image]").nth(3)).toBeHidden();
-    await expect(page.locator("[data-collections-product-image]").nth(4)).toBeHidden();
 });
 
 test("presentation controls match the viewing device", async ({ page }, testInfo) => {

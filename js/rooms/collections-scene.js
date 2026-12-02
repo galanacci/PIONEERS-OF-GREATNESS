@@ -64,6 +64,7 @@ class CollectionsScene {
             phase: index * 1.47, baseYaw: index % 2 ? -0.16 : 0.16
         };
         this.items.push(item);
+        orientation.rotation.y = item.baseYaw;
         this.loader.load(product.model, ({ scene }) => {
             scene.updateMatrixWorld(true);
             const box = new THREE.Box3().setFromObject(scene);
@@ -205,7 +206,9 @@ class CollectionsScene {
             if (!item.group.visible) return;
             let x;
             let layoutY = 0;
-            if (mobile) {
+            if (this.items.length === 1) {
+                x = 0;
+            } else if (mobile) {
                 const column = index % 3;
                 const row = Math.floor(index / 3);
                 const visibleHalfWidth = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ * this.camera.aspect;
@@ -228,14 +231,16 @@ class CollectionsScene {
             item.group.position.lerp(this.target, 1 - Math.exp(-dt * 5.5));
             const baseScale = active
                 ? (mobile ? 0.55 : 1.55)
-                : mobile
-                    ? 0.37
-                    : 0.65;
+                : this.items.length === 1
+                    ? (mobile ? 0.95 : 1.35)
+                    : mobile
+                        ? 0.37
+                        : 0.65;
             const scale = baseScale * (this.hovered === index ? 1.055 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
-            item.orientation.rotation.y = active
-                ? item.orientation.rotation.y
-                : item.baseYaw + Math.sin(this.elapsed * (0.42 + index * 0.025) + item.phase) * 0.13;
+            if (!active && this.pointerDown?.index !== index) {
+                item.orientation.rotation.y += dt * 0.38;
+            }
             const dim = this.selected !== null && !active ? 0.16 : isFocused || active ? 1 : 0.68;
             item.materials.forEach(({ material, colour }) => material.color.copy(colour).multiplyScalar(dim));
         });
@@ -261,10 +266,10 @@ class CollectionsScene {
     }
 
     onPointerMove(event) {
-        if (this.pointerDown && this.selected !== null && event.pointerId === this.pointerDown.id) {
+        if (this.pointerDown && this.pointerDown.index !== null && event.pointerId === this.pointerDown.id) {
             const dx = event.clientX - this.pointerDown.x;
-            if (Math.abs(dx) > 3) this.pointerDown.moved = true;
-            this.items[this.selected].orientation.rotation.y += dx * 0.008;
+            if (Math.abs(event.clientX - this.pointerDown.startX) > 3) this.pointerDown.moved = true;
+            this.items[this.pointerDown.index].orientation.rotation.y += dx * 0.016;
             this.pointerDown.x = event.clientX;
             this.start();
             return;
@@ -279,7 +284,10 @@ class CollectionsScene {
     }
 
     onPointerDown(event) {
-        this.pointerDown = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+        this.pointerDown = {
+            id: event.pointerId, x: event.clientX, startX: event.clientX, y: event.clientY, moved: false,
+            index: this.selected ?? this.pick(event.clientX, event.clientY)
+        };
         this.renderer.domElement.setPointerCapture?.(event.pointerId);
     }
 
