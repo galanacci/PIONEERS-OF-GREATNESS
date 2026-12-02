@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the single FORGE preview is centred, spins continuously and supports faster dragging', async ({ page }, testInfo) => {
+test('FORGE stays front-facing during its swivel and cannot be dragged to its side or back', async ({ page }, testInfo) => {
     await page.goto('/?preview=collections');
     const result = await page.evaluate(async () => {
         const { products } = await (await fetch('/data/collections.json')).json();
@@ -17,31 +17,39 @@ test('the single FORGE preview is centred, spins continuously and supports faste
         });
         viewer.stop();
         const item = viewer.items[0];
-        const before = item.orientation.rotation.y;
-        for (let i = 0; i < 20; i++) {
+        const angles = [];
+        for (let i = 0; i < 300; i++) {
             const now = performance.now(); viewer.last = now - 50; viewer.tick(now); viewer.stop();
+            angles.push(item.orientation.rotation.y);
         }
-        const automatic = item.orientation.rotation.y - before;
         const x = item.group.position.x;
         const rect = viewer.renderer.domElement.getBoundingClientRect();
         const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
         const hit = viewer.pick(cx, cy);
-        const dragBefore = item.orientation.rotation.y;
         viewer.onPointerDown({ pointerId: 1, clientX: cx, clientY: cy });
         // Small individual moves must accumulate into a drag, not a product click.
         for (let i = 1; i <= 50; i++) viewer.onPointerMove({ pointerId: 1, clientX: cx+i*2, clientY: cy });
         viewer.onPointerUp({ clientX: cx+100, clientY: cy }); viewer.stop();
-        const drag = item.orientation.rotation.y - dragBefore;
-        item.orientation.rotation.y = before + .3;
+        const rightLimit = item.orientation.rotation.y;
+        viewer.onPointerDown({ pointerId: 1, clientX: cx, clientY: cy });
+        viewer.onPointerMove({ pointerId: 1, clientX: cx-1000, clientY: cy });
+        viewer.onPointerUp({ clientX: cx-1000, clientY: cy }); viewer.stop();
+        const leftLimit = item.orientation.rotation.y;
+        item.orientation.rotation.y = 0;
         viewer.renderer.render(viewer.scene, viewer.camera);
-        return { count: viewer.items.length, automatic, drag, x, hit, activations,
+        return { count: viewer.items.length, min: Math.min(...angles), max: Math.max(...angles),
+            rightLimit, leftLimit, x, hit, activations,
             touchAction: getComputedStyle(viewer.renderer.domElement).touchAction };
     });
     expect(result.count).toBe(1);
     expect(result.x).toBeCloseTo(0);
-    expect(result.automatic).toBeCloseTo(.38);
+    expect(result.min).toBeLessThan(-.05);
+    expect(result.max).toBeGreaterThan(.05);
+    expect(result.min).toBeGreaterThanOrEqual(-.12);
+    expect(result.max).toBeLessThanOrEqual(.12);
     expect(result.hit).toBe(0);
-    expect(result.drag).toBeCloseTo(1.6);
+    expect(result.rightLimit).toBeCloseTo(.16);
+    expect(result.leftLimit).toBeCloseTo(-.16);
     expect(result.activations).toBe(0);
     expect(result.touchAction).toBe('none');
     await page.screenshot({ path: testInfo.outputPath('forge-only-preview.png') });

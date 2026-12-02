@@ -2,6 +2,7 @@ import * as THREE from "../vendor/three/three.module.js";
 import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
 
 let retainedShowroom;
+const FRONT_SWIVEL_LIMIT = 0.16;
 
 export function mountCollectionsScene(host, products, hooks) {
     retainedShowroom ||= new CollectionsScene(products);
@@ -62,7 +63,7 @@ class CollectionsScene {
         this.scene.add(group);
         const item = {
             product, group, orientation, materials: [], loaded: false,
-            phase: index * 1.47, baseYaw: index % 2 ? -0.16 : 0.16
+            phase: index * 1.47, baseYaw: 0
         };
         this.items.push(item);
         orientation.rotation.y = item.baseYaw;
@@ -240,8 +241,14 @@ class CollectionsScene {
             const scale = baseScale * (this.hovered === index ? 1.055 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {
-                item.orientation.rotation.y += dt * 0.38;
+                const swivel = item.baseYaw + Math.sin(this.elapsed * 0.7 + item.phase) * 0.12;
+                item.orientation.rotation.y = THREE.MathUtils.lerp(
+                    item.orientation.rotation.y, swivel, 1 - Math.exp(-dt * 3)
+                );
             }
+            item.orientation.rotation.y = THREE.MathUtils.clamp(
+                item.orientation.rotation.y, -FRONT_SWIVEL_LIMIT, FRONT_SWIVEL_LIMIT
+            );
             const dim = this.selected !== null && !active ? 0.16 : isFocused || active ? 1 : 0.68;
             item.materials.forEach(({ material, colour }) => material.color.copy(colour).multiplyScalar(dim));
         });
@@ -270,7 +277,10 @@ class CollectionsScene {
         if (this.pointerDown && this.pointerDown.index !== null && event.pointerId === this.pointerDown.id) {
             const dx = event.clientX - this.pointerDown.x;
             if (Math.abs(event.clientX - this.pointerDown.startX) > 3) this.pointerDown.moved = true;
-            this.items[this.pointerDown.index].orientation.rotation.y += dx * 0.016;
+            const orientation = this.items[this.pointerDown.index].orientation;
+            orientation.rotation.y = THREE.MathUtils.clamp(
+                orientation.rotation.y + dx * 0.016, -FRONT_SWIVEL_LIMIT, FRONT_SWIVEL_LIMIT
+            );
             this.pointerDown.x = event.clientX;
             this.start();
             return;
