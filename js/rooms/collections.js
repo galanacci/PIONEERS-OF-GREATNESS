@@ -20,7 +20,6 @@ export function initCollections() {
     const title = document.getElementById("collections-product-title");
     const price = document.getElementById("collections-product-price");
     const description = document.getElementById("collections-product-description");
-    const spec = document.getElementById("collections-product-spec");
     const drawer = document.getElementById("collections-product-drawer");
     const sizeOptions = document.getElementById("collections-size-options");
     const sizeFeedback = document.getElementById("collections-size-feedback");
@@ -32,7 +31,7 @@ export function initCollections() {
     const imageIndicators = [...page.querySelectorAll(".collections-image-indicators span")];
     const actionButtons = [...page.querySelectorAll("[data-collections-action]")];
     const panels = [...page.querySelectorAll("[data-collections-panel]")];
-    if (!type || !title || !price || !description || !spec || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
+    if (!type || !title || !price || !description || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
     const order = initMadeToOrder(page);
     const fallback = document.createElement('div');
@@ -139,8 +138,9 @@ export function initCollections() {
         type.textContent = product.type;
         title.textContent = product.title;
         const selectedSize = order.product(product, orderSettings);
-        description.textContent = product.description;
-        spec.textContent = `${product.colours.join(" / ")} · ${product.specification || "MATERIAL AND CONSTRUCTION DETAILS TO BE CONFIRMED"}`;
+        description.replaceChildren(...(product.details || []).map((detail) => {
+            const item = document.createElement('li'); item.textContent = detail; return item;
+        }));
         imageCount = product.images?.length || placeholderTemplates.length;
         ensureImageSlots(imageCount);
         productImages.forEach((image, itemIndex) => {
