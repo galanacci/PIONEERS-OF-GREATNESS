@@ -1,22 +1,18 @@
-# Made-to-order setup
+# FORGE made to order
 
-The existing Collections private preview (`/?preview=collections`) contains the FORGE size → enquiry → bank-transfer flow. Public access remains locked. The other collection studies cannot take payment.
+FORGE is an enquiry, not a checkout. Customers choose S–XL (or **Help me choose**), select a delivery region, and see £175 including UK delivery or an estimated total for international delivery. They add their name, delivery country, optional postcode/ZIP and fit questions, review the details, and send a prefilled email themselves. There is also a copy option.
 
-Set the real values in `data/collections.json` before opening orders:
+## Handling an enquiry
 
-- Root `madeToOrder.enquiryEmail`: the inbox that receives customer enquiries.
-- Root `madeToOrder.bank`: account name, bank name, sort code/account number, and IBAN/BIC for international payments.
-- FORGE `madeToOrder.leadTime`: customer-facing production estimate.
-- FORGE `madeToOrder.basePriceMinor`: £175 (17500 pence), with `currency: "GBP"`. Each market adds `shippingMinor` in pence. UK shipping is included (0). International markets require `international: true` and IBAN/BIC. All totals are charged in GBP; no exchange conversion is performed. Jacket price, shipping and total are repeated in the enquiry.
-- Initial international delivery estimates: Europe £20; USA/Canada £30; Asia £35; Australia/New Zealand £35; rest of world £40. These are general planning estimates, not carrier quotes. `shippingEstimate: true` labels them accordingly. Review actual packed weight, destination, cover and import charges before taking real orders. Reference: https://www.royalmail.com/sending/international/international-tracked (reviewed 27 November 2026).
+1. Match the email to its enquiry reference. Confirm the size, delivery destination and dispatch estimate. FORGE is made to order; there is no stock check. Ask for the full address in the email thread when needed to confirm delivery.
+2. Calculate the final GBP total including delivery. UK: £175 including delivery. For other destinations, use the confirmed GBP total (piece plus delivery), not the website estimate.
+3. Create a single-use Monzo bank-transfer link for the final total. Put the exact POG enquiry reference in the request’s reference or description. Check the amount and reference, then reply to the original enquiry with the final total, dispatch estimate and payment link. No separate acceptance email is needed. Never use an example link or reuse a previous link. Keep live links and bank details out of the website, repository and test fixtures.
+4. Check the payment provider for receipt of the full amount and match it to the enquiry reference before confirming the order or starting production. Aim to make and dispatch FORGE within 2–3 weeks of receiving payment. Delivery time is additional. Email dispatch details when ready.
 
-Nulls deliberately prevent payment instructions from opening. No sample bank details or prices are shipped. The selected regional price appears in the product view, payment summary and email. Prices must include applicable delivery and charges payable to the brand; restrict region labels to destinations actually supported.
+## Configuration and preview
 
-Customers open the made-to-order pop-up, select one size inside it, and view the bank instructions immediately, transfer using the generated reference, then open an email enquiry containing that same reference and amount. They add their name, delivery address and payment date. Copy details is an alternative when no mail client is configured. Opening email does not send anything. This static website does not verify payment, store customer details, reserve inventory or automatically confirm an order; staff verify payment and reply to confirm production.
+- In `data/collections.json`, set the receiving `madeToOrder.enquiryEmail`, the FORGE base price, supported markets and delivery prices. Keep unconfirmed shipping rates marked as estimates. FORGE’s `leadTime` is an estimated time to dispatch from receipt of payment, not a delivery estimate.
+- Normal preview: `/?preview=collections`. Test mode: `/?preview=collections&payment-test=forge&entry=galanacci`. Test mode generates a clearly marked test draft with no email action or recipient address. The original query name is retained for existing links.
+- Collections remains locked on the public menu. Before making it public, verify the inbox, rates, production time, fit info and customer policies, and use the usual dev → main release process.
 
-Review the configured preview and payment instructions before making Collections public. Use the repository's normal dev → main release process.
-
-
-## FORGE walkthrough
-
-Open `/?preview=collections&payment-test=forge&entry=galanacci`, enter Collections and select FORGE. The clearly marked test checkout uses the real £175 product price and configured regional delivery estimates. It lets you preview/copy the enquiry with a TEST reference without exposing payment instructions, opening a mail draft or claiming anything was paid/sent. It supplies no sample bank account. Production time remains “to be confirmed” in this simulation. Other products cannot enter test checkout. Remove `payment-test=forge` to return to the regular, configuration-gated flow.
+See [journey and verification notes](docs/made-to-order.md).

@@ -1,21 +1,13 @@
 {
   "madeToOrder": {
-    "enquiryEmail": "service@pioneersofgreatness.com",
-    "bank": {
-      "accountName": null,
-      "bankName": null,
-      "sortCode": null,
-      "accountNumber": null,
-      "iban": null,
-      "bic": null
-    }
+    "enquiryEmail": "service@pioneersofgreatness.com"
   },
   "products": [
     {
       "id": "preview-piece-01",
       "madeToOrder": {
         "enabled": true,
-        "leadTime": null,
+        "leadTime": "2–3 weeks",
         "markets": [
           {
             "id": "uk",
@@ -89,7 +81,7 @@
           "alt": "FORGE DENIM JACKET editorial at Shibuya Crossing in Japan, 2025"
         }
       ],
-      "description": "FORGE, by PIONEERS OF GREATNESS. Made to order in your chosen size. Start your enquiry below; we will confirm availability, production time and delivery before your order is accepted.",
+      "description": "FORGE, by PIONEERS OF GREATNESS. Made to order in your chosen size. Send an enquiry for your size and destination. We’ll reply with the confirmed total and a Monzo link to pay by bank transfer.",
       "specification": "DENIM JACKET · S–XL · FINAL MATERIAL, FIT AND CONSTRUCTION DETAILS TO BE CONFIRMED",
       "colours": [
         "BLACK"
