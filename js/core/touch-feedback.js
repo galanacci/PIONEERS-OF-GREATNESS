@@ -11,7 +11,7 @@ export function initTouchFeedback() {
     document.addEventListener("pointerdown", (event) => {
         if (event.pointerType && event.pointerType !== "touch") return;
         const control = interactive(event.target);
-        if (!control || control.matches(PERSISTENT_STATE)) return;
+        if (!control || control.closest('[data-touch-feedback="off"]') || control.matches(PERSISTENT_STATE)) return;
         control.classList.remove("is-touch-resting");
         control.classList.add("is-touch-feedback");
         window.setTimeout(() => {

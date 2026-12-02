@@ -26,12 +26,13 @@ export function initCollections() {
     const sizeFeedback = document.getElementById("collections-size-feedback");
     const imageContainer = page.querySelector(".collections-product-images");
     const indicatorContainer = page.querySelector(".collections-image-indicators");
+    const imageStatus = page.querySelector(".collections-image-status");
     const productImages = [...page.querySelectorAll("[data-collections-product-image]")];
     const placeholderTemplates = productImages.map((image) => image.firstElementChild.cloneNode(true));
     const imageIndicators = [...page.querySelectorAll(".collections-image-indicators span")];
     const actionButtons = [...page.querySelectorAll("[data-collections-action]")];
     const panels = [...page.querySelectorAll("[data-collections-panel]")];
-    if (!type || !title || !price || !description || !spec || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer) return;
+    if (!type || !title || !price || !description || !spec || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
     const order = initMadeToOrder(page);
     let orderSettings = {};
@@ -55,8 +56,15 @@ export function initCollections() {
 
     const setProductImage = (index) => {
         imageIndex = (index + imageCount) % imageCount;
-        productImages.forEach((image, itemIndex) => image.classList.toggle("is-active", itemIndex === imageIndex));
+        productImages.forEach((image, itemIndex) => {
+            const active = itemIndex === imageIndex;
+            image.classList.toggle("is-active", active);
+            image.setAttribute("aria-hidden", String(!active));
+        });
         imageIndicators.forEach((indicator, itemIndex) => indicator.classList.toggle("is-active", itemIndex === imageIndex));
+        const description = products[selected]?.images?.[imageIndex]?.alt;
+        const announcement = `Image ${imageIndex + 1} of ${imageCount}${description ? `: ${description}` : ""}`;
+        if (imageStatus.textContent !== announcement) imageStatus.textContent = announcement;
     };
 
     const ensureImageSlots = (count) => {
@@ -102,21 +110,23 @@ export function initCollections() {
     };
 
     const buildSizes = (product, selectedSize) => {
-        sizeOptions.replaceChildren(...product.sizes.map((value) => {
+        const sizes = product.madeToOrder?.enabled ? [...product.sizes, "fit-help"] : product.sizes;
+        const sizeLabel = (value) => value === "fit-help" ? "HELP ME CHOOSE" : `SIZE ${value} SELECTED`;
+        sizeOptions.replaceChildren(...sizes.map((value) => {
             const button = document.createElement("button");
             button.type = "button";
-            button.textContent = value;
-            button.setAttribute("aria-label", `Select size ${value}`);
+            button.textContent = value === "fit-help" ? "HELP ME CHOOSE" : value;
+            button.setAttribute("aria-label", value === "fit-help" ? "Help me choose a size" : `Select size ${value}`);
             button.setAttribute("aria-pressed", String(value === selectedSize));
             button.addEventListener("click", () => {
                 sizeOptions.querySelectorAll("button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-                sizeFeedback.textContent = `SIZE ${value} SELECTED`;
+                sizeFeedback.textContent = sizeLabel(value);
                 order.size(value);
                 sound("confirm");
             });
             return button;
         }));
-        sizeFeedback.textContent = selectedSize ? `SIZE ${selectedSize} SELECTED` : "CHOOSE YOUR SIZE";
+        sizeFeedback.textContent = selectedSize ? sizeLabel(selectedSize) : "CHOOSE YOUR SIZE";
     };
 
     const fillProduct = (index) => {
@@ -230,8 +240,12 @@ export function initCollections() {
         }
     };
 
-    imagePrevious.addEventListener("click", () => setProductImage(imageIndex - 1));
-    imageNext.addEventListener("click", () => setProductImage(imageIndex + 1));
+    const stepImage = (direction) => {
+        if (selected < 0 || openPanel || imageCount < 2) return;
+        setProductImage(imageIndex + direction);
+    };
+    imagePrevious.addEventListener("click", () => stepImage(-1));
+    imageNext.addEventListener("click", () => stepImage(1));
     imageContainer.addEventListener("pointerdown", (event) => {
         if (!event.isPrimary || event.button !== 0 || selected < 0 || openPanel || imageCount < 2) return;
         imageSwipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
@@ -244,7 +258,7 @@ export function initCollections() {
         const dx = event.clientX - gesture.x;
         const dy = event.clientY - gesture.y;
         if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.25) return;
-        setProductImage(imageIndex + (dx < 0 ? 1 : -1));
+        stepImage(dx < 0 ? 1 : -1);
     });
     imageContainer.addEventListener("pointercancel", () => { imageSwipe = null; });
     imageContainer.addEventListener("lostpointercapture", () => { imageSwipe = null; });
@@ -265,15 +279,10 @@ export function initCollections() {
     }, true);
 
     room.addEventListener("keydown", (event) => {
-        if (["ArrowLeft", "ArrowRight"].includes(event.key) && event.target.closest("input, select, textarea")) return;
-        if (event.key === "ArrowLeft") {
-            if (selected < 0) return;
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            if (selected < 0 || openPanel || imageCount < 2 || event.target.closest("input, select, textarea")) return;
             event.preventDefault();
-            setProductImage(imageIndex - 1);
-        } else if (event.key === "ArrowRight") {
-            if (selected < 0) return;
-            event.preventDefault();
-            setProductImage(imageIndex + 1);
+            stepImage(event.key === "ArrowLeft" ? -1 : 1);
         } else if (event.key === "Escape") {
             if (openPanel) {
                 event.stopPropagation();
@@ -283,6 +292,7 @@ export function initCollections() {
             } else if (selected >= 0) {
                 event.stopPropagation();
                 closeProduct();
+                back.focus({ preventScroll: true });
             }
         }
     });

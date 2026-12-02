@@ -64,12 +64,14 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await page.locator('[data-collections-action="details"]').click();
     await expect(page.locator("#collections-product-drawer")).toHaveClass(/is-open/);
     await expect(page.locator("#collections-product-description")).not.toBeEmpty();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
     if (testInfo.project.name === "mobile") {
         expect(Number.parseFloat(await page.locator("#collections-product-description").evaluate((node) => getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(14);
         expect(Number.parseFloat(await page.locator(".collections-panel-label").first().evaluate((node) => getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(12);
     }
     await page.locator('[data-collections-action="enquiry"]').click();
-    await expect(page.locator("#collections-size-options button")).toHaveCount(4);
+    await expect(page.locator("#collections-size-options button")).toHaveCount(5);
     if (testInfo.project.name === "mobile") {
         expect((await page.locator("#collections-size-options button").first().boundingBox()).height).toBeGreaterThanOrEqual(48);
     }
@@ -81,6 +83,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("[data-collections-product-image]").nth(1)).toHaveClass(/is-active/);
     await page.keyboard.press("Escape");
     await expect(page.locator("#collections-product-sheet")).toHaveAttribute("aria-hidden", "true");
+    await expect(page.locator("#collections-room .room-return")).toBeFocused();
     await page.locator("#collections-room .room-return").click();
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });
@@ -136,6 +139,9 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     };
     await swipe(-120);
     await expect(page.locator('[data-collections-product-image]').nth(1)).toHaveClass(/is-active/);
+    await expect(page.locator(".collections-image-status")).toHaveText(/Image 2 of 5: Back view/);
+    await expect(page.locator('[data-collections-product-image][aria-hidden="false"]')).toHaveCount(1);
+    await expect(page.locator('[data-collections-product-image]').first()).toHaveAttribute("aria-hidden", "true");
     await swipe(120);
     await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
     await swipe(120);
