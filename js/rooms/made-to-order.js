@@ -38,7 +38,7 @@ export function initMadeToOrder(page) {
     heading.id = "collections-order-heading";
     panel.setAttribute("aria-labelledby", heading.id);
     panel.dataset.touchFeedback = "off";
-    const intro = element("p", "collections-order-intro", "Choose your size and send an enquiry. Nothing is due now. We’ll email you a unique Monzo link to pay by bank transfer.");
+    const intro = element("p", "collections-order-intro", "Choose your size and send an enquiry. Nothing is due now. We’ll email you a unique payment link to pay by bank transfer.");
     const testBanner = element("p", "collections-order-test-banner", "TEST ENQUIRY. NO EMAIL WILL BE SENT. DO NOT TRANSFER MONEY.");
     const progress = element("ol", "collections-order-progress");
     progress.setAttribute("aria-label", "Made-to-order progress");
@@ -97,7 +97,7 @@ export function initMadeToOrder(page) {
     const process = element("ol", "collections-order-timeline");
     [
         "We reply with your confirmed size, dispatch estimate, and final total including delivery.",
-        "Our reply includes a single-use Monzo link. If you’d like to go ahead, use it to pay by bank transfer.",
+        "Our reply includes a single-use payment link. If you’d like to go ahead, use it to pay by bank transfer.",
         "Once we verify payment, we confirm your order and start making your piece.",
         "We email you the dispatch details when your piece is ready."
     ].forEach((text) => process.append(element("li", "", text)));
@@ -153,7 +153,7 @@ export function initMadeToOrder(page) {
         rowsInto(breakdown, costRows()); rowsInto(reviewCosts, costRows());
         rowsInto(review, [["Piece", product.title], ["Size", sizeLabel() || "Choose your size"], ["Delivery region", cost?.label || "To be confirmed"],
             ...personRows(), ["Estimated dispatch", dispatchEstimate], ["Enquiry reference", reference]]);
-        instructions.textContent = "Nothing is due now. We’ll reply with the confirmed total including delivery and a single-use Monzo link to pay by bank transfer.";
+        instructions.textContent = "Nothing is due now. We’ll reply with the confirmed total including delivery and a single-use payment link to pay by bank transfer.";
         steps.forEach((section, index) => { section.hidden = index !== step; });
         progressItems.forEach((item, index) => {
             if (index === step) item.setAttribute("aria-current", "step"); else item.removeAttribute("aria-current");

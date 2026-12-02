@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("FORGE size buttons turn purple only when selected", async ({ page }, testInfo) => {
+test("FORGE size selection stays distinct from purple hover and focus feedback", async ({ page }, testInfo) => {
     test.setTimeout(60000);
     await page.goto("/?preview=collections&payment-test=forge");
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:opening-complete")));
@@ -27,12 +27,17 @@ test("FORGE size buttons turn purple only when selected", async ({ page }, testI
         await medium.tap();
     } else {
         await medium.hover();
-        await neutral(medium);
+        await expect(medium).toHaveAttribute("aria-pressed", "false");
+        await expect(medium).toHaveCSS("background-color", "rgb(0, 0, 0)");
+        await expect(medium).toHaveCSS("color", "rgb(155, 112, 223)");
+        await expect(medium).toHaveCSS("border-top-color", "rgb(155, 112, 223)");
+        await page.mouse.move(0, 0);
         await page.keyboard.press("Tab");
         await medium.focus();
-        await expect(medium).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+        await expect(medium).toHaveCSS("outline-color", "rgb(155, 112, 223)");
         await expect(medium).toHaveCSS("outline-style", "solid");
-        await neutral(medium);
+        await expect(medium).toHaveAttribute("aria-pressed", "false");
+        await expect(medium).toHaveCSS("color", "rgb(155, 112, 223)");
         await medium.press("Space");
     }
     await selected(medium);
