@@ -57,6 +57,7 @@
 .collections-product-drawer.is-open { opacity: 1; visibility: visible; transform: translate(-50%,0); transition-delay: 0s; pointer-events: auto; }
 .collections-product-panel { text-align: center; }
 .collections-panel-label { margin: 0 0 16px; color: var(--collections-purple); font-size: 8px; }
+[data-collections-panel="details"] .collections-panel-label { color: #fff; font-weight: 700; }
 .collections-product-description { max-width: 620px; margin: 0 auto 12px; color: rgba(255,255,255,.82); font-size: 13px; line-height: 1.65; }
 .collections-size-options { display: flex; justify-content: center; gap: 10px; }
 .collections-size-options button { min-width: 54px; min-height: 42px; padding: 0 14px; border: 1px solid rgba(255,255,255,.48); background: #000; color: #fff; font-family: var(--font-brand); font-size: 10px; }
