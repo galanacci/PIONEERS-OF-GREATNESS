@@ -27,19 +27,19 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("#room-transition")).not.toHaveClass(/is-active/, { timeout: 30000 });
     await expect(page.locator(".collections-product-chip")).toHaveCount(0);
     await expect(page.locator("#collections-model-labels")).toHaveCount(0);
-    await expect(page.locator(".collections-room-actions .collections-room-action")).toHaveCount(2);
+    await expect(page.locator(".collections-room-action")).toHaveCount(0);
+    const prompt = page.locator('.collections-select-prompt');
+    await expect(prompt).toHaveText('SELECT A PIECE');
+    await expect(prompt).toBeVisible();
+    expect(await prompt.evaluate((node) => node.tagName)).toBe('P');
+    const promptBox = await prompt.boundingBox();
+    expect(Math.abs(promptBox.x + promptBox.width/2 - page.viewportSize().width/2)).toBeLessThan(2);
+    expect(promptBox.y).toBeGreaterThan(page.viewportSize().height*.75);
+    await page.screenshot({ path: testInfo.outputPath('collections-select-prompt.png') });
     await expect(page.locator(".collections-discovery")).toHaveCount(0);
     await expect(page.locator(".collections-rail .room-navigation-credit")).toBeVisible();
-    await expect(page.locator(".collections-room-actions .collections-room-action").first()).toHaveAttribute("aria-disabled", "true");
-    await page.evaluate(() => {
-        window.__collectionSounds = [];
-        window.addEventListener("pog:menu-sound", (event) => window.__collectionSounds.push(event.detail?.name));
-    });
-    await page.locator(".collections-room-actions .collections-room-action").first().click({ force: true });
-    expect(await page.evaluate(() => window.__collectionSounds)).toContain("locked");
     await expect(page.locator("#collections-product-sheet")).toHaveAttribute("aria-hidden", "true");
-    await expect(page.getByRole("button", { name: "Select a piece in the collection" })).toBeDisabled();
-    const roomControlsBox = await page.locator(".collections-room-actions").boundingBox();
+    await expect(page.getByRole("button", { name: "Select a piece in the collection" })).toHaveCount(0);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:collections-open-product", {
         detail: { index: 0 }
     })));
@@ -53,7 +53,6 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     const expectedWidth = testInfo.project.name === "mobile"
         ? viewport.width - 36
         : Math.min(720, viewport.width - 80);
-    expect(Math.abs(roomControlsBox.width - expectedWidth)).toBeLessThan(2);
     expect(Math.abs(productControlsBox.width - expectedWidth)).toBeLessThan(2);
     expect(Math.abs(productControlsBox.height - 42)).toBeLessThan(2);
     expect(Math.abs(productCreditBox.y - productControlsBox.y - productControlsBox.height - 15)).toBeLessThan(2);
