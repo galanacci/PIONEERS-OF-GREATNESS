@@ -35,6 +35,13 @@ export function initCollections() {
     const panels = [...page.querySelectorAll("[data-collections-panel]")];
     if (!type || !title || !price || !description || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
+    // Safari can retain :focus-visible after a touch or restored focus. Only an
+    // actual keyboard interaction should draw a model-card focus rectangle.
+    document.addEventListener("pointerdown", () => room.classList.remove("is-keyboard-navigation"), { capture: true });
+    document.addEventListener("keydown", event => {
+        if (event.key === "Tab" || event.key.startsWith("Arrow")) room.classList.add("is-keyboard-navigation");
+    }, { capture: true });
+
     const order = initMadeToOrder(page, { onColourwayChange: value => applyColourway(value) });
     const fallback = document.createElement('div');
     fallback.className = 'collections-fallback'; fallback.hidden = true;
