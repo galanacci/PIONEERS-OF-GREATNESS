@@ -14,6 +14,7 @@ test('Vest has its own four colourway pairs and safe enquiry, and jacket restore
     await expect(page.getByRole('button',{name:'View FORGE DENIM JACKET',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'View FORGE DENIM VEST',exact:true}).click();
     await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM VEST');
+    await expect(page.locator('#collections-product-price')).toContainText('£125.00');
     await expect(page.locator('.collections-product-photo')).toHaveCount(2);
     await expect(page.locator('[data-collections-product-image]:not([hidden])')).toHaveCount(2);
     const enquiry=page.getByRole('button',{name:'Made-to-order enquiry',exact:true});
@@ -27,8 +28,9 @@ test('Vest has its own four colourway pairs and safe enquiry, and jacket restore
         await page.keyboard.press('ArrowLeft');
     }
     await page.getByRole('button',{name:'DETAILS',exact:true}).click();
-    await expect(page.locator('#collections-product-description')).toContainText('Collarless Neckline');
+    await expect(page.locator('#collections-product-description')).toContainText('Mandarin Collar');
     await expect(page.locator('#collections-product-description')).not.toContainText('Dagger Collar');
+    await expect(page.locator('#collections-product-description')).toContainText('Signature Fighter PoG Graphic');
     await page.getByRole('button',{name:'Back to product',exact:true}).click();
     await enquiry.click();
     await page.getByRole('button',{name:'Select size M',exact:true}).click();
@@ -40,8 +42,10 @@ test('Vest has its own four colourway pairs and safe enquiry, and jacket restore
     await page.getByLabel('POSTCODE / ZIP',{exact:false}).fill('SW1A 1AA');
     await page.getByRole('button',{name:'REVIEW YOUR ENQUIRY',exact:true}).click();
     await expect(page.locator('.collections-order-review')).toContainText('FORGE DENIM VEST');
+    await expect(page.locator('.collections-order-breakdown:visible')).toContainText('£125.00 GBP');
     await page.getByRole('button',{name:'PREVIEW TEST ENQUIRY',exact:true}).click();
     await expect(page.getByLabel('Enquiry details to copy')).toHaveValue(/TEST ONLY[\s\S]*FORGE DENIM VEST[\s\S]*Colourway: Camo/);
+    await expect(page.getByLabel('Enquiry details to copy')).toHaveValue(/Total: £125.00 GBP/);
     await expect(page.locator('[data-collections-panel="enquiry"] a[href]')).toHaveCount(0);
     await page.keyboard.press('Escape');await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'View FORGE DENIM JACKET',exact:true}).click();
@@ -66,4 +70,5 @@ test('Both supplied 3D garments load in the real showroom',async({page},info)=>{
     if(info.project.name==='mobile') await page.touchscreen.tap(width*.75,height*.5);
     else await page.mouse.click(width*.735,height*.5);
     await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM VEST');
+    await expect(page.locator('#collections-product-price')).toContainText('£125.00');
 });

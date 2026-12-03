@@ -104,7 +104,7 @@
       ],
       "colours": [
         "Indigo Blue",
-        "All Black",
+        "Black",
         "Vintage Blue",
         "Camo"
       ],
@@ -148,35 +148,35 @@
         },
         {
           "id": "all-black",
-          "label": "All Black",
+          "label": "Black",
           "images": [
             {
               "src": "src/collections/products/colourways/forge-all-black-front.webp",
-              "alt": "Front view of the FORGE denim jacket in All Black"
+              "alt": "Front view of the FORGE denim jacket in Black"
             },
             {
               "src": "src/collections/products/colourways/forge-all-black-back.webp",
-              "alt": "Back view of the FORGE denim jacket in All Black"
+              "alt": "Back view of the FORGE denim jacket in Black"
             },
             {
               "src": "src/collections/products/detail-colourways/forge-all-black-collar.webp",
               "presentation": "background",
-              "alt": "All Black FORGE denim jacket collar detail"
+              "alt": "Black FORGE denim jacket collar detail"
             },
             {
               "src": "src/collections/products/detail-colourways/forge-all-black-inside.webp",
               "presentation": "background",
-              "alt": "All Black FORGE denim jacket interior Fighter print"
+              "alt": "Black FORGE denim jacket interior Fighter print"
             },
             {
               "src": "src/collections/products/editorial-colourways/forge-editorial-all-black-01.webp",
-              "alt": "All Black FORGE denim jacket editorial at a railway crossing, Japan, 2025",
+              "alt": "Black FORGE denim jacket editorial at a railway crossing, Japan, 2025",
               "presentation": "background",
               "framing": "editorial"
             },
             {
               "src": "src/collections/products/editorial-colourways/forge-editorial-all-black-02.webp",
-              "alt": "All Black FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
+              "alt": "Black FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
               "presentation": "background",
               "framing": "editorial"
             }
@@ -311,12 +311,12 @@
             "international": true
           }
         ],
-        "basePriceMinor": 17500,
+        "basePriceMinor": 12500,
         "currency": "GBP"
       },
       "title": "FORGE DENIM VEST",
       "type": "MADE TO ORDER",
-      "price": "£175.00",
+      "price": "£125.00",
       "model": "src/collections/models/forge-denim-vest.glb",
       "images": [
         {
@@ -332,16 +332,17 @@
         "Heavyweight Cotton Denim",
         "Cropped Fit",
         "Sleeveless Silhouette",
-        "Collarless Neckline",
+        "Mandarin Collar",
         "Contrast Stitching",
         "Hidden Snap Buttons",
         "Arched Back Yoke",
         "Curved V-Seam",
-        "Two Chest Pockets"
+        "Two Chest Pockets",
+        "Signature Fighter PoG Graphic"
       ],
       "colours": [
         "Indigo Blue",
-        "All Black",
+        "Black",
         "Vintage Blue",
         "Camo"
       ],
@@ -363,15 +364,15 @@
         },
         {
           "id": "all-black",
-          "label": "All Black",
+          "label": "Black",
           "images": [
             {
               "src": "src/collections/products/vest-colourways/forge-denim-vest-all-black-front.webp",
-              "alt": "Front view of the FORGE denim vest in All Black"
+              "alt": "Front view of the FORGE denim vest in Black"
             },
             {
               "src": "src/collections/products/vest-colourways/forge-denim-vest-all-black-back.webp",
-              "alt": "Back view of the FORGE denim vest in All Black"
+              "alt": "Back view of the FORGE denim vest in Black"
             }
           ]
         },

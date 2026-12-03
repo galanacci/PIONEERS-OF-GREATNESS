@@ -252,7 +252,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
                 form.reset();
                 colourway = product.colourways?.find(item => item.id === product.defaultColourway)?.id || product.colourways?.[0]?.id || null;
                 colourSelect.replaceChildren(...(product.colourways || []).map(item => {
-                    const option = element('option', '', item.label); option.value = item.id; return option;
+                    const option = element('option', '', item.label.toUpperCase()); option.value = item.id; return option;
                 }));
                 colourSelect.value = colourway || ''; colourSelect.setCustomValidity('');
                 const placeholder = element('option', '', 'Select delivery country'); placeholder.value = '';
