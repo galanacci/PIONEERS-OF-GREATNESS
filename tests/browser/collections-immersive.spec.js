@@ -23,6 +23,7 @@ test('only detail and editorial slides fill the page while controls and popups r
     }));
     for (let index = 0; index < 6; index++) {
         const active = page.locator('[data-collections-product-image].is-active');
+        await expect(active).toHaveCSS('transition-duration', '0s');
         await expect(active.locator('img')).toHaveJSProperty('complete', true);
         if (index < 2) {
             await expect(room).not.toHaveClass(/is-image-background/);

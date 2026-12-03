@@ -28,13 +28,13 @@
 .collections-product-layout { position: relative; width: 100%; height: 100%; min-height: 0; }
 .collections-product-gallery { position: absolute; inset: 0; }
 .collections-product-images { position: absolute; inset: clamp(58px,7vh,84px) clamp(110px,12vw,230px) clamp(205px,23vh,250px); container-type: size; touch-action: pan-y; }
-.collections-product-image { position: absolute; top: 50%; left: 50%; width: min(100cqw,80cqh); aspect-ratio: 4 / 5; margin: 0; opacity: 0; visibility: hidden; transform: translate(calc(-50% + 14px),-50%); transition: opacity 260ms ease,transform 360ms cubic-bezier(.22,.72,.18,1),visibility 0s linear 360ms; }
+.collections-product-image { position: absolute; top: 50%; left: 50%; width: min(100cqw,80cqh); aspect-ratio: 4 / 5; margin: 0; opacity: 0; visibility: hidden; transform: translate(-50%,-50%); transition: none; }
 .collections-product-image.is-active { opacity: 1; visibility: visible; transform: translate(-50%,-50%); transition-delay: 0s; }
 .collections-product-image[hidden], .collections-image-step[hidden], .collections-image-indicators span[hidden] { display: none; }
 .collections-product-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Detail and editorial slides become the backdrop; product views keep their frame. */
 .collections-room.is-image-background .collections-product-images { inset: 0; z-index: 0; }
-.collections-room.is-image-background .collections-product-image.is-background { top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: translateX(14px); }
+.collections-room.is-image-background .collections-product-image.is-background { top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; }
 .collections-room.is-image-background .collections-product-image.is-background.is-active { transform: none; }
 @media (min-width:761px) and (hover:hover) and (pointer:fine) {
     .collections-room.is-image-background .collections-product-photo { width: auto; max-width: 100%; margin-inline: auto; object-fit: contain; }
