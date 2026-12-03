@@ -94,3 +94,25 @@ test('fresh homepage is unchanged and cross-room history restores the exact entr
     await page.goForward();
     await expect(page.locator('#field-notes-room')).toHaveClass(/is-open/);
 });
+
+test('restored model focus never draws a touch outline; keyboard focus remains visible', async ({ page }) => {
+    await page.goto('/?preview=collections#/collections');
+    const card = page.locator('.collections-fallback .collections-model-card').first();
+    await expect(card).toBeVisible();
+    await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/, { timeout: 15000 });
+    await page.keyboard.press('Tab');
+    await card.focus();
+    await expect(card).toHaveCSS('outline-style', 'solid');
+    await expect(card).toHaveCSS('outline-width', '2px');
+    // Reproduce Safari retaining focus-visible while the input changes to touch.
+    await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, pointerId: 1 });
+    await expect(card).toHaveCSS('outline-style', 'none');
+    await card.click();
+    await expect(page.locator('#collections-product-sheet')).toHaveClass(/is-visible/);
+    await page.getByRole('button', { name: 'Back to collection', exact: true }).click();
+    await card.focus();
+    await expect(card).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Tab');
+    await card.focus();
+    await expect(card).toHaveCSS('outline-style', 'solid');
+});
