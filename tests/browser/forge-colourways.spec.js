@@ -21,7 +21,7 @@ test('Indigo leads the carousel and each colourway replaces its front, back, col
     await expect(picker.locator('option')).toHaveText(['Indigo Blue','All Black','Vintage Blue','Camo']);
     await expect(photos).toHaveCount(6);
     await expect(photos.nth(0)).toHaveAttribute('src', /front-cutout\.webp$/);
-    const references = await photos.evaluateAll(nodes => nodes.slice(4).map(node => ({src:node.getAttribute('src'),alt:node.alt})));
+
     for (const [id,label] of [['all-black','All Black'],['vintage-blue','Vintage Blue'],['camo','Camo']]) {
         await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
         await picker.selectOption(id);
@@ -31,7 +31,10 @@ test('Indigo leads the carousel and each colourway replaces its front, back, col
             await expect(photos.nth(index)).toHaveAttribute('alt',new RegExp(label));
             await expect.poll(() => photos.nth(index).evaluate(node => node.complete && node.naturalWidth)).toBeGreaterThan(0);
         }
-        expect(await photos.evaluateAll(nodes => nodes.slice(4).map(node => ({src:node.getAttribute('src'),alt:node.alt})))).toEqual(references);
+        for (const [index,number] of [[4,'01'],[5,'02']]) {
+            await expect(photos.nth(index)).toHaveAttribute('src',new RegExp(`forge-editorial-${id}-${number}\\.webp$`));
+            await expect(photos.nth(index)).toHaveAttribute('alt',new RegExp(label));
+        }
         await page.keyboard.press('Tab');
         await page.locator('#collections-room .room-return').focus();
         await page.keyboard.press('ArrowRight');

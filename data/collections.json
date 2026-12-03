@@ -62,11 +62,11 @@
       "images": [
         {
           "src": "src/collections/products/forge-denim-jacket-front-cutout.webp",
-          "alt": "Front view of the PIONEERS OF GREATNESS FORGE denim jacket"
+          "alt": "Front view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue"
         },
         {
           "src": "src/collections/products/forge-denim-jacket-back-cutout.webp",
-          "alt": "Back view of the PIONEERS OF GREATNESS FORGE denim jacket"
+          "alt": "Back view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue"
         },
         {
           "src": "src/collections/products/detail-colourways/forge-indigo-blue-collar.webp",
@@ -79,15 +79,15 @@
           "alt": "Indigo Blue FORGE denim jacket interior Fighter print"
         },
         {
-          "src": "src/collections/products/forge-denim-jacket-editorial-japan-2025-01.webp",
+          "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-01.webp",
+          "alt": "Indigo Blue FORGE denim jacket editorial at a railway crossing, Japan, 2025",
           "presentation": "background",
-          "alt": "FORGE DENIM JACKET editorial at a railway crossing in Japan, 2025",
           "framing": "editorial"
         },
         {
-          "src": "src/collections/products/forge-denim-jacket-editorial-japan-2025-02.webp",
+          "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-02.webp",
+          "alt": "Indigo Blue FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
           "presentation": "background",
-          "alt": "FORGE DENIM JACKET editorial at Shibuya Crossing in Japan, 2025",
           "framing": "editorial"
         }
       ],
@@ -131,6 +131,18 @@
               "src": "src/collections/products/detail-colourways/forge-indigo-blue-inside.webp",
               "presentation": "background",
               "alt": "Indigo Blue FORGE denim jacket interior Fighter print"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-01.webp",
+              "alt": "Indigo Blue FORGE denim jacket editorial at a railway crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-02.webp",
+              "alt": "Indigo Blue FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         },
@@ -155,6 +167,18 @@
               "src": "src/collections/products/detail-colourways/forge-all-black-inside.webp",
               "presentation": "background",
               "alt": "All Black FORGE denim jacket interior Fighter print"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-all-black-01.webp",
+              "alt": "All Black FORGE denim jacket editorial at a railway crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-all-black-02.webp",
+              "alt": "All Black FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         },
@@ -179,6 +203,18 @@
               "src": "src/collections/products/detail-colourways/forge-vintage-blue-inside.webp",
               "presentation": "background",
               "alt": "Vintage Blue FORGE denim jacket interior Fighter print"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-vintage-blue-01.webp",
+              "alt": "Vintage Blue FORGE denim jacket editorial at a railway crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-vintage-blue-02.webp",
+              "alt": "Vintage Blue FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         },
@@ -203,6 +239,167 @@
               "src": "src/collections/products/detail-colourways/forge-camo-inside.webp",
               "presentation": "background",
               "alt": "Camo FORGE denim jacket interior Fighter print"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-camo-01.webp",
+              "alt": "Camo FORGE denim jacket editorial at a railway crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
+            },
+            {
+              "src": "src/collections/products/editorial-colourways/forge-editorial-camo-02.webp",
+              "alt": "Camo FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
+              "presentation": "background",
+              "framing": "editorial"
+            }
+          ]
+        }
+      ],
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ]
+    },
+    {
+      "id": "forge-denim-vest",
+      "madeToOrder": {
+        "enabled": true,
+        "leadTime": "2–3 weeks",
+        "markets": [
+          {
+            "id": "uk",
+            "label": "United Kingdom",
+            "shippingMinor": 0,
+            "shippingEstimate": false,
+            "international": false
+          },
+          {
+            "id": "europe",
+            "label": "Europe (outside UK)",
+            "shippingMinor": 2000,
+            "shippingEstimate": false,
+            "international": true
+          },
+          {
+            "id": "north-america",
+            "label": "USA & Canada",
+            "shippingMinor": 3000,
+            "shippingEstimate": false,
+            "international": true
+          },
+          {
+            "id": "asia",
+            "label": "Asia",
+            "shippingMinor": 3500,
+            "shippingEstimate": false,
+            "international": true
+          },
+          {
+            "id": "oceania",
+            "label": "Australia & New Zealand",
+            "shippingMinor": 3500,
+            "shippingEstimate": false,
+            "international": true
+          },
+          {
+            "id": "rest-of-world",
+            "label": "Rest of the world",
+            "shippingMinor": 4000,
+            "shippingEstimate": false,
+            "international": true
+          }
+        ],
+        "basePriceMinor": 17500,
+        "currency": "GBP"
+      },
+      "title": "FORGE DENIM VEST",
+      "type": "MADE TO ORDER",
+      "price": "£175.00",
+      "model": "src/collections/models/forge-denim-vest.glb",
+      "images": [
+        {
+          "src": "src/collections/products/vest-colourways/forge-denim-vest-indigo-blue-front.webp",
+          "alt": "Front view of the FORGE denim vest in Indigo Blue"
+        },
+        {
+          "src": "src/collections/products/vest-colourways/forge-denim-vest-indigo-blue-back.webp",
+          "alt": "Back view of the FORGE denim vest in Indigo Blue"
+        }
+      ],
+      "details": [
+        "Heavyweight Cotton Denim",
+        "Cropped Fit",
+        "Sleeveless Silhouette",
+        "Collarless Neckline",
+        "Contrast Stitching",
+        "Hidden Snap Buttons",
+        "Arched Back Yoke",
+        "Curved V-Seam",
+        "Two Chest Pockets"
+      ],
+      "colours": [
+        "Indigo Blue",
+        "All Black",
+        "Vintage Blue",
+        "Camo"
+      ],
+      "defaultColourway": "indigo-blue",
+      "colourways": [
+        {
+          "id": "indigo-blue",
+          "label": "Indigo Blue",
+          "images": [
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-indigo-blue-front.webp",
+              "alt": "Front view of the FORGE denim vest in Indigo Blue"
+            },
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-indigo-blue-back.webp",
+              "alt": "Back view of the FORGE denim vest in Indigo Blue"
+            }
+          ]
+        },
+        {
+          "id": "all-black",
+          "label": "All Black",
+          "images": [
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-all-black-front.webp",
+              "alt": "Front view of the FORGE denim vest in All Black"
+            },
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-all-black-back.webp",
+              "alt": "Back view of the FORGE denim vest in All Black"
+            }
+          ]
+        },
+        {
+          "id": "vintage-blue",
+          "label": "Vintage Blue",
+          "images": [
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-vintage-blue-front.webp",
+              "alt": "Front view of the FORGE denim vest in Vintage Blue"
+            },
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-vintage-blue-back.webp",
+              "alt": "Back view of the FORGE denim vest in Vintage Blue"
+            }
+          ]
+        },
+        {
+          "id": "camo",
+          "label": "Camo",
+          "images": [
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-camo-front.webp",
+              "alt": "Front view of the FORGE denim vest in Camo"
+            },
+            {
+              "src": "src/collections/products/vest-colourways/forge-denim-vest-camo-back.webp",
+              "alt": "Back view of the FORGE denim vest in Camo"
             }
           ]
         }

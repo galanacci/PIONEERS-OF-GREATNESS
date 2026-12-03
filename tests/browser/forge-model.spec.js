@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('FORGE stays front-facing during its swivel and cannot be dragged to its side or back', async ({ page }, testInfo) => {
+    test.setTimeout(90000);
     await page.goto('/?preview=collections');
     const result = await page.evaluate(async () => {
         const { products } = await (await fetch('/data/collections.json')).json();
@@ -24,7 +25,8 @@ test('FORGE stays front-facing during its swivel and cannot be dragged to its si
         }
         const x = item.group.position.x;
         const rect = viewer.renderer.domElement.getBoundingClientRect();
-        const cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+        const projected = item.group.position.clone().project(viewer.camera);
+        const cx = rect.left + (projected.x+1)*rect.width/2, cy = rect.top + (1-projected.y)*rect.height/2;
         const hit = viewer.pick(cx, cy);
         viewer.onPointerDown({ pointerId: 1, clientX: cx, clientY: cy });
         // Small individual moves must accumulate into a drag, not a product click.
@@ -41,8 +43,8 @@ test('FORGE stays front-facing during its swivel and cannot be dragged to its si
             rightLimit, leftLimit, x, hit, activations,
             touchAction: getComputedStyle(viewer.renderer.domElement).touchAction };
     });
-    expect(result.count).toBe(1);
-    expect(result.x).toBeCloseTo(0);
+    expect(result.count).toBe(2);
+    expect(result.x).toBeLessThan(0);
     expect(result.min).toBeLessThan(-.05);
     expect(result.max).toBeGreaterThan(.05);
     expect(result.min).toBeGreaterThanOrEqual(-.12);

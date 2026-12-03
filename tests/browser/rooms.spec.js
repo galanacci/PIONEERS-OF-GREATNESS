@@ -88,11 +88,11 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });
 
-test("FORGE DENIM JACKET is the only preview piece and shows its product and Japan editorial images", async ({ page }, testInfo) => {
+test("FORGE jacket and vest are available and the jacket carousel supports swipe", async ({ page }, testInfo) => {
     test.setTimeout(60000);
     await page.goto("/?preview=collections");
     const catalogue = await (await page.request.get('/data/collections.json')).json();
-    expect(catalogue.products.map((product) => product.title)).toEqual(['FORGE DENIM JACKET']);
+    expect(catalogue.products.map((product) => product.title)).toEqual(['FORGE DENIM JACKET','FORGE DENIM VEST']);
     await openMenu(page);
     await page.getByRole("menuitem", { name: "COLLECTIONS" }).click();
     await expect(page.locator("#collections-stage")).toHaveClass(/is-ready/, { timeout: 20000 });
@@ -107,8 +107,7 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
         expect(frame).not.toBeNull();
         if (await active.evaluate(node => node.classList.contains('is-background'))) {
             expect(frame.width).toBeCloseTo(page.viewportSize().width, 0);
-            const editorial = testInfo.project.name === 'mobile' && await active.evaluate(node => node.classList.contains('is-editorial'));
-            expect(frame.height).toBeCloseTo(page.viewportSize().height - (editorial ? 282 : 0), 0);
+            expect(frame.height).toBeCloseTo(page.viewportSize().height, 0);
         } else expect(frame.width / frame.height).toBeCloseTo(4 / 5, 2);
     };
     await expect(photos).toHaveCount(6);
@@ -152,7 +151,7 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await swipe(120);
     await expect(page.locator('[data-collections-product-image]').nth(5)).toHaveClass(/is-active/);
     await expect.poll(() => photos.nth(5).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(photos.nth(5)).toHaveAttribute('src', /editorial-japan-2025-02\.webp$/);
+    await expect(photos.nth(5)).toHaveAttribute('src', /editorial-indigo-blue-02\.webp$/);
     await swipe(-120);
     await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
     await swipe(20);
@@ -182,11 +181,11 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expect(page.locator("[data-collections-product-image]").nth(4)).toHaveClass(/is-active/);
     await expectSlideFrame();
     await expect.poll(() => photos.nth(4).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(photos.nth(4)).toHaveAttribute("src", /editorial-japan-2025-01\.webp$/);
+    await expect(photos.nth(4)).toHaveAttribute("src", /editorial-indigo-blue-01\.webp$/);
     await nextImage();
     await expect(page.locator('[data-collections-product-image]').nth(5)).toHaveClass(/is-active/);
     await expectSlideFrame();
-    await expect(photos.nth(5)).toHaveAttribute('src', /editorial-japan-2025-02\.webp$/);
+    await expect(photos.nth(5)).toHaveAttribute('src', /editorial-indigo-blue-02\.webp$/);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").first()).toHaveClass(/is-active/);
     await touch?.detach();
