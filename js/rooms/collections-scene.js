@@ -80,7 +80,12 @@ class CollectionsScene {
             scene.position.sub(centre);
             const normalised = new THREE.Group();
             normalised.add(scene);
-            normalised.scale.setScalar(2.35 / longest);
+            const framing = product.modelFraming;
+            const relativeScale = Number.isFinite(framing?.scale) && framing.scale > 0 ? framing.scale : 1;
+            normalised.scale.setScalar((2.35 / longest) * relativeScale);
+            if (framing?.anchor === 'top') {
+                normalised.position.y = (box.max.y - centre.y) * (2.35 / longest) * (1 - relativeScale);
+            }
             orientation.add(normalised);
             const unique = new Set();
             scene.traverse((node) => {
@@ -239,9 +244,11 @@ class CollectionsScene {
                 x = mobile ? 0 : -visibleHalfWidth * panelRatio;
                 layoutY = mobile ? 1.58 : 0.04;
             }
-            const floatY = active ? 0 : Math.sin(this.elapsed * (0.7 + index * 0.035) + item.phase) * 0.03;
+            // Paired garments share their depth and float so their relative hem alignment stays fixed.
+            const paired = this.items.length === 2;
+            const floatY = active ? 0 : Math.sin(this.elapsed * (paired ? 0.7 : 0.7 + index * 0.035) + (paired ? 0 : item.phase)) * 0.03;
             const y = layoutY + floatY - 0.06;
-            const z = active ? 0.5 : isFocused ? 0.04 : -0.08;
+            const z = active ? 0.5 : paired || isFocused ? 0.04 : -0.08;
             this.target.set(x, y, z);
             item.group.position.lerp(this.target, 1 - Math.exp(-dt * 5.5));
             const baseScale = active
@@ -251,7 +258,7 @@ class CollectionsScene {
                     : this.items.length === 2
                         ? (mobile ? 0.52 : 0.95)
                         : mobile ? 0.37 : 0.65;
-            const scale = baseScale * (this.hovered === index ? 1.055 : 1);
+            const scale = baseScale * (!paired && this.hovered === index ? 1.055 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {
                 const swivel = item.baseYaw + Math.sin(this.elapsed * 0.7 + item.phase) * 0.12;

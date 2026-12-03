@@ -184,9 +184,9 @@
     .collections-order-review { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 10px; }
 }
 
-/* Editorial photographs use the full viewport height without cropping on every device. */
+/* Editorial photographs fill the viewport edge to edge at every aspect ratio. */
 .collections-room.is-image-background .collections-product-image.is-editorial { top: 0; height: 100%; overflow: visible; }
-.collections-room.is-image-background .is-editorial .collections-product-photo { width: auto; max-width: 100%; height: 100%; margin-inline: auto; object-fit: contain; object-position: center; }
+.collections-room.is-image-background .is-editorial .collections-product-photo { width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; object-position: center 20%; }
 .collections-fallback { overflow-y: auto; grid-template-columns: repeat(2,minmax(0,320px)); align-content: safe center; }
 .collections-fallback-card { box-sizing: border-box; width: 100%; min-width: 0; padding: 12px; max-width: 100%; }
 .collections-fallback-card img { width: 100%; }
