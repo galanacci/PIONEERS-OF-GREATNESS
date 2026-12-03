@@ -74,10 +74,7 @@ test("NOW–2026 plays a muted looping background video behind the Journey viewe
     })));
 
     await page.locator('[data-founder-section="journey"]').click();
-    await page.getByRole('button',{name:'Back to Journey',exact:true}).click();
-    const now = page.locator('.journey-object[data-journey-entry="now-2026"]');
-    await now.dispatchEvent("click");
-    await now.dispatchEvent("click");
+    for (let i = 0; i < 7; i++) await page.keyboard.press("ArrowRight");
 
     await expect(page.locator("#founder-journey-entry-title")).toHaveText("NOW — 2026");
     const background = page.locator(".founder-journey-background-video");

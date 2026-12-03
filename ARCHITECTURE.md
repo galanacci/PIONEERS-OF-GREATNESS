@@ -38,3 +38,16 @@ Collections keeps two product records and expands their `colourways[].model` int
 4. Confirm `git rev-list --left-right --count origin/main...origin/dev` reports no production-only commits.
 
 This resynchronisation step is mandatory after every production release.
+
+
+### Content links
+
+Copy the address bar while viewing a room, Journey chapter, Behind the Scenes entry, Video Journal episode or FORGE colourway. Fragment routes work on the static host and survive refresh and browser Back/Forward. They open content directly without requiring the desktop launch or intro playback; the normal unlinked first visit is unchanged.
+
+- `/#/founder/journey/greatness` — exact Journey chapter (content ID).
+- `/#/behind-the-scenes/18122434631318616` — exact archive entry (stable Instagram ID).
+- `/#/video-journal/XZ4CM-SnohY` — exact episode (YouTube video ID).
+- `/?preview=collections#/collections` — private showroom.
+- `/?preview=collections#/collections/forge-denim-jacket/camo` — exact product and colourway. The vest slug is `forge-denim-vest`.
+
+Collections and product routes still require `preview=collections`; a fragment alone does not unlock Collections. These are QA links until release, not authentication. No enquiry, address or payment details are stored in routes. Existing external-entry query parameters are preserved. Journey Back and Escape return straight to Founder; no group scenery is mounted.

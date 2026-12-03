@@ -1,3 +1,4 @@
+import { writeLocation } from "../core/location.js";
 function formatDate(timestamp) {
     return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(timestamp)).toUpperCase();
 }
@@ -145,6 +146,7 @@ function createEntryViewer(room) {
     const closeViewer = () => {
         if (viewer.hidden) return;
         viewer.hidden = true;
+        writeLocation(["behind-the-scenes"]);
         closeLightbox();
         room.classList.remove("is-entry-open");
         returnFocus?.focus({ preventScroll: true });
@@ -161,6 +163,7 @@ function createEntryViewer(room) {
     };
     const openViewer = (note, trigger) => {
         activeNote = note;
+        writeLocation(["behind-the-scenes", note.id]);
         returnFocus = trigger;
         entry.textContent = note.entry;
         date.dateTime = note.timestamp;
@@ -244,7 +247,7 @@ function createEntryViewer(room) {
     window.addEventListener("pog:room-closing", (event) => {
         if (event.detail?.roomId === "field-notes-room") closeViewer();
     });
-    return { open: openViewer };
+    return { open: openViewer, close: closeViewer };
 }
 
 export async function initFieldNotes() {
@@ -253,6 +256,9 @@ export async function initFieldNotes() {
     if (!room || !list) return;
     const viewer = createEntryViewer(room);
     let initialized = false;
+    let pendingLoad;
+    let navigation = 0;
+    let notes = [];
     const waitForFirstImage = async () => {
         const image = list.querySelector(".field-note-media img");
         if (!image || image.complete) return;
@@ -276,7 +282,7 @@ export async function initFieldNotes() {
             if (!Array.isArray(payload.notes) || !payload.notes.length) { showState("ARCHIVE SYNC PENDING"); return; }
             const chapter = document.createElement("div");
             chapter.className = "field-notes-chapter";
-            const notes = [...payload.notes].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            notes = [...payload.notes].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
             chapter.replaceChildren(...notes.map((note) => createNote(note, viewer.open)));
             list.replaceChildren(chapter);
         } catch (error) {
@@ -287,7 +293,13 @@ export async function initFieldNotes() {
     };
     window.addEventListener("pog:room-opened", async (event) => {
         if (event.detail?.roomId !== "field-notes-room") return;
-        await load();
+        const request = ++navigation;
+        pendingLoad ||= load().finally(() => { pendingLoad = null; });
+        await pendingLoad;
+        if (request !== navigation || !room.classList.contains("is-open")) return;
+        viewer.close();
+        const note = notes.find(note => note.id === event.detail.route?.[1]);
+        if (note) viewer.open(note, list.querySelector("button"));
         await waitForFirstImage();
         window.dispatchEvent(new CustomEvent("pog:room-ready", { detail: { roomId: "field-notes-room" } }));
     });

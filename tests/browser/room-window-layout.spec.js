@@ -33,7 +33,7 @@ test('Journey sections keep identity and navigation inside the window while the 
             if(index===3) await page.screenshot({path:info.outputPath(`journey-${size.width}.png`),animations:'disabled'});
             if(index<data.journey.length-1) await activate(page.locator('.founder-journey-controls .is-next'));
         }
-        await page.getByRole('button',{name:'Back to Journey',exact:true}).click();
+        await page.getByRole('button',{name:'Back to Founder',exact:true}).click();
         await expect(page.locator('#founder-room')).not.toHaveClass(/is-journey-entry/);
     }
 });

@@ -1,6 +1,6 @@
 import { createJourneyArtefact } from './journey-artefact.js';
 import { pageControls, openMenu, roomNavigationCredit } from './page-template.js';
-import { createJourneySelector } from './journey-selector.js';
+import { writeLocation } from '../core/location.js';
 import { createOriginArchive } from './origin-archive.js';
 const ROOM_ID = "founder-room";
 
@@ -14,8 +14,9 @@ export function initFounderHub() {
     if (!room || !hub || !list || !status || !experience || !topReturn) return;
 
     let initialized = false;
+    let pendingLoad;
+    let navigation = 0;
     let selected = 0;
-    let journeySelected = 0;
     let journeyEntry = 0;
     let codeEntry = 0;
     let missionEntry = 0;
@@ -23,7 +24,6 @@ export function initFounderHub() {
     let buttons = [];
     let content = null;
     let artefact = null;
-    let collection = null;
     let originArchive = null;
     let codeSource = null;
     let missionTypingRun = 0;
@@ -35,8 +35,6 @@ export function initFounderHub() {
         }
         originArchive?.dispose();
         originArchive = null;
-        collection?.dispose();
-        collection = null;
         artefact?.dispose();
         artefact = null;
     };
@@ -45,9 +43,7 @@ export function initFounderHub() {
         room.classList.toggle('is-reading-room', activeExperience === 'journey-entry' || activeExperience === 'mission-entry');
         room.classList.toggle('is-journey-entry', activeExperience === 'journey-entry');
         room.scrollTop = 0;
-        const destination = activeExperience === "journey-entry"
-            ? { state: "journey", label: "BACK", accessible: "Back to Journey" }
-            : activeExperience !== null
+        const destination = activeExperience !== null
                 ? { state: "founder", label: "BACK", accessible: "Back to Founder" }
                 : { state: "", label: "BACK", accessible: "Back to menu" };
         topReturn.dataset.roomClose = destination.state;
@@ -83,6 +79,7 @@ export function initFounderHub() {
     const showHub = (focus = true) => {
         stopExperienceMedia();
         activeExperience = null;
+        writeLocation(["founder"]);
         updateTopReturn();
         experience.hidden = true;
         experience.replaceChildren();
@@ -143,6 +140,7 @@ export function initFounderHub() {
     };
 
     const openOrigin = () => {
+        writeLocation(["founder", "origin"]);
         stopExperienceMedia();
         activeExperience = "origin";
         updateTopReturn();
@@ -160,8 +158,8 @@ export function initFounderHub() {
         activeExperience = "journey-entry";
         updateTopReturn();
         journeyEntry = Math.max(0, Math.min(index, content.journey.length - 1));
-        journeySelected = journeyEntry;
         const memory = content.journey[journeyEntry];
+        writeLocation(["founder", "journey", memory.id]);
         const shell = document.createElement("article");
         shell.className = "founder-journey-entry";
         let backgroundVideo = null;
@@ -238,25 +236,8 @@ export function initFounderHub() {
         if (focus) title.focus({ preventScroll: true });
     };
 
-    function renderJourneyMenu(focus = true) {
-        stopExperienceMedia();
-        activeExperience = "journey-menu";
-        updateTopReturn();
-        collection = createJourneySelector(content.journey, {
-            selected: journeySelected,
-            onSelect: index => { journeySelected = index; },
-            onOpen: index => renderJourneyEntry(index),
-            onReturn: openMenu
-        });
-        experience.replaceChildren(collection);
-        experience.setAttribute("aria-labelledby", "founder-journey-menu-title");
-        experience.hidden = false;
-        if (focus) collection.focusSelected();
-    }
-
     const openJourney = () => {
         hub.hidden = true;
-        journeySelected = 0;
         renderJourneyEntry(0);
     };
 
@@ -406,6 +387,7 @@ export function initFounderHub() {
         updateTopReturn();
         codeEntry = Math.max(0, Math.min(index, content.code.length - 1));
         const law = content.code[codeEntry];
+        writeLocation(["founder", "code", law.id]);
 
         const shell = document.createElement("article");
         shell.className = "founder-code-entry";
@@ -496,6 +478,7 @@ export function initFounderHub() {
         updateTopReturn();
         missionEntry = Math.max(0, Math.min(index, content.missions.length - 1));
         const mission = content.missions[missionEntry];
+        writeLocation(["founder", "mission", mission.id]);
 
         const shell = document.createElement("article");
         shell.className = `founder-mission-entry is-${mission.state}`;
@@ -656,8 +639,7 @@ export function initFounderHub() {
     });
 
     topReturn.addEventListener("click", () => {
-        if (topReturn.dataset.roomClose === "journey") renderJourneyMenu();
-        else if (topReturn.dataset.roomClose === "founder") showHub();
+        if (topReturn.dataset.roomClose === "founder") showHub();
     });
 
     experience.addEventListener("keydown", (event) => {
@@ -682,20 +664,29 @@ export function initFounderHub() {
         } else if (event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();
-            if (activeExperience === "journey-entry") renderJourneyMenu();
-            else showHub();
+            showHub();
         }
     });
 
     window.addEventListener("pog:room-opened", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
-        load().then(() => {
+        const request = ++navigation;
+        pendingLoad ||= load().finally(() => { pendingLoad = null; });
+        pendingLoad.then(() => {
+            if (request !== navigation || !room.classList.contains("is-open")) return;
             showHub(false);
-            buttons[selected]?.focus();
+            const [, section, id] = event.detail.route || [];
+            const entries = section === "journey" ? content?.journey : section === "code" ? content?.code : section === "mission" ? content?.missions : null;
+            if (entries) {
+                hub.hidden = true;
+                const index = Math.max(0, entries.findIndex(entry => entry.id === id));
+                ({ journey: renderJourneyEntry, code: renderCodeEntry, mission: renderMissionEntry })[section](index);
+            } else if (section === "origin") openOrigin();
+            else buttons[selected]?.focus();
             window.dispatchEvent(new CustomEvent("pog:room-ready", { detail: { roomId: ROOM_ID } }));
         });
     });
     window.addEventListener("pog:room-closing", (event) => {
-        if (event.detail?.roomId === ROOM_ID) showHub(false);
+        if (event.detail?.roomId === ROOM_ID) { navigation += 1; showHub(false); }
     });
 }

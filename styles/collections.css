@@ -238,3 +238,6 @@
     #collections-room.is-product-open.is-enquiry-open .collections-product-gallery { visibility: visible; pointer-events: none; }
     #collections-room.is-enquiry-open .collections-product-gallery :is(.collections-image-step,.collections-image-indicators,.collections-product-identity) { visibility: hidden; }
 }
+
+/* Touch taps must not inherit the global button focus/hover box. */
+.collections-model-card:not(:focus-visible) { outline: none; box-shadow: none; -webkit-tap-highlight-color: transparent; }
