@@ -326,6 +326,22 @@
         {
           "src": "src/collections/products/vest-colourways/forge-denim-vest-indigo-blue-back.webp",
           "alt": "Back view of the FORGE denim vest in Indigo Blue"
+        },
+        {
+          "src": "src/collections/products/forge-vest-collar-colourways/forge-denim-vest-indigo-blue-collar.webp",
+          "alt": "Indigo Blue FORGE denim vest Mandarin collar close-up",
+          "presentation": "background"
+        },
+        {
+          "src": "src/collections/products/forge-vest-graphic-4x5/forge-denim-vest-indigo-blue-interior-graphic-4x5.webp",
+          "alt": "Indigo Blue FORGE denim vest interior Signature Fighter PoG Graphic",
+          "presentation": "background"
+        },
+        {
+          "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-indigo-blue.webp",
+          "alt": "Indigo Blue FORGE denim vest night-street editorial",
+          "presentation": "background",
+          "framing": "editorial"
         }
       ],
       "details": [
@@ -359,6 +375,22 @@
             {
               "src": "src/collections/products/vest-colourways/forge-denim-vest-indigo-blue-back.webp",
               "alt": "Back view of the FORGE denim vest in Indigo Blue"
+            },
+            {
+              "src": "src/collections/products/forge-vest-collar-colourways/forge-denim-vest-indigo-blue-collar.webp",
+              "alt": "Indigo Blue FORGE denim vest Mandarin collar close-up",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-graphic-4x5/forge-denim-vest-indigo-blue-interior-graphic-4x5.webp",
+              "alt": "Indigo Blue FORGE denim vest interior Signature Fighter PoG Graphic",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-indigo-blue.webp",
+              "alt": "Indigo Blue FORGE denim vest night-street editorial",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         },
@@ -373,6 +405,22 @@
             {
               "src": "src/collections/products/vest-colourways/forge-denim-vest-all-black-back.webp",
               "alt": "Back view of the FORGE denim vest in Black"
+            },
+            {
+              "src": "src/collections/products/forge-vest-collar-colourways/forge-denim-vest-all-black-collar.webp",
+              "alt": "Black FORGE denim vest Mandarin collar close-up",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-graphic-4x5/forge-denim-vest-all-black-interior-graphic-4x5.webp",
+              "alt": "Black FORGE denim vest interior Signature Fighter PoG Graphic",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-all-black.webp",
+              "alt": "Black FORGE denim vest night-street editorial",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         },
@@ -387,6 +435,22 @@
             {
               "src": "src/collections/products/vest-colourways/forge-denim-vest-vintage-blue-back.webp",
               "alt": "Back view of the FORGE denim vest in Vintage Blue"
+            },
+            {
+              "src": "src/collections/products/forge-vest-collar-colourways/forge-denim-vest-vintage-blue-collar.webp",
+              "alt": "Vintage Blue FORGE denim vest Mandarin collar close-up",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-graphic-4x5/forge-denim-vest-vintage-blue-interior-graphic-4x5.webp",
+              "alt": "Vintage Blue FORGE denim vest interior Signature Fighter PoG Graphic",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-vintage-blue.webp",
+              "alt": "Vintage Blue FORGE denim vest night-street editorial",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         },
@@ -401,6 +465,22 @@
             {
               "src": "src/collections/products/vest-colourways/forge-denim-vest-camo-back.webp",
               "alt": "Back view of the FORGE denim vest in Camo"
+            },
+            {
+              "src": "src/collections/products/forge-vest-collar-colourways/forge-denim-vest-camo-collar.webp",
+              "alt": "Camo FORGE denim vest Mandarin collar close-up",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-graphic-4x5/forge-denim-vest-camo-interior-graphic-4x5.webp",
+              "alt": "Camo FORGE denim vest interior Signature Fighter PoG Graphic",
+              "presentation": "background"
+            },
+            {
+              "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-camo.webp",
+              "alt": "Camo FORGE denim vest night-street editorial",
+              "presentation": "background",
+              "framing": "editorial"
             }
           ]
         }
