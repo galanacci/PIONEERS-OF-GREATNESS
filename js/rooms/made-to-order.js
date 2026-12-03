@@ -70,7 +70,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const colourLabel = element('label', '', 'COLOURWAY');
     const colourSelect = element('select');
     colourSelect.id = 'collections-order-colourway'; colourLabel.htmlFor = colourSelect.id;
-    colourField.append(colourLabel, colourSelect, element('p', 'collections-order-note', 'Editorial photographs show Indigo Blue.'));
+    colourField.append(colourLabel, colourSelect, element('p', 'collections-order-note', 'Product photographs update to match your selected colourway.'));
     steps[0].append(colourField, sizeFields, summary, breakdown, deliveryNote, dispatchNote, fitNote);
 
     const customer = {}, fieldLabels = {};
@@ -245,7 +245,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
         product(nextProduct, settings) {
             const sameProduct = product?.id === nextProduct.id;
             product = nextProduct; config = settings || {};
-            testMode = product.id === "preview-piece-01" && new URLSearchParams(window.location.search).get("payment-test") === "forge";
+            testMode = new URLSearchParams(window.location.search).get("payment-test") === "forge";
             if (!sameProduct) {
                 size = null; step = 0;
                 reference = `${testMode ? "TEST" : "POG"}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;

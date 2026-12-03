@@ -44,7 +44,8 @@
 .collections-room.is-image-background :is(.collections-product-type,.collections-product-price) { color: #eee; }
 .collections-room.is-image-background .collections-product-identity { text-shadow: 0 1px 4px #000; }
 .collections-room.is-image-background .collections-image-step { background: rgba(0,0,0,.8); }
-.collections-room.is-image-background .room-return { filter: drop-shadow(0 1px 3px #000) drop-shadow(0 0 4px #000); }
+.collections-room.is-image-background .room-return::before { filter: drop-shadow(0 1px 3px #000) drop-shadow(0 0 4px #000); }
+.collections-room.is-image-background .room-return::after { text-shadow: 0 1px 3px #000,0 0 4px #000; }
 .collections-room.is-image-background .collections-image-indicators span { background: #888; }
 .collections-room.is-image-background .collections-image-indicators span.is-active { background: #fff; }
 .collections-product-placeholder { position: relative; display: grid; place-content: center; justify-items: center; box-sizing: border-box; width: 100%; height: 100%; padding: 48px; background: #050505; color: rgba(255,255,255,.2); text-align: center; }
@@ -183,15 +184,9 @@
     .collections-order-review { grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); gap: 10px; }
 }
 
-/* Keep editorial framing above the title on phones only. */
-@media (max-width:760px) {
-    .collections-room.is-image-background .collections-product-image.is-editorial {
-        top: max(64px,calc(env(safe-area-inset-top) + 44px));
-        height: calc(100% - max(64px,calc(env(safe-area-inset-top) + 44px)) - 218px);
-        overflow: hidden;
-    }
-    .collections-room.is-image-background .is-editorial .collections-product-photo { object-position: center 42%; }
-    .collections-room.is-image-background .collections-product-images:has(.is-editorial.is-active)::after {
-        background: linear-gradient(to bottom,#000,transparent 14%,transparent 48%,rgba(0,0,0,.3) 62%,#000 76%);
-    }
-}
+/* Editorial photographs use the full viewport height without cropping on every device. */
+.collections-room.is-image-background .collections-product-image.is-editorial { top: 0; height: 100%; overflow: visible; }
+.collections-room.is-image-background .is-editorial .collections-product-photo { width: auto; max-width: 100%; height: 100%; margin-inline: auto; object-fit: contain; object-position: center; }
+.collections-fallback { overflow-y: auto; grid-template-columns: repeat(2,minmax(0,320px)); align-content: safe center; }
+.collections-fallback-card { box-sizing: border-box; width: 100%; min-width: 0; padding: 12px; max-width: 100%; }
+.collections-fallback-card img { width: 100%; }

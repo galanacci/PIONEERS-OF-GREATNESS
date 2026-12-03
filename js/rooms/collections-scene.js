@@ -220,6 +220,9 @@ class CollectionsScene {
             let layoutY = 0;
             if (this.items.length === 1) {
                 x = 0;
+            } else if (mobile && this.items.length === 2) {
+                const visibleHalfWidth = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ * this.camera.aspect;
+                x = (index === 0 ? -0.5 : 0.5) * visibleHalfWidth;
             } else if (mobile) {
                 const column = index % 3;
                 const row = Math.floor(index / 3);
@@ -245,9 +248,9 @@ class CollectionsScene {
                 ? (mobile ? 0.55 : 1.55)
                 : this.items.length === 1
                     ? (mobile ? 0.95 : 1.35)
-                    : mobile
-                        ? 0.37
-                        : 0.65;
+                    : this.items.length === 2
+                        ? (mobile ? 0.52 : 0.95)
+                        : mobile ? 0.37 : 0.65;
             const scale = baseScale * (this.hovered === index ? 1.055 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {

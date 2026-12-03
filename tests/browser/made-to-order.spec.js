@@ -174,7 +174,10 @@ test("customer details are validated and preserved when editing or reopening FOR
     await expect(page.getByLabel("ADDRESS LINE 1", { exact: true })).toHaveValue("12 Example Street");
     await page.getByRole("button", { name: "BACK", exact: true }).click();
     await expect(page.getByRole("button", { name: "Select size L", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:collections-open-product", { detail: { index: 1 } })));
+    await page.evaluate(async () => {
+        const {products} = await (await fetch("data/collections.json")).json();
+        window.dispatchEvent(new CustomEvent("pog:collections-open-product", {detail: {index: products.findIndex(item => item.id === "test-study")}}));
+    });
     await enquiry(page).click();
     await expect(continueButton(page)).toBeDisabled();
     await expect(page.locator("#collections-order-name")).toHaveValue("");
