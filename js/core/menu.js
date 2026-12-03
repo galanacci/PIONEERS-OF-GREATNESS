@@ -1,4 +1,4 @@
-import { COLLECTIONS_PREVIEW_ENABLED, isKnownRoom } from "../room-registry.js";
+import { isKnownRoom } from "../room-registry.js?v=20261203-collections-launch";
 import { ENTRY_CONTEXT, exitToEntrySource } from "./entry-context.js";
 
 export function initMenu() {
@@ -10,17 +10,11 @@ export function initMenu() {
     const audio = panel?.querySelector(".audio-toggle");
     const backgroundVideo = overlay?.querySelector(".background-video");
     const items = [...(panel?.querySelectorAll(".menu-item") || [])];
-    const collections = panel?.querySelector('[data-preview-room="collections-room"]');
     const form = document.getElementById("email-form");
     const status = document.getElementById("status");
     const waitlistHome = form?.parentElement;
     const regions = document.querySelectorAll(".menu-infrastructure, .copyright, #pog-desktop");
     if (!toggle || !overlay || !panel || !list || !waitlist || !form || !status || !waitlistHome || !items.length) return;
-    if (COLLECTIONS_PREVIEW_ENABLED && collections) {
-        collections.dataset.menuAction = "room";
-        collections.dataset.roomTarget = "collections-room";
-        collections.removeAttribute("aria-disabled");
-    }
     let selected = Math.max(0, items.findIndex((item) => item.classList.contains("is-selected")));
     let waitlistOpen = false;
     let pageWaitlist = null;

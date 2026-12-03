@@ -1,4 +1,4 @@
-import { isKnownRoom } from "../room-registry.js";
+import { isKnownRoom } from "../room-registry.js?v=20261203-collections-launch";
 
 export function initRoomController() {
     const rooms = [...document.querySelectorAll(".world-room")];

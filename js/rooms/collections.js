@@ -1,5 +1,4 @@
-import { writeLocation } from "../core/location.js";
-import { COLLECTIONS_PREVIEW_ENABLED } from "../room-registry.js";
+import { writeLocation } from "../core/location.js?v=20261203-collections-launch";
 import { initMadeToOrder } from "./made-to-order.js";
 import { collectionEntries } from './collection-entries.js';
 
@@ -7,7 +6,6 @@ const ROOM_ID = "collections-room";
 const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
 
 export function initCollections() {
-    if (!COLLECTIONS_PREVIEW_ENABLED) return;
     const room = document.getElementById(ROOM_ID);
     const stage = document.getElementById("collections-stage");
     const canvas = document.getElementById("collections-canvas");
