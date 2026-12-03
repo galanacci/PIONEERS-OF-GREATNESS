@@ -1,0 +1,14 @@
+{
+  "sourceSha256": "15b920b9275f29be58968eabbbb1188c3ac9429fd715cec627f0b97e7946e3c6",
+  "outputSha256": "22e627eeab536f495636d349900a92f02804a75c62246a3bcb7cb5f15d9296d7",
+  "meshCount": 31,
+  "protectedAccessors": 104,
+  "geometryIdentical": true,
+  "nodesTransformsMaterialsIdentical": true,
+  "uvAccessorsUpdated": 10,
+  "imagesReplaced": [
+    "Refined Indigo Blue front",
+    "Refined Indigo Blue back"
+  ],
+  "scope": "Existing vest: texture and UV registration only"
+}
