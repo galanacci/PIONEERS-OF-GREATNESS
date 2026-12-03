@@ -3,7 +3,7 @@ import { isKnownRoom } from "../room-registry.js";
 export function initRoomController() {
     const rooms = [...document.querySelectorAll(".world-room")];
     const transition = document.getElementById("room-transition");
-    const background = document.querySelectorAll(".menu-infrastructure, .copyright, #menu-overlay");
+    const background = document.querySelectorAll(".menu-infrastructure, .copyright, #menu-overlay, #pog-desktop");
     if (!rooms.length || !transition) return;
     let activeRoom = null;
     let timers = [];
@@ -21,7 +21,11 @@ export function initRoomController() {
         transition.setAttribute("aria-hidden", "false");
     };
     const hideTransition = () => { transition.classList.remove("is-active"); transition.setAttribute("aria-hidden", "true"); };
-    const revealRoom = (next, roomId) => {
+    const revealRoom = (next, roomId, route) => {
+        if (activeRoom && activeRoom !== next) {
+            activeRoom.classList.remove("is-open");
+            window.dispatchEvent(new CustomEvent("pog:room-closing", { detail: { roomId: activeRoom.id } }));
+        }
         rooms.forEach((room) => {
             const open = room === next;
             room.classList.toggle("is-open", open);
@@ -29,9 +33,9 @@ export function initRoomController() {
         });
         activeRoom = next;
         activeRoom.querySelector("[data-room-close]")?.focus();
-        window.dispatchEvent(new CustomEvent("pog:room-opened", { detail: { roomId } }));
+        window.dispatchEvent(new CustomEvent("pog:room-opened", { detail: { roomId, route } }));
     };
-    const openRoom = (roomId, { skipTransition = false } = {}) => {
+    const openRoom = (roomId, { skipTransition = false, route } = {}) => {
         if (!isKnownRoom(roomId)) return;
         const next = rooms.find((room) => room.id === roomId);
         if (!next) return;
@@ -41,7 +45,7 @@ export function initRoomController() {
         inert(true);
         if (skipTransition) {
             hideTransition();
-            revealRoom(next, roomId);
+            revealRoom(next, roomId, route);
             return;
         }
         showTransition();
@@ -59,7 +63,7 @@ export function initRoomController() {
         transitionEntry = { roomId, token, complete };
         timers.push(setTimeout(complete, maximumEntryDelay));
         // Build the destination underneath the loading veil immediately.
-        revealRoom(next, roomId);
+        revealRoom(next, roomId, route);
     };
     const closeRoom = () => {
         if (!activeRoom) return;
@@ -68,14 +72,15 @@ export function initRoomController() {
         entrySequence += 1;
         transitionEntry = null;
         hideTransition();
+        room.classList.remove("is-open");
         window.dispatchEvent(new CustomEvent("pog:room-closing", { detail: { roomId: room.id } }));
-        room.classList.remove("is-open"); room.setAttribute("aria-hidden", "true"); activeRoom = null;
+        room.setAttribute("aria-hidden", "true"); activeRoom = null;
         inert(false);
         window.dispatchEvent(new CustomEvent("pog:room-closed", { detail: { roomId: room.id } }));
         window.dispatchEvent(new CustomEvent("pog:return-to-menu"));
     };
     window.addEventListener("pog:open-room", (event) => openRoom(event.detail?.roomId, {
-        skipTransition: event.detail?.skipTransition === true
+        skipTransition: event.detail?.skipTransition === true, route: event.detail?.route
     }));
     window.addEventListener("pog:close-room", closeRoom);
     window.addEventListener("pog:room-ready", (event) => {

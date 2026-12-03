@@ -1,3 +1,4 @@
+import { initLocations } from "./core/location.js";
 import { initAudio } from "./core/audio.js";
 import { initPageTemplate } from "./rooms/page-template.js";
 import { initMenu } from "./core/menu.js?v=20260919-entry-context";
@@ -37,4 +38,4 @@ initCollections();
 
 // Run external-entry routing only after the normal PoG controllers/listeners
 // are mounted. Direct visitors still remain on the PoG desktop.
-initExternalEntry();
+if (!initLocations()) initExternalEntry();

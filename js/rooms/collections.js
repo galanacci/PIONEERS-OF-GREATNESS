@@ -1,3 +1,4 @@
+import { writeLocation } from "../core/location.js";
 import { COLLECTIONS_PREVIEW_ENABLED } from "../room-registry.js";
 import { initMadeToOrder } from "./made-to-order.js";
 import { collectionEntries } from './collection-entries.js';
@@ -46,6 +47,7 @@ export function initCollections() {
     let entries = [];
     let scene;
     let loading;
+    let navigation = 0;
     let showroomUnavailable = false;
     let showroomTimeout;
     let focused = 0;
@@ -156,9 +158,14 @@ export function initCollections() {
         sizeFeedback.textContent = selectedSize ? sizeLabel(selectedSize) : "CHOOSE YOUR SIZE";
     };
 
+    const productSlug = product => product.id === "preview-piece-01" ? "forge-denim-jacket" : product.id;
+    const publishProduct = () => {
+        if (selected >= 0) writeLocation(["collections", productSlug(products[selected]), order.colourway()]);
+    };
     const applyColourway = (value) => {
         const colourway = products[selected]?.colourways?.find(item => item.id === value);
         if (!colourway) return;
+        publishProduct();
         colourway.images.forEach((asset, index) => {
             const photo = productImages[index]?.querySelector('img');
             if (photo) { photo.src = asset.src; photo.alt = asset.alt; }
@@ -229,12 +236,14 @@ export function initCollections() {
         focused = (index + products.length) % products.length;
         selected = focused;
         revealProduct(colourway);
+        publishProduct();
         const entryIndex = entries.findIndex(entry => entry.productIndex === focused && entry.colourway.id === order.colourway());
         scene?.setFocus(Math.max(0,entryIndex), null);
         scene?.setSuspended(true);
     };
 
     const closeProduct = () => {
+        writeLocation(["collections"]);
         selected = -1;
         hideProduct();
         scene?.setSuspended(false);
@@ -321,28 +330,37 @@ export function initCollections() {
         status.textContent = ''; sendReady();
     };
 
-    const mount = async () => {
+    const mount = async (route) => {
+        const request = ++navigation;
         loading ||= fetch('data/collections.json').then((response) => {
             if (!response.ok) throw new Error('Collections data unavailable');
             return response.json();
         });
         try {
             const data = await loading;
+            if (request !== navigation || !room.classList.contains("is-open")) return;
             if (!Array.isArray(data.products) || !data.products.length) throw new Error('No collection products available');
             products = data.products;
             entries = collectionEntries(products);
             buildModelGroups(modelGroups);
             orderSettings = data.madeToOrder || {};
             if (!room.classList.contains('is-open')) return;
+            if (route) {
+                if (route[1]) {
+                    const index = products.findIndex(product => productSlug(product) === route[1]);
+                    if (index >= 0) selectProduct(index, route[2]);
+                    else closeProduct();
+                } else closeProduct();
+            }
             if (showroomUnavailable) {
                 showFallback();
-                if (selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
+                if (!route && selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
                 return;
             }
             clearTimeout(showroomTimeout);
             showroomTimeout = setTimeout(showFallback, 12000);
             const module = await import('./collections-scene.js');
-            if (!room.classList.contains('is-open') || showroomUnavailable) return;
+            if (request !== navigation || !room.classList.contains('is-open') || showroomUnavailable) return;
             scene = module.mountCollectionsScene(canvas, products, {
                 getItemFrames() {
                     const hostBox = canvas.getBoundingClientRect();
@@ -375,13 +393,14 @@ export function initCollections() {
                 }
             });
             scene.setFocus(focused, null);
-            if (selected < 0 && new URLSearchParams(window.location.search).get("payment-test") === "forge") selectProduct(0);
+            scene.setSuspended(selected >= 0);
+            if (!route && selected < 0 && new URLSearchParams(window.location.search).get("payment-test") === "forge") selectProduct(0);
         } catch (error) {
             clearTimeout(showroomTimeout);
             console.warn('Collections showroom unavailable:', error);
             if (products.length) {
                 showFallback();
-                if (selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
+                if (!route && selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
                 return;
             }
             status.textContent = "COLLECTIONS COULD NOT LOAD. PLEASE TRY AGAIN.";
@@ -458,9 +477,9 @@ export function initCollections() {
         if (event.detail?.roomId !== ROOM_ID) return;
         readySent = false;
         sendReady();
-        mount();
+        mount(event.detail.route);
     });
-    window.addEventListener("pog:room-closed", (event) => {
+    window.addEventListener("pog:room-closing", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
         clearTimeout(showroomTimeout);
         scene?.detach();

@@ -1,3 +1,4 @@
+import { writeLocation } from "../core/location.js";
 const formatDate = (timestamp) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(timestamp)).toUpperCase();
 const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
 const crtAudio = (action, detail = {}) => window.dispatchEvent(new CustomEvent("pog:crt-audio", { detail: { action, ...detail } }));
@@ -18,6 +19,8 @@ export async function initDocumentary() {
     let episodes = [];
     let selected = 0;
     let initialized = false;
+    let pendingLoad;
+    let navigation = 0;
     let booting = false;
     let crtPlaying = false;
     let scene;
@@ -186,6 +189,7 @@ export async function initDocumentary() {
         await wait(360);
         if (token !== tuneSequence) return;
         selected = index;
+        writeLocation(["video-journal", episodes[selected].videoId]);
         scene?.beginChannelStatic();
         crtAudio("static-start", { duration: 1200 });
         const iframe = startCrtPlayback(true);
@@ -346,7 +350,13 @@ export async function initDocumentary() {
     window.addEventListener("pog:room-opened", async (event) => {
         if (event.detail?.roomId !== "documentary-room") return;
         showEnvironment();
-        if (!initialized) await load();
+        const request = ++navigation;
+        pendingLoad ||= load().finally(() => { pendingLoad = null; });
+        await pendingLoad;
+        if (request !== navigation || !room.classList.contains("is-open")) return;
+        if (event.detail.route) selected = Math.max(0, episodes.findIndex(episode => episode.videoId === event.detail.route[1]));
+        updateCrtMetadata();
+        if (episodes[selected]) writeLocation(["video-journal", episodes[selected].videoId]);
         await mountScene();
         if (scene?.loaded && !crtPlaying) beginVisibleCrtExperience();
     });

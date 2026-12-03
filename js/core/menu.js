@@ -133,6 +133,7 @@ export function initMenu() {
             window.dispatchEvent(new CustomEvent("pog:open-room", { detail: { roomId: item.dataset.roomTarget } }));
         } else if (item.dataset.menuAction === "exit") exitExperience();
     };
+    window.addEventListener("pog:open-room", () => close(false, true));
     select(selected);
     window.addEventListener('pog:page-waitlist',event=>{
         const room=document.querySelector('.world-room.is-open');
