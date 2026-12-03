@@ -13,6 +13,14 @@ test('only detail and editorial slides fill the page while controls and popups r
     await page.getByRole('menuitem', { name: 'COLLECTIONS', exact: true }).click();
     await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/, { timeout: 30000 });
     const room = page.locator('#collections-room');
+    const back = page.locator('#collections-room .room-return');
+    const backAppearance = await back.evaluate(node => ({
+        color: getComputedStyle(node).color,
+        background: getComputedStyle(node).backgroundColor,
+        emblem: getComputedStyle(node, '::before').maskImage,
+        label: getComputedStyle(node, '::after').content,
+        labelColor: getComputedStyle(node, '::after').color
+    }));
     for (let index = 0; index < 6; index++) {
         const active = page.locator('[data-collections-product-image].is-active');
         await expect(active.locator('img')).toHaveJSProperty('complete', true);
@@ -27,6 +35,13 @@ test('only detail and editorial slides fill the page while controls and popups r
                 return [Math.round(frame.x), Math.round(frame.y), Math.round(frame.width), Math.round(frame.height)];
             }).toEqual([0, 0, page.viewportSize().width, page.viewportSize().height]);
             await expect(active.locator('img')).toHaveCSS('object-fit', 'cover');
+            expect(await back.evaluate(node => ({
+                color: getComputedStyle(node).color,
+                background: getComputedStyle(node).backgroundColor,
+                emblem: getComputedStyle(node, '::before').maskImage,
+                label: getComputedStyle(node, '::after').content,
+                labelColor: getComputedStyle(node, '::after').color
+            }))).toEqual(backAppearance);
             await expect(page.locator('#collections-product-price')).toHaveCSS('color', 'rgb(238, 238, 238)');
             for (const button of await page.locator('.collections-product-action').all()) {
                 await expect(button).toBeVisible();
