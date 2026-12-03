@@ -90,6 +90,7 @@ export function initCollections() {
 
     const closePanels = () => {
         openPanel = null;
+        room.classList.remove('is-enquiry-open');
         drawer.classList.remove("is-open");
         drawer.setAttribute("aria-hidden", "true");
         drawer.inert = true;
@@ -103,6 +104,7 @@ export function initCollections() {
     const togglePanel = (name) => {
         if (openPanel === name) return closePanels();
         openPanel = name;
+        room.classList.toggle('is-enquiry-open', name === 'enquiry');
         drawer.classList.add("is-open");
         drawer.setAttribute("aria-hidden", "false");
         drawer.inert = false;
@@ -194,11 +196,13 @@ export function initCollections() {
         selected = focused;
         revealProduct();
         scene?.setFocus(focused, null);
+        scene?.setSuspended(true);
     };
 
     const closeProduct = () => {
         selected = -1;
         hideProduct();
+        scene?.setSuspended(false);
         scene?.clearSelected();
         back.setAttribute("aria-label", "Back");
     };

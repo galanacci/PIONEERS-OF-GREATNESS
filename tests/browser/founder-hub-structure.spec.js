@@ -52,7 +52,7 @@ test("Founder Hub contains four distinct chapters without Founder Notes", async 
     await expect(page.locator('[data-founder-section="mission"] .founder-hub-item-number')).toHaveText("04");
 });
 
-test("Journey entries right-align their identity and justify their description", async ({ page }) => {
+test("Journey entries right-align identity and left-align reading copy outside the header", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:open-room", {
         detail: { roomId: "founder-room" }
@@ -63,7 +63,9 @@ test("Journey entries right-align their identity and justify their description",
     await expect(page.locator("#founder-journey-entry-title")).toHaveText("ARCHITECTURE");
     await expect(page.locator(".founder-journey-count")).toHaveCSS("text-align", "right");
     await expect(page.locator(".founder-journey-entry-header h2")).toHaveCSS("text-align", "right");
-    await expect(page.locator(".founder-journey-copy p").first()).toHaveCSS("text-align", "justify");
+    await expect(page.locator(".founder-journey-copy p").first()).toHaveCSS("text-align", "left");
+    await expect(page.locator('.founder-journey-entry-header .founder-journey-copy')).toHaveCount(0);
+    await expect(page.locator('.founder-journey-copy p').first()).toHaveCSS('font-size', '16px');
 });
 
 test("NOW–2026 plays a muted looping background video behind the Journey viewer", async ({ page }) => {

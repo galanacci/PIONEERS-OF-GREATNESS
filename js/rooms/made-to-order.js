@@ -38,6 +38,9 @@ export function initMadeToOrder(page) {
     const sizeFields = panel.querySelector(".collections-order-size");
     const heading = element("h3", "collections-panel-label", "MADE TO ORDER");
     heading.id = "collections-order-heading";
+    const identity = element('header', 'collections-order-identity');
+    const context = element('p', 'collections-order-context');
+    identity.append(heading, context);
     panel.setAttribute("aria-labelledby", heading.id);
     panel.dataset.touchFeedback = "off";
     const intro = element("p", "collections-order-intro", "Choose your size and enter your delivery address. Nothing is due now. We’ll email you a Monzo payment link to pay by bank transfer.");
@@ -120,7 +123,13 @@ export function initMadeToOrder(page) {
     const previous = element("button", "collections-order-secondary", "BACK"); previous.type = "button";
     const next = element("button", "collections-order-primary", "CONTINUE TO DELIVERY ADDRESS"); next.type = "submit";
     navigation.append(previous, next); form.append(feedback, navigation);
-    panel.replaceChildren(testBanner, heading, intro, progress, form);
+    panel.replaceChildren(identity, testBanner, intro, progress, form);
+    const fitDraft = () => {
+        if (draft.closest('[hidden]')) return;
+        draft.style.height = 'auto';
+        draft.style.height = `${draft.scrollHeight + 2}px`;
+    };
+    window.addEventListener('resize', fitDraft);
 
     // Customer details deliberately remain in memory, never localStorage or analytics.
     let product, config = {}, size = null, reference = "", details = "", step = 0, testMode = false;
@@ -139,6 +148,8 @@ export function initMadeToOrder(page) {
         step = value; render(); drawer.scrollTop = 0; titles[step].focus({ preventScroll: true });
     };
     const render = () => {
+        heading.textContent = product.title;
+        context.textContent = `Made to order · ${['Choose size', 'Delivery address', 'Review', 'Email'][step]}`;
         const cost = quote(), contactReady = validEmail(config.enquiryEmail);
         const enabled = Boolean(product.madeToOrder?.enabled && product.madeToOrder.markets?.some((market) => quoteFor(product, market.id)));
         customer.postcode.required = Boolean(cost && !cost.international);
@@ -173,7 +184,7 @@ export function initMadeToOrder(page) {
         details = `${testMode ? "TEST ONLY. DO NOT SEND OR TRANSFER MONEY.\n" : ""}MADE-TO-ORDER ENQUIRY: ${reference}\n${[
             ["Piece", product.title], ["Size", sizeLabel()], ["Delivery region", cost.label], ...costRows(), ["Estimated dispatch", dispatchEstimate], ...personRows(),
         ].map(([key, value]) => key === "Delivery address" ? `${key}:\n${value}` : `${key}: ${value}`).join("\n")}\n`;
-        draft.value = details; email.hidden = testMode || !contactReady; email.removeAttribute("href");
+        draft.value = details; fitDraft(); email.hidden = testMode || !contactReady; email.removeAttribute("href");
         if (!email.hidden) email.href = `mailto:${config.enquiryEmail}?subject=${encodeURIComponent(`Made to order — ${reference}`)}&body=${encodeURIComponent(details)}`;
         finalCopy.textContent = testMode ? "Test enquiry ready. Nothing has been sent and no payment has been taken. The steps below preview the real journey."
             : "Your enquiry is ready, but has not been sent. Open your email app, review the draft and press Send there. If your email app does not open, copy the details below into a new email.";
@@ -238,6 +249,6 @@ export function initMadeToOrder(page) {
             size = value === "fit-help" || product.sizes.includes(value) ? value : null;
             render();
         },
-        focus() { titles[step].focus({ preventScroll: true }); }
+        focus() { fitDraft(); titles[step].focus({ preventScroll: true }); }
     };
 }

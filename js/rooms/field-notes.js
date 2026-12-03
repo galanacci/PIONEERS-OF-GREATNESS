@@ -184,6 +184,7 @@ function createEntryViewer(room) {
         viewer.hidden = false;
         room.classList.add("is-entry-open");
         details.scrollTop = 0;
+        viewer.scrollTop = 0;
         gallery.scrollLeft = 0;
         requestAnimationFrame(() => {
             updateScrollHints();

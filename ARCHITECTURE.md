@@ -6,6 +6,7 @@
 - `style.css` is the stylesheet entry point.
 - `styles/tokens.css` owns visual constants.
 - `styles/archive-controls.css` owns Field Notes carousel and UNCUT chapter controls.
+- `styles/reading-layout.css` owns the shared room header spacing and type scale, single-scroll Journey/Mission/diary reading layouts, and focused mobile enquiry. Keep reading copy out of headers; use 16px or larger body copy, 14px functional labels, 44px touch targets, and purple focus/selection. Main-menu and image-gallery behaviour remain separate.
 - `js/app.js` starts independent modules.
 - `js/core/` owns navigation, audio and room lifecycle.
 - `js/rooms/` owns room-specific rendering.
@@ -17,7 +18,7 @@ BEGIN emits `pog:start-requested`; first-time visitors receive the full unskippa
 
 Founder Hub labels, availability, Origin frames and the eight Journey memories live in `data/founder-room.json`. Later Founder stages extend this single content source with principles, notes and the current mission.
 
-Founder chapters that present imagery share one desktop composition rule: navigation anchors the top left, entry metadata anchors the top right, and the visual material owns the centre. Mobile keeps metadata in the normal stacked flow.
+Room navigation anchors the top left and identity anchors the top right, with shared top/side spacing. Journey and Mission put their copy and artwork in normal reading flow with one room scrollbar; the diary viewer similarly flows from caption into its horizontal gallery. Headers contain identity and supporting labels, never scrollable paragraphs. Visual selectors and the product carousel retain their separate compositions.
 
 ## Content pipelines
 
