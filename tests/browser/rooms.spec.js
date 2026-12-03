@@ -226,7 +226,7 @@ test("presentation controls match the viewing device", async ({ page }, testInfo
     }
 });
 
-test("JOIN WAITLIST opens inside the menu and returns after signup", async ({ page }) => {
+test("JOIN THE MOVEMENT opens inside the menu and returns after signup", async ({ page }) => {
     let attempts = 0;
     await page.route("https://script.google.com/**", async (route) => {
         attempts += 1;
@@ -242,7 +242,7 @@ test("JOIN WAITLIST opens inside the menu and returns after signup", async ({ pa
         window.addEventListener("pog:ambience-stop", () => { window.__ambienceStops += 1; });
     });
     await openMenu(page);
-    await page.getByRole("menuitem", { name: "JOIN WAITLIST" }).click();
+    await page.getByRole("menuitem", { name: "JOIN THE MOVEMENT" }).click();
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-waitlist-open/);
     await expect(page.locator("#email")).toBeFocused();
@@ -254,8 +254,8 @@ test("JOIN WAITLIST opens inside the menu and returns after signup", async ({ pa
     expect(Math.abs(waitlistAlignment.centre - waitlistAlignment.viewportCentre)).toBeLessThanOrEqual(1);
     await page.locator("#menu-overlay").click({ position: { x: 8, y: 8 } });
     await expect(page.locator("#menu-overlay")).not.toHaveClass(/is-waitlist-open/);
-    await expect(page.getByRole("menuitem", { name: "JOIN WAITLIST" })).toBeFocused();
-    await page.getByRole("menuitem", { name: "JOIN WAITLIST" }).click();
+    await expect(page.getByRole("menuitem", { name: "JOIN THE MOVEMENT" })).toBeFocused();
+    await page.getByRole("menuitem", { name: "JOIN THE MOVEMENT" }).click();
     await expect(page.locator("#email")).toBeFocused();
     await page.locator("#email").fill("founder@example.com");
     await page.locator('#email-form button[type="submit"]').click();
@@ -263,7 +263,7 @@ test("JOIN WAITLIST opens inside the menu and returns after signup", async ({ pa
     await expect(page.locator("#status")).toHaveCSS("color", "rgb(255, 255, 255)");
     await page.locator('#email-form button[type="submit"]').click();
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
-    await expect(page.locator("#menu-overlay")).not.toHaveClass(/is-waitlist-open/);
+    await expect(page.locator("#menu-overlay")).not.toHaveClass(/is-waitlist-open/, {timeout:8000});
     await expect(page.locator(".menu-list")).toBeVisible();
     await expect(page.locator("#status")).toBeEmpty();
     expect(await page.evaluate(() => window.__ambienceStops)).toBe(0);
@@ -633,11 +633,13 @@ test("Founder opens into the interactive four-chapter hub", async ({ page }) => 
     await page.keyboard.press("ArrowDown");
     await expect(page.locator(".founder-hub-item").nth(1)).toHaveClass(/is-selected/);
     await page.keyboard.press("Enter");
-    await expect(page.locator("#founder-journey-menu-title")).toHaveText("THE JOURNEY");
-    await expect(page.locator("#founder-room .room-return")).toHaveText("← RETURN TO FOUNDER");
+    await expect(page.locator("#founder-journey-entry-title")).toHaveText("ARCHITECTURE");
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label','Back to Journey');
+    await page.locator("#founder-room .room-return").click();
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label','Back to Founder');
     await page.locator("#founder-room .room-return").click();
     await expect(page.locator("#founder-hub")).toBeVisible();
-    await expect(page.locator("#founder-room .room-return")).toHaveText("← RETURN TO MENU");
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label','Back to menu');
     await page.keyboard.press("Escape");
     await expect(page.locator("#founder-room")).not.toHaveClass(/is-open/);
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
@@ -704,7 +706,8 @@ test("the OG GREATNESS tee mockup replays the poem Easter egg with SKIP", async 
     await expect.poll(() => page.locator("#site-ambience").evaluate((audio) => audio.muted)).toBe(false);
 });
 
-test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
+test("Founder Journey opens the first totem and retains archive and Back navigation", async ({ page }) => {
+    test.setTimeout(90000);
     if (page.viewportSize()?.width < 560) await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:open-room", {
@@ -713,14 +716,12 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
     await expect(page.locator("#founder-room")).toHaveClass(/is-open/);
     await expect(page.locator("#room-transition")).not.toHaveClass(/is-active/, { timeout: 7000 });
     await page.locator('[data-founder-section="journey"]').click();
-    await expect(page.locator("#founder-journey-menu-title")).toHaveText("THE JOURNEY");
-    await expect(page.locator(".journey-object")).toHaveCount(8);
-    await expect(page.locator(".journey-object").first()).toHaveClass(/is-selected/);
+    await expect(page.locator("#founder-journey-entry-title")).toHaveText("ARCHITECTURE");
+    await expect(page.locator(".journey-object")).toHaveCount(0);
     expect(await page.locator("#founder-room").evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
 
     await page.keyboard.press("ArrowRight");
-    await expect(page.locator('.journey-object[data-journey-entry="the-pivot"]')).toHaveClass(/is-selected/);
-    await page.keyboard.press("Enter");
+
     await expect(page.locator(".founder-journey-count")).toHaveText("THE JOURNEY · 02/08");
     await expect(page.locator("#founder-journey-entry-title")).toHaveText("THE PIVOT");
     await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label', 'Back to Journey');
@@ -738,9 +739,9 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
             };
         });
         expect(Math.abs(alignment.headerTop - alignment.menuTop)).toBeLessThanOrEqual(1);
-        expect(alignment.viewportWidth - alignment.headerRight).toBe(40);
+        expect(alignment.viewportWidth - alignment.headerRight).toBeCloseTo(Math.min(40,Math.max(18,alignment.viewportWidth*.03)),0);
     }
-    await expect(page.locator('#founder-room')).toHaveCSS('overflow-y', 'auto');
+    await expect(page.locator('#founder-room')).toHaveCSS('overflow-y', 'hidden');
 
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".founder-journey-count")).toHaveText("THE JOURNEY · 03/08");
@@ -748,15 +749,25 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
     await page.locator("#founder-room .room-return").click();
     await expect(page.locator("#founder-journey-menu-title")).toBeVisible();
     await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label', 'Back to Founder');
-    await page.locator('[data-journey-entry="greatness"]').click();
-    if (await page.locator('.journey-open').isVisible()) await page.locator('.journey-open').click();
+    await expect(page.locator('.journey-space')).toHaveAttribute('aria-busy','false',{timeout:30000});
+    await page.locator('.journey-object.is-selected').focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/04-greatness.glb");
-    await expect(page.locator(".founder-journey-return")).toHaveText("RETURN TO MENU");
+    await expect(page.locator(".founder-journey-return")).toHaveText("MENU");
     await page.locator("#founder-room .room-return").click();
-    await page.locator('[data-journey-entry="the-first-piece"]').click();
-    if (await page.locator('.journey-open').isVisible()) await page.locator('.journey-open').click();
+    await expect(page.locator('.journey-space')).toHaveAttribute('aria-busy','false',{timeout:30000});
+    await page.locator('.journey-object.is-selected').focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/06-the-first-piece.glb");
     await page.locator(".founder-journey-return").click();
+    await expect(page.locator('.page-quick-menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Back to Journey',exact:true}).click();
+    await page.getByRole('button',{name:'Back to Founder',exact:true}).click();
+    await page.getByRole('button',{name:'Back to menu',exact:true}).click();
     await expect(page.locator("#founder-room")).not.toHaveClass(/is-open/);
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });

@@ -13,7 +13,6 @@ test('Journey keeps all eight complete entries outside the header in one story s
         await page.goto('/'); await openRoom(page,'founder-room');
         const data=await (await page.request.get('/data/founder-room.json')).json();
         await page.locator('[data-founder-section="journey"]').click();
-        await page.locator('.journey-object[data-journey-entry="architecture"]').dispatchEvent('click');
         for(let index=0;index<8;index++) {
             await expect(page.locator('#founder-journey-entry-title')).toHaveText(data.journey[index].title);
             await expect(page.locator('.founder-journey-count')).toHaveText(`THE JOURNEY · ${data.journey[index].number}/08`);
@@ -47,7 +46,8 @@ test('Mission uses the room scroll and keeps the terminal presentation',async({p
         await expect(page.locator('.founder-mission-stage')).toHaveCSS('animation-name','founder-mission-grid-drift');
         await page.locator('.founder-mission-signal').scrollIntoViewIfNeeded();
         await expect(page.locator('.founder-mission-signal')).toBeInViewport();
-        expect(await page.locator('#founder-room').evaluate(node=>node.scrollHeight>node.clientHeight)).toBe(true);
+        // A desktop brief can fit without overflow; the room remains the scroll surface.
+        await expect(page.locator('#founder-room')).toHaveCSS('overflow-y','auto');
         await page.locator('#founder-room').evaluate(node=>node.scrollTop=0);
         await page.screenshot({path:info.outputPath(`mission-${width}.png`)});
     }

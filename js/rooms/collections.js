@@ -255,6 +255,7 @@ export function initCollections() {
                 if (entry.productIndex !== productIndex) return;
                 const card = document.createElement('button');
                 card.type = 'button'; card.className = 'collections-model-card';
+                card.dataset.touchFeedback = 'off';
                 card.dataset.collectionProduct = product.id;
                 card.dataset.colourway = entry.colourway.id;
                 card.dataset.collectionEntry = String(entryIndex);
@@ -271,9 +272,38 @@ export function initCollections() {
                 label.className = 'collections-model-colour';
                 label.textContent = entry.colourway.label.toUpperCase();
                 card.append(frame,label);
-                card.addEventListener('click', () => { sound('confirm'); selectProduct(productIndex,entry.colourway.id); });
-                card.addEventListener('pointerenter', () => { scene?.setFocus(entryIndex,null); sound('select'); });
-                card.addEventListener('focus', () => scene?.setFocus(entryIndex,null));
+                const activate = () => { sound('confirm'); selectProduct(productIndex,entry.colourway.id); };
+                let touchStart = null, lastTouchActivation = -Infinity;
+                card.addEventListener('pointerdown', event => {
+                    if (event.pointerType === 'touch' && event.isPrimary) touchStart = {id:event.pointerId,x:event.clientX,y:event.clientY};
+                });
+                card.addEventListener('pointercancel', () => { touchStart = null; });
+                card.addEventListener('pointerup', event => {
+                    const start = touchStart; touchStart = null;
+                    if (!start || event.pointerType !== 'touch' || event.pointerId !== start.id ||
+                        Math.hypot(event.clientX-start.x,event.clientY-start.y)>10) return;
+                    event.preventDefault();
+                    lastTouchActivation = performance.now();
+                    activate();
+                });
+                card.addEventListener('click', event => {
+                    // A compatibility click can follow the touch release; open only once.
+                    if (event.detail > 0 && performance.now()-lastTouchActivation < 700) return;
+                    activate();
+                });
+                card.addEventListener('pointerenter', event => {
+                    if (event.pointerType === 'touch' || !matchMedia('(hover: hover)').matches) return;
+                    scene?.setFocus(entryIndex,null);
+                    scene?.setHovered(entryIndex);
+                    sound('select');
+                });
+                card.addEventListener('pointerleave', () => scene?.setHovered(null));
+                card.addEventListener('focus', () => {
+                    if (!card.matches(':focus-visible')) return;
+                    scene?.setFocus(entryIndex,null);
+                    scene?.setHovered(entryIndex);
+                });
+                card.addEventListener('blur', () => scene?.setHovered(null));
                 cards.append(card);
             });
             group.append(heading,cards);return group;

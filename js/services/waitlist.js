@@ -20,7 +20,7 @@ export function initWaitlist() {
     for (let index = 0; index < 2; index += 1) {
         const text = document.createElement("span");
         text.className = "scrolling-text";
-        text.textContent = "ENTER EMAIL TO JOIN THE WAITLIST...";
+        text.textContent = "ENTER EMAIL TO JOIN PIONEERS OF GREATNESS";
         marquee.append(text);
     }
     placeholder.replaceChildren(marquee);

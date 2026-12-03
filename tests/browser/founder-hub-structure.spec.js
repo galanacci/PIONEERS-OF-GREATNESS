@@ -59,7 +59,6 @@ test("Journey entries right-align identity and left-align reading copy outside t
     })));
 
     await page.locator('[data-founder-section="journey"]').click();
-    await page.locator('.journey-object[data-journey-entry="architecture"]').dispatchEvent("click");
     await expect(page.locator("#founder-journey-entry-title")).toHaveText("ARCHITECTURE");
     await expect(page.locator(".founder-journey-count")).toHaveCSS("text-align", "right");
     await expect(page.locator(".founder-journey-entry-header h2")).toHaveCSS("text-align", "right");
@@ -75,6 +74,7 @@ test("NOW–2026 plays a muted looping background video behind the Journey viewe
     })));
 
     await page.locator('[data-founder-section="journey"]').click();
+    await page.getByRole('button',{name:'Back to Journey',exact:true}).click();
     const now = page.locator('.journey-object[data-journey-entry="now-2026"]');
     await now.dispatchEvent("click");
     await now.dispatchEvent("click");

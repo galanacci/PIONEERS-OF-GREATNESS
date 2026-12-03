@@ -257,7 +257,7 @@ export function initFounderHub() {
     const openJourney = () => {
         hub.hidden = true;
         journeySelected = 0;
-        renderJourneyMenu();
+        renderJourneyEntry(0);
     };
 
     const createCodeSource = (stage) => {
