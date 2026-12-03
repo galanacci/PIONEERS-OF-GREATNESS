@@ -78,6 +78,9 @@ test('only detail and editorial slides fill the page while controls and popups r
     await page.getByLabel('DELIVERY COUNTRY', { exact: true }).selectOption('FR');
     await expect(page.locator('.collections-order-breakdown:visible')).toContainText('£195.00 GBP');
     await page.locator('#collections-room .room-return').click();
+    await expect(room).toHaveClass(/is-product-open/);
+    await expect(drawer).toHaveAttribute('aria-hidden','true');
+    await page.locator('#collections-room .room-return').click();
     await expect(room).not.toHaveClass(/is-image-background/);
     await page.getByRole('button', { name: 'View FORGE DENIM JACKET', exact: true }).click();
     await expect(room).not.toHaveClass(/is-image-background/);

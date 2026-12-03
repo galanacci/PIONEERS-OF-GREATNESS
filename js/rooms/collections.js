@@ -34,15 +34,19 @@ export function initCollections() {
     if (!type || !title || !price || !description || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
     const order = initMadeToOrder(page, { onColourwayChange: value => applyColourway(value) });
+    const panelClose = document.createElement('button');
+    panelClose.type = 'button'; panelClose.className = 'collections-panel-close';
+    panelClose.textContent = 'CLOSE'; panelClose.hidden = true;
+    page.append(panelClose);
     const colourPicker = document.createElement('label');
     colourPicker.className = 'collections-colourway-picker';
     const colourCaption = document.createElement('span');
     colourCaption.id = 'collections-colourway-caption';
-    colourCaption.className = 'visually-hidden'; colourCaption.textContent = 'Preview colourway';
+    colourCaption.textContent = 'COLOURWAY';
     const colourSelect = document.createElement('select');
-    colourSelect.setAttribute('aria-labelledby', colourCaption.id);
+    colourSelect.setAttribute('aria-label', 'Product colourway');
     colourSelect.id = 'collections-gallery-colourway'; colourPicker.htmlFor = colourSelect.id;
-    colourPicker.append(colourCaption, colourSelect); page.querySelector('.collections-product-gallery').append(colourPicker);
+    colourPicker.append(colourCaption, colourSelect); description.before(colourPicker);
     const fallback = document.createElement('div');
     fallback.className = 'collections-fallback'; fallback.hidden = true;
     stage.append(fallback);
@@ -99,7 +103,9 @@ export function initCollections() {
 
     const closePanels = () => {
         openPanel = null;
-        room.classList.remove('is-enquiry-open');
+        room.classList.remove('is-enquiry-open', 'is-panel-open');
+        panelClose.hidden = true;
+        if (selected >= 0) back.setAttribute('aria-label', 'Back to collection');
         drawer.classList.remove("is-open");
         drawer.setAttribute("aria-hidden", "true");
         drawer.inert = true;
@@ -110,9 +116,26 @@ export function initCollections() {
         });
     };
 
+    const dismissPanel = () => {
+        const trigger = actionButtons.find(button => button.dataset.collectionsAction === openPanel);
+        closePanels();
+        trigger?.focus({ preventScroll: true });
+    };
+    panelClose.addEventListener('click', dismissPanel);
+    room.addEventListener('click', event => {
+        if (!openPanel || event.target.closest('.collections-product-drawer, [data-collections-action], .collections-panel-close, .room-return')) return;
+        // The first click outside dismisses the panel without activating the product beneath it.
+        event.preventDefault(); event.stopImmediatePropagation();
+        dismissPanel();
+    }, true);
+
     const togglePanel = (name) => {
-        if (openPanel === name) return closePanels();
+        if (openPanel === name) return dismissPanel();
         openPanel = name;
+        room.classList.add('is-panel-open');
+        panelClose.hidden = false;
+        panelClose.setAttribute('aria-label', `Close ${name === 'enquiry' ? 'enquiry' : 'details'}`);
+        back.setAttribute('aria-label', 'Back to product');
         room.classList.toggle('is-enquiry-open', name === 'enquiry');
         drawer.classList.add("is-open");
         drawer.setAttribute("aria-hidden", "false");
@@ -354,8 +377,11 @@ export function initCollections() {
         if (selected < 0) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        closeProduct();
-        back.focus();
+        if (openPanel) dismissPanel();
+        else {
+            closeProduct();
+            back.focus();
+        }
     }, true);
 
     room.addEventListener("keydown", (event) => {
@@ -366,9 +392,7 @@ export function initCollections() {
         } else if (event.key === "Escape") {
             if (openPanel) {
                 event.stopPropagation();
-                const trigger = actionButtons.find((button) => button.dataset.collectionsAction === openPanel);
-                closePanels();
-                trigger?.focus();
+                dismissPanel();
             } else if (selected >= 0) {
                 event.stopPropagation();
                 closeProduct();
