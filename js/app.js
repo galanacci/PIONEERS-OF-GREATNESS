@@ -7,7 +7,7 @@ import { initPresentationLock } from "./core/presentation-lock.js";
 import { initRoomController } from "./core/room-controller.js";
 import { initDocumentary } from "./rooms/documentary.js";
 import { initFieldNotes } from "./rooms/field-notes.js";
-import { initCollections } from "./rooms/collections.js?v=20261203-model-focus";
+import { initCollections } from "./rooms/collections.js?v=20261203-model-zoom-focus";
 import { initOpening } from "./rooms/founder.js?v=20260919-loading-preview";
 import { initFounderHub } from "./rooms/founder-hub.js";
 import { initFounderMission } from "./rooms/founder-mission.js";

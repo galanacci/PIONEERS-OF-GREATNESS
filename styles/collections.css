@@ -28,10 +28,11 @@
     .collections-model-card:hover { color: var(--collections-purple); background: transparent; border: 0; box-shadow: none; }
 }
 .collections-model-card:is(:hover,:active):not(:focus-visible) { outline: 0; }
-/* Explicit keyboard modality also overrides the shared page-template rule. */
+/* Models use their slight zoom as the focus cue for every input method. */
 .collections-room .collections-model-card { outline: none !important; box-shadow: none; -webkit-tap-highlight-color: transparent; }
-.collections-room.is-keyboard-navigation .collections-model-card:focus-visible { outline: 2px solid var(--collections-purple) !important; outline-offset: 2px; }
-.collections-model-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.collections-model-frame img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 180ms ease; }
+.collections-model-card:focus-visible .collections-model-frame img { transform: scale(1.04); }
+@media (hover:hover) and (pointer:fine) { .collections-model-card:hover .collections-model-frame img { transform: scale(1.04); } }
 .collections-stage:not(.is-ready) .collections-model-groups { visibility: hidden; }
 .collections-model-groups[hidden] { display: none; }
 .collections-stage .collections-fallback {
