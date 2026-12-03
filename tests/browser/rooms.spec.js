@@ -5,17 +5,9 @@ async function openMenu(page) {
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 }
 
-test("Collections stays locked publicly and unlocks through its preview query", async ({ page }, testInfo) => {
+test("Collections is publicly accessible from the existing menu", async ({ page }, testInfo) => {
     test.setTimeout(150000);
     await page.goto("/");
-    const publicCollections = page.locator('[data-preview-room="collections-room"]');
-    await expect(publicCollections).toHaveAttribute("aria-disabled", "true");
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:open-room", {
-        detail: { roomId: "collections-room", skipTransition: true }
-    })));
-    await expect(page.locator("#collections-room")).not.toHaveClass(/is-open/);
-
-    await page.goto("/?preview=collections");
     await openMenu(page);
     const previewCollections = page.getByRole("menuitem", { name: "COLLECTIONS" });
     await expect(previewCollections).not.toHaveAttribute("aria-disabled", "true");

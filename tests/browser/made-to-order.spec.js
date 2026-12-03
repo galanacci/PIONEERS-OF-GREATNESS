@@ -22,7 +22,7 @@ async function openForge(page, { configured = false, testMode = false, missingCo
         });
         await route.fulfill({ json: data });
     });
-    await page.goto(`/?preview=collections${testMode ? "&payment-test=forge" : ""}`);
+    await page.goto(`/${testMode ? "?payment-test=forge" : ""}`);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:opening-complete")));
     await page.getByRole("menuitem", { name: "COLLECTIONS" }).click();
     await expect(page.locator("#collections-stage")).toHaveClass(/is-ready/, { timeout: 20000 });

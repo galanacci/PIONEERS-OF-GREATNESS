@@ -22,7 +22,7 @@ Room navigation anchors the top left and identity anchors the top right, with sh
 
 ## Content pipelines
 
-Collections keeps two product records and expands their `colourways[].model` into grouped showroom entries: jackets together, then vests. Accessible model cards share their measured frames with one WebGL renderer, use the existing garment-specific framing, and open the product with that colourway selected in both gallery and enquiry. A matching grouped photo fallback preserves every colourway when WebGL or a model cannot load; the public preview gate stays in place.
+Collections keeps two product records and expands their `colourways[].model` into grouped showroom entries: jackets together, then vests. Accessible model cards share their measured frames with one WebGL renderer, use the existing garment-specific framing, and open the product with that colourway selected in both gallery and enquiry. A matching grouped photo fallback preserves every colourway when WebGL or a model cannot load; Collections is publicly available.
 
 - Instagram regular posts generate `data/field-notes.json` and optimized WebP assets.
 - The UNCUT playlist generates `data/documentary.json`.
@@ -47,7 +47,7 @@ Copy the address bar while viewing a room, Journey chapter, Behind the Scenes en
 - `/#/founder/journey/greatness` — exact Journey chapter (content ID).
 - `/#/behind-the-scenes/18122434631318616` — exact archive entry (stable Instagram ID).
 - `/#/video-journal/XZ4CM-SnohY` — exact episode (YouTube video ID).
-- `/?preview=collections#/collections` — private showroom.
-- `/?preview=collections#/collections/forge-denim-jacket/camo` — exact product and colourway. The vest slug is `forge-denim-vest`.
+- `/#/collections` — public showroom.
+- `/#/collections/forge-denim-jacket/camo` — exact product and colourway. The vest slug is `forge-denim-vest`.
 
-Collections and product routes still require `preview=collections`; a fragment alone does not unlock Collections. These are QA links until release, not authentication. No enquiry, address or payment details are stored in routes. Existing external-entry query parameters are preserved. Journey Back and Escape return straight to Founder; no group scenery is mounted.
+Collections and product routes are public. Existing `preview=collections` links remain compatible, but no preview parameter is required. No enquiry, address or payment details are stored in routes. Existing external-entry query parameters are preserved. Journey Back and Escape return straight to Founder; no group scenery is mounted.

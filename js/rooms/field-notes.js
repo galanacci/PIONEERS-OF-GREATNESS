@@ -1,4 +1,4 @@
-import { writeLocation } from "../core/location.js";
+import { writeLocation } from "../core/location.js?v=20261203-collections-launch";
 function formatDate(timestamp) {
     return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(timestamp)).toUpperCase();
 }

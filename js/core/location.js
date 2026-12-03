@@ -1,4 +1,4 @@
-import { isKnownRoom } from "../room-registry.js";
+import { isKnownRoom } from "../room-registry.js?v=20261203-collections-launch";
 
 const rooms = { founder: "founder-room", "behind-the-scenes": "field-notes-room", "video-journal": "documentary-room", collections: "collections-room" };
 let restoring = false;

@@ -41,10 +41,12 @@ test('Behind the Scenes permalink opens the exact entry and returns to archive',
 });
 
 for (const [slug, title] of [['forge-denim-jacket', 'FORGE DENIM JACKET'], ['forge-denim-vest', 'FORGE DENIM VEST']]) {
-    test(`${slug} deep links preserve colour and stay gated publicly`, async ({ page, isMobile }) => {
+    test(`${slug} public deep links preserve colour and support legacy preview links`, async ({ page, isMobile }) => {
         await page.goto(`/#/collections/${slug}/camo`);
-        await expect(page.locator('#collections-room')).not.toHaveClass(/is-open/);
-        await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+        await expect(page.locator('#collections-product-title')).toHaveText(title);
+        await expect(page.locator('.collections-product-image img').first()).toHaveAttribute('src', /camo-front/);
+        await page.reload();
+        await expect(page.locator('#collections-product-title')).toHaveText(title);
         await page.goto(`/?preview=collections#/collections/${slug}/camo`);
         await expect(page.locator('#collections-product-title')).toHaveText(title);
         await expect(page.locator('.collections-product-image img').first()).toHaveAttribute('src', /camo-front/);
@@ -117,4 +119,19 @@ test('model focus uses a slight zoom without outlines for keyboard or touch', as
     await page.keyboard.press('Tab');
     await card.focus();
     await expect(card).toHaveCSS('outline-style', 'none');
+});
+
+
+test('public Collections opens from the existing menu without a preview parameter', async ({ page, isMobile }) => {
+    await page.goto('/#/menu');
+    const item = page.getByRole('menuitem', { name: 'COLLECTIONS', exact: true });
+    await expect(item).not.toHaveAttribute('aria-disabled', 'true');
+    if (isMobile) await item.tap(); else await item.click();
+    await expect(page.locator('#collections-room')).toHaveClass(/is-open/);
+    await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/, { timeout: 15000 });
+    await expect(page.locator('#collections-room')).not.toContainText('PRIVATE PREVIEW');
+    const vest = page.locator('.collections-fallback [data-collection-product="forge-denim-vest"][data-colourway="camo"]');
+    if (isMobile) await vest.tap(); else await vest.click();
+    await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM VEST');
+    await expect(page).toHaveURL(/#\/collections\/forge-denim-vest\/camo$/);
 });
