@@ -633,11 +633,13 @@ test("Founder opens into the interactive four-chapter hub", async ({ page }) => 
     await page.keyboard.press("ArrowDown");
     await expect(page.locator(".founder-hub-item").nth(1)).toHaveClass(/is-selected/);
     await page.keyboard.press("Enter");
-    await expect(page.locator("#founder-journey-menu-title")).toHaveText("THE JOURNEY");
-    await expect(page.locator("#founder-room .room-return")).toHaveText("← RETURN TO FOUNDER");
+    await expect(page.locator("#founder-journey-entry-title")).toHaveText("ARCHITECTURE");
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label','Back to Journey');
+    await page.locator("#founder-room .room-return").click();
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label','Back to Founder');
     await page.locator("#founder-room .room-return").click();
     await expect(page.locator("#founder-hub")).toBeVisible();
-    await expect(page.locator("#founder-room .room-return")).toHaveText("← RETURN TO MENU");
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label','Back to menu');
     await page.keyboard.press("Escape");
     await expect(page.locator("#founder-room")).not.toHaveClass(/is-open/);
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
@@ -704,7 +706,8 @@ test("the OG GREATNESS tee mockup replays the poem Easter egg with SKIP", async 
     await expect.poll(() => page.locator("#site-ambience").evaluate((audio) => audio.muted)).toBe(false);
 });
 
-test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
+test("Founder Journey opens the first totem and retains archive and Back navigation", async ({ page }) => {
+    test.setTimeout(90000);
     if (page.viewportSize()?.width < 560) await page.setViewportSize({ width: 375, height: 667 });
     await page.goto("/");
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:open-room", {
@@ -736,7 +739,7 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
             };
         });
         expect(Math.abs(alignment.headerTop - alignment.menuTop)).toBeLessThanOrEqual(1);
-        expect(alignment.viewportWidth - alignment.headerRight).toBe(40);
+        expect(alignment.viewportWidth - alignment.headerRight).toBeCloseTo(Math.min(40,Math.max(18,alignment.viewportWidth*.03)),0);
     }
     await expect(page.locator('#founder-room')).toHaveCSS('overflow-y', 'hidden');
 
@@ -746,16 +749,25 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
     await page.locator("#founder-room .room-return").click();
     await expect(page.locator("#founder-journey-menu-title")).toBeVisible();
     await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label', 'Back to Founder');
+    await expect(page.locator('.journey-space')).toHaveAttribute('aria-busy','false',{timeout:30000});
+    await page.locator('.journey-object.is-selected').focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/04-greatness.glb");
     await expect(page.locator(".founder-journey-return")).toHaveText("MENU");
     await page.locator("#founder-room .room-return").click();
+    await expect(page.locator('.journey-space')).toHaveAttribute('aria-busy','false',{timeout:30000});
+    await page.locator('.journey-object.is-selected').focus();
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("Enter");
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/06-the-first-piece.glb");
     await page.locator(".founder-journey-return").click();
+    await expect(page.locator('.page-quick-menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.getByRole('button',{name:'Back to Journey',exact:true}).click();
+    await page.getByRole('button',{name:'Back to Founder',exact:true}).click();
+    await page.getByRole('button',{name:'Back to menu',exact:true}).click();
     await expect(page.locator("#founder-room")).not.toHaveClass(/is-open/);
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });

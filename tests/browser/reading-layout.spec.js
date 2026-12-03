@@ -46,7 +46,8 @@ test('Mission uses the room scroll and keeps the terminal presentation',async({p
         await expect(page.locator('.founder-mission-stage')).toHaveCSS('animation-name','founder-mission-grid-drift');
         await page.locator('.founder-mission-signal').scrollIntoViewIfNeeded();
         await expect(page.locator('.founder-mission-signal')).toBeInViewport();
-        expect(await page.locator('#founder-room').evaluate(node=>node.scrollHeight>node.clientHeight)).toBe(true);
+        // A desktop brief can fit without overflow; the room remains the scroll surface.
+        await expect(page.locator('#founder-room')).toHaveCSS('overflow-y','auto');
         await page.locator('#founder-room').evaluate(node=>node.scrollTop=0);
         await page.screenshot({path:info.outputPath(`mission-${width}.png`)});
     }
