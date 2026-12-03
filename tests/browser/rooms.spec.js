@@ -101,13 +101,17 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     })));
     await expect(page.locator("#collections-product-title")).toHaveText("FORGE DENIM JACKET");
     const photos = page.locator(".collections-product-photo");
-    const expectFourFiveFrame = async () => {
-        const frame = await page.locator("[data-collections-product-image].is-active").boundingBox();
+    const expectSlideFrame = async () => {
+        const active = page.locator('[data-collections-product-image].is-active');
+        const frame = await active.boundingBox();
         expect(frame).not.toBeNull();
-        expect(frame.width / frame.height).toBeCloseTo(4 / 5, 2);
+        if (await active.evaluate(node => node.classList.contains('is-background'))) {
+            expect(frame.width).toBeCloseTo(page.viewportSize().width, 0);
+            expect(frame.height).toBeCloseTo(page.viewportSize().height, 0);
+        } else expect(frame.width / frame.height).toBeCloseTo(4 / 5, 2);
     };
     await expect(photos).toHaveCount(6);
-    await expectFourFiveFrame();
+    await expectSlideFrame();
     await expect.poll(() => photos.first().evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.first()).toHaveAttribute("src", /front-cutout\.webp$/);
     await expect(photos.first()).toHaveAttribute("alt", /Front view.*FORGE denim jacket/);
@@ -158,29 +162,29 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expect(page.locator(".collections-image-indicators span").nth(4)).toBeVisible();
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(1)).toHaveClass(/is-active/);
-    await expectFourFiveFrame();
+    await expectSlideFrame();
     await expect.poll(() => photos.nth(1).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(1)).toHaveAttribute("src", /back-cutout\.webp$/);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(2)).toHaveClass(/is-active/);
-    await expectFourFiveFrame();
+    await expectSlideFrame();
     await expect.poll(() => photos.nth(2).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(2)).toHaveAttribute("src", /detail\.webp$/);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(3)).toHaveClass(/is-active/);
-    await expectFourFiveFrame();
+    await expectSlideFrame();
     await expect.poll(() => photos.nth(3).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(3)).toHaveAttribute('src', /interior-closeup\.webp$/);
     const interiorRatio = await photos.nth(3).evaluate((image) => image.naturalWidth / image.naturalHeight);
     expect(interiorRatio).toBeCloseTo(4 / 5, 4);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(4)).toHaveClass(/is-active/);
-    await expectFourFiveFrame();
+    await expectSlideFrame();
     await expect.poll(() => photos.nth(4).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(4)).toHaveAttribute("src", /editorial-japan-2025-01\.webp$/);
     await nextImage();
     await expect(page.locator('[data-collections-product-image]').nth(5)).toHaveClass(/is-active/);
-    await expectFourFiveFrame();
+    await expectSlideFrame();
     await expect(photos.nth(5)).toHaveAttribute('src', /editorial-japan-2025-02\.webp$/);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").first()).toHaveClass(/is-active/);
