@@ -45,7 +45,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     })));
     await expect(page.locator("#collections-product-sheet")).toHaveClass(/is-visible/);
     await expect(page.locator("#collections-product-title")).toHaveText("FORGE DENIM JACKET");
-    await expect(page.locator(".collections-product-image")).toHaveCount(5);
+    await expect(page.locator(".collections-product-image")).toHaveCount(6);
     await expect(page.locator("#collections-room .room-return")).toHaveAttribute("aria-label", "Back to collection");
     const productControlsBox = await page.locator(".collections-product-actions").boundingBox();
     const productCreditBox = await page.locator(".collections-product-credit").boundingBox();
@@ -106,7 +106,7 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
         expect(frame).not.toBeNull();
         expect(frame.width / frame.height).toBeCloseTo(4 / 5, 2);
     };
-    await expect(photos).toHaveCount(5);
+    await expect(photos).toHaveCount(6);
     await expectFourFiveFrame();
     await expect.poll(() => photos.first().evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.first()).toHaveAttribute("src", /front-cutout\.webp$/);
@@ -139,13 +139,17 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     };
     await swipe(-120);
     await expect(page.locator('[data-collections-product-image]').nth(1)).toHaveClass(/is-active/);
-    await expect(page.locator(".collections-image-status")).toHaveText(/Image 2 of 5: Back view/);
+    await expect(page.locator(".collections-image-status")).toHaveText(/Image 2 of 6: Back view/);
     await expect(page.locator('[data-collections-product-image][aria-hidden="false"]')).toHaveCount(1);
     await expect(page.locator('[data-collections-product-image]').first()).toHaveAttribute("aria-hidden", "true");
     await swipe(120);
     await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
     await swipe(120);
-    await expect(page.locator('[data-collections-product-image]').nth(4)).toHaveClass(/is-active/);
+    await expect(page.locator('[data-collections-product-image]').nth(5)).toHaveClass(/is-active/);
+    await expect.poll(() => photos.nth(5).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(photos.nth(5)).toHaveAttribute('src', /interior-closeup\.webp$/);
+    const interiorRatio = await photos.nth(5).evaluate((image) => image.naturalWidth / image.naturalHeight);
+    expect(interiorRatio).toBeCloseTo(4 / 5, 4);
     await swipe(-120);
     await expect(page.locator('[data-collections-product-image]').first()).toHaveClass(/is-active/);
     await swipe(20);
@@ -174,6 +178,10 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expectFourFiveFrame();
     await expect.poll(() => photos.nth(4).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
     await expect(photos.nth(4)).toHaveAttribute("src", /editorial-japan-2025-02\.webp$/);
+    await nextImage();
+    await expect(page.locator('[data-collections-product-image]').nth(5)).toHaveClass(/is-active/);
+    await expectFourFiveFrame();
+    await expect(photos.nth(5)).toHaveAttribute('src', /interior-closeup\.webp$/);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").first()).toHaveClass(/is-active/);
     await touch?.detach();
