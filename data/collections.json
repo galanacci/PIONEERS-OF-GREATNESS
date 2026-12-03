@@ -144,7 +144,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/forge-denim-jacket.glb"
         },
         {
           "id": "all-black",
@@ -180,7 +181,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/colourways/forge-denim-jacket-all-black.glb"
         },
         {
           "id": "vintage-blue",
@@ -216,7 +218,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/colourways/forge-denim-jacket-vintage-blue.glb"
         },
         {
           "id": "camo",
@@ -252,7 +255,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/colourways/forge-denim-jacket-camo.glb"
         }
       ],
       "sizes": [
@@ -392,7 +396,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/forge-denim-vest.glb"
         },
         {
           "id": "all-black",
@@ -422,7 +427,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/colourways/forge-denim-vest-all-black.glb"
         },
         {
           "id": "vintage-blue",
@@ -452,7 +458,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/colourways/forge-denim-vest-vintage-blue.glb"
         },
         {
           "id": "camo",
@@ -482,7 +489,8 @@
               "presentation": "background",
               "framing": "editorial"
             }
-          ]
+          ],
+          "model": "src/collections/models/colourways/forge-denim-vest-camo.glb"
         }
       ],
       "sizes": [

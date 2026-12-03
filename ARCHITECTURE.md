@@ -22,6 +22,8 @@ Room navigation anchors the top left and identity anchors the top right, with sh
 
 ## Content pipelines
 
+Collections keeps two product records and expands their `colourways[].model` into grouped showroom entries: jackets together, then vests. Accessible model cards share their measured frames with one WebGL renderer, use the existing garment-specific framing, and open the product with that colourway selected in both gallery and enquiry. A matching grouped photo fallback preserves every colourway when WebGL or a model cannot load; the public preview gate stays in place.
+
 - Instagram regular posts generate `data/field-notes.json` and optimized WebP assets.
 - The UNCUT playlist generates `data/documentary.json`.
 - Both syncs validate non-empty, structurally sound output before writing.

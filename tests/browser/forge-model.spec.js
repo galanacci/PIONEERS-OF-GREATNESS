@@ -19,10 +19,16 @@ test('FORGE stays front-facing during its swivel and cannot be dragged to its si
         viewer.stop();
         const item = viewer.items[0];
         const angles = [];
+        // Sample the full swivel cycle without redrawing 300 GPU frames.
+        // Restore a real render before testing the model's native raycast.
+        const render = viewer.renderer.render.bind(viewer.renderer);
+        viewer.renderer.render = () => {};
         for (let i = 0; i < 300; i++) {
             const now = performance.now(); viewer.last = now - 50; viewer.tick(now); viewer.stop();
             angles.push(item.orientation.rotation.y);
         }
+        viewer.renderer.render = render;
+        render(viewer.scene, viewer.camera);
         const x = item.group.position.x;
         const rect = viewer.renderer.domElement.getBoundingClientRect();
         const projected = item.group.position.clone().project(viewer.camera);
@@ -43,7 +49,7 @@ test('FORGE stays front-facing during its swivel and cannot be dragged to its si
             rightLimit, leftLimit, x, hit, activations,
             touchAction: getComputedStyle(viewer.renderer.domElement).touchAction };
     });
-    expect(result.count).toBe(2);
+    expect(result.count).toBe(8);
     expect(result.x).toBeLessThan(0);
     expect(result.min).toBeLessThan(-.05);
     expect(result.max).toBeGreaterThan(.05);

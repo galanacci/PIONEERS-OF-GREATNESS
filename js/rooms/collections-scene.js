@@ -1,5 +1,6 @@
 import * as THREE from "../vendor/three/three.module.js";
 import { GLTFLoader } from "../vendor/three/GLTFLoader.js";
+import { collectionEntries } from './collection-entries.js';
 
 let retainedShowroom;
 const FRONT_SWIVEL_LIMIT = 0.16;
@@ -13,10 +14,11 @@ export function mountCollectionsScene(host, products, hooks) {
 class CollectionsScene {
     constructor(products) {
         this.products = products;
+        this.entries = collectionEntries(products);
         this.scene = new THREE.Scene();
         this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
         this.renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
-        this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+        this.renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(max-width:760px)').matches ? 1.25 : 1.5));
         this.renderer.setClearColor(0x000000, 0);
         this.renderer.outputColorSpace = THREE.SRGBColorSpace;
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -46,7 +48,7 @@ class CollectionsScene {
         rim.position.set(5, 1, -4);
         this.scene.add(rim);
 
-        products.forEach((product, index) => this.loadProduct(product, index));
+        this.entries.forEach((entry, index) => this.loadProduct(entry, index));
         this.tick = this.tick.bind(this);
         this.onPointerMove = this.onPointerMove.bind(this);
         this.onPointerDown = this.onPointerDown.bind(this);
@@ -58,19 +60,20 @@ class CollectionsScene {
         };
     }
 
-    loadProduct(product, index) {
+    loadProduct(entry, index) {
+        const {product} = entry;
         const group = new THREE.Group();
         group.userData.collectionIndex = index;
         const orientation = new THREE.Group();
         group.add(orientation);
         this.scene.add(group);
         const item = {
-            product, group, orientation, materials: [], loaded: false,
+            ...entry, group, orientation, materials: [], loaded: false,
             phase: index * 1.47, baseYaw: 0
         };
         this.items.push(item);
         orientation.rotation.y = item.baseYaw;
-        this.loader.load(product.model, ({ scene }) => {
+        this.loader.load(entry.model, ({ scene }) => {
             scene.updateMatrixWorld(true);
             const box = new THREE.Box3().setFromObject(scene);
             const size = box.getSize(new THREE.Vector3());
@@ -119,7 +122,7 @@ class CollectionsScene {
     }
 
     checkReady() {
-        if (this.items.length === this.products.length && this.items.every((item) => item.loaded)) {
+        if (this.items.length === this.entries.length && this.items.every((item) => item.loaded)) {
             this.hooks?.onReady();
         }
     }
@@ -170,6 +173,7 @@ class CollectionsScene {
         this.renderer.setSize(width, height, false);
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
+        this.itemFrames = this.hooks?.getItemFrames?.();
         this.start();
     }
 
@@ -213,54 +217,45 @@ class CollectionsScene {
         this.elapsed += dt;
         const mobile = this.mobile.matches;
         const cameraZ = mobile ? 7.6 : 10.6;
-        this.camera.position.lerp(new THREE.Vector3(0, 0.05, cameraZ), 1 - Math.exp(-dt * 4.5));
+        this.camera.position.set(0, 0, cameraZ);
         this.camera.lookAt(0, 0, 0);
 
         const visibleHeight = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ;
-        const desktopPairScale = Math.min(visibleHeight * 0.66, visibleHeight * this.camera.aspect * 0.39) / 2.35;
+        const visibleWidth = visibleHeight * this.camera.aspect;
         this.items.forEach((item, index) => {
             const active = index === this.selected;
-            const isFocused = index === this.focused;
             item.group.visible = this.selected === null || active;
             if (!item.group.visible) return;
-            let x;
-            let layoutY = 0;
-            if (this.items.length === 1) {
-                x = 0;
-            } else if (mobile && this.items.length === 2) {
-                const visibleHalfWidth = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ * this.camera.aspect;
-                x = (index === 0 ? -0.5 : 0.5) * visibleHalfWidth;
-            } else if (mobile) {
-                const column = index % 3;
-                const row = Math.floor(index / 3);
-                const visibleHalfWidth = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ * this.camera.aspect;
-                x = (column - 1) * visibleHalfWidth * 0.67;
-                layoutY = (0.5 - row) * 1.3 + 0.28;
-            } else {
-                const visibleHalfWidth = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ * this.camera.aspect;
-                x = (((index + 0.5) / this.items.length) * 2 - 1) * visibleHalfWidth * 0.94;
-            }
+            // Match the accessible DOM cards, so labels and hit targets stay with
+            // their models through resize, including the two-column phone layout.
+            const columns = mobile ? 2 : 4;
+            const groupHeight = Math.max(1,(this.height - 184) / this.products.length);
+            const rows = Math.ceil((item.product.colourways?.length || 1) / columns);
+            const cellHeight = (groupHeight - 28) / rows;
+            const frame = this.itemFrames?.[index] || {
+                x: 18 + (item.colourIndex % columns) * (this.width - 36) / columns,
+                y: 112 + item.productIndex * groupHeight + Math.floor(item.colourIndex / columns) * cellHeight,
+                width: (this.width - 36) / columns, height: Math.max(1,cellHeight - 24)
+            };
+            let x = ((frame.x + frame.width / 2) / this.width - .5) * visibleWidth;
+            let layoutY = (.5 - (frame.y + frame.height / 2) / this.height) * visibleHeight;
+            const cardScale = Math.min(frame.width / this.width * visibleWidth * .88, frame.height / this.height * visibleHeight * .92) / 2.35;
             if (active) {
                 const visibleHalfWidth = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ * this.camera.aspect;
                 const panelRatio = Math.min(window.innerWidth * 0.34, 440) / window.innerWidth;
                 x = mobile ? 0 : -visibleHalfWidth * panelRatio;
                 layoutY = mobile ? 1.58 : 0.04;
             }
-            // Paired garments share their depth and float so their relative hem alignment stays fixed.
-            const paired = this.items.length === 2;
-            const floatY = active ? 0 : Math.sin(this.elapsed * (paired ? 0.7 : 0.7 + index * 0.035) + (paired ? 0 : item.phase)) * 0.03;
-            const y = layoutY + floatY - 0.06;
-            const z = active ? 0.5 : paired || isFocused ? 0.04 : -0.08;
+            // Colourways share depth and float to preserve each garment's framing.
+            const floatY = active ? 0 : Math.sin(this.elapsed * .7) * .008;
+            const y = layoutY + floatY;
+            const z = active ? 0.5 : 0;
             this.target.set(x, y, z);
             item.group.position.lerp(this.target, 1 - Math.exp(-dt * 5.5));
             const baseScale = active
                 ? (mobile ? 0.55 : 1.55)
-                : this.items.length === 1
-                    ? (mobile ? 0.95 : 1.35)
-                    : this.items.length === 2
-                        ? (mobile ? 0.52 : desktopPairScale)
-                        : mobile ? 0.37 : 0.65;
-            const scale = baseScale * (!paired && this.hovered === index ? 1.055 : 1);
+                : cardScale;
+            const scale = baseScale;
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {
                 const swivel = item.baseYaw + Math.sin(this.elapsed * 0.7 + item.phase) * 0.12;
@@ -271,8 +266,11 @@ class CollectionsScene {
             item.orientation.rotation.y = THREE.MathUtils.clamp(
                 item.orientation.rotation.y, -FRONT_SWIVEL_LIMIT, FRONT_SWIVEL_LIMIT
             );
-            const dim = this.selected !== null && !active ? 0.16 : isFocused || active ? 1 : 0.68;
-            item.materials.forEach(({ material, colour }) => material.color.copy(colour).multiplyScalar(dim));
+            const dim = this.selected !== null && !active ? 0.16 : 1;
+            if (item.dim !== dim) {
+                item.materials.forEach(({ material, colour }) => material.color.copy(colour).multiplyScalar(dim));
+                item.dim = dim;
+            }
         });
 
         this.renderer.render(this.scene, this.camera);

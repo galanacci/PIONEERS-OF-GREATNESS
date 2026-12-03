@@ -1,5 +1,6 @@
 import { COLLECTIONS_PREVIEW_ENABLED } from "../room-registry.js";
 import { initMadeToOrder } from "./made-to-order.js";
+import { collectionEntries } from './collection-entries.js';
 
 const ROOM_ID = "collections-room";
 const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
@@ -37,8 +38,12 @@ export function initCollections() {
     const fallback = document.createElement('div');
     fallback.className = 'collections-fallback'; fallback.hidden = true;
     stage.append(fallback);
+    const modelGroups = document.createElement('div');
+    modelGroups.className = 'collections-model-groups';
+    stage.append(modelGroups);
     let orderSettings = {};
     let products = [];
+    let entries = [];
     let scene;
     let loading;
     let showroomUnavailable = false;
@@ -160,11 +165,12 @@ export function initCollections() {
         });
         setProductImage(imageIndex > 1 ? 0 : imageIndex);
     };
-    const fillProduct = (index) => {
+    const fillProduct = (index, colourway) => {
         const product = products[index];
         type.textContent = product.type;
         title.textContent = product.title;
         const selectedSize = order.product(product, orderSettings);
+        if (colourway) order.colourway(colourway);
         description.textContent = (product.details || []).join(' · ');
         imageCount = product.images?.length || placeholderTemplates.length;
         ensureImageSlots(imageCount);
@@ -193,9 +199,10 @@ export function initCollections() {
         applyColourway(order.colourway());
     };
 
-    const revealProduct = () => {
+    const revealProduct = (colourway) => {
         fallback.inert = true;
-        fillProduct(focused);
+        modelGroups.inert = true;
+        fillProduct(focused, colourway);
         closePanels();
         room.classList.add("is-product-open");
         page.classList.add("is-visible");
@@ -207,6 +214,7 @@ export function initCollections() {
 
     const hideProduct = () => {
         fallback.inert = false;
+        modelGroups.inert = false;
         imageSwipe = null;
         closePanels();
         room.classList.remove("is-product-open");
@@ -216,12 +224,13 @@ export function initCollections() {
         page.inert = true;
     };
 
-    const selectProduct = (index) => {
+    const selectProduct = (index, colourway) => {
         if (!products.length) return;
         focused = (index + products.length) % products.length;
         selected = focused;
-        revealProduct();
-        scene?.setFocus(focused, null);
+        revealProduct(colourway);
+        const entryIndex = entries.findIndex(entry => entry.productIndex === focused && entry.colourway.id === order.colourway());
+        scene?.setFocus(Math.max(0,entryIndex), null);
         scene?.setSuspended(true);
     };
 
@@ -233,24 +242,50 @@ export function initCollections() {
         back.setAttribute("aria-label", "Back");
     };
 
+    const buildModelGroups = (container, usePhotos = false) => {
+        container.replaceChildren(...products.map((product, productIndex) => {
+            const group = document.createElement('section');
+            group.className = 'collections-model-group';
+            group.setAttribute('aria-label', `${product.title} colourways`);
+            const heading = document.createElement('h2');
+            heading.textContent = product.title;
+            const cards = document.createElement('div');
+            cards.className = 'collections-model-cards';
+            entries.forEach((entry, entryIndex) => {
+                if (entry.productIndex !== productIndex) return;
+                const card = document.createElement('button');
+                card.type = 'button'; card.className = 'collections-model-card';
+                card.dataset.collectionProduct = product.id;
+                card.dataset.colourway = entry.colourway.id;
+                card.dataset.collectionEntry = String(entryIndex);
+                card.setAttribute('aria-label', `View ${product.title}${entry.colourway.id === product.defaultColourway ? '' : ` in ${entry.colourway.label}`}`);
+                card.setAttribute('aria-description', `${entry.colourway.label} colourway`);
+                const frame = document.createElement('span');
+                frame.className = 'collections-model-frame';
+                if (usePhotos) {
+                    const image = document.createElement('img');
+                    image.src = entry.colourway.images?.[0]?.src || product.images[0].src;
+                    image.alt = ''; image.draggable = false; frame.append(image);
+                }
+                const label = document.createElement('span');
+                label.className = 'collections-model-colour';
+                label.textContent = entry.colourway.label.toUpperCase();
+                card.append(frame,label);
+                card.addEventListener('click', () => { sound('confirm'); selectProduct(productIndex,entry.colourway.id); });
+                card.addEventListener('pointerenter', () => { scene?.setFocus(entryIndex,null); sound('select'); });
+                card.addEventListener('focus', () => scene?.setFocus(entryIndex,null));
+                cards.append(card);
+            });
+            group.append(heading,cards);return group;
+        }));
+    };
+
     const showFallback = () => {
         clearTimeout(showroomTimeout);
         showroomUnavailable = true;
         scene?.detach(); canvas.hidden = true;
-        fallback.replaceChildren(...products.map((product, index) => {
-            const card = document.createElement('button');
-            card.type = 'button'; card.className = 'collections-fallback-card';
-            card.setAttribute('aria-label', `View ${product.title}`);
-            if (product.images?.[0]) {
-                const image = document.createElement('img');
-                image.src = product.images[0].src; image.alt = ''; image.draggable = false;
-                card.append(image);
-            }
-            const label = document.createElement('span');
-            label.textContent = product.id === 'preview-piece-01' ? 'VIEW FORGE' : `VIEW ${product.title}`;
-            card.append(label); card.addEventListener('click', () => selectProduct(index));
-            return card;
-        }));
+        modelGroups.hidden = true;
+        buildModelGroups(fallback,true);
         fallback.hidden = false;
         stage.classList.add('is-ready'); stage.setAttribute('aria-busy', 'false');
         status.textContent = ''; sendReady();
@@ -265,6 +300,8 @@ export function initCollections() {
             const data = await loading;
             if (!Array.isArray(data.products) || !data.products.length) throw new Error('No collection products available');
             products = data.products;
+            entries = collectionEntries(products);
+            buildModelGroups(modelGroups);
             orderSettings = data.madeToOrder || {};
             if (!room.classList.contains('is-open')) return;
             if (showroomUnavailable) {
@@ -277,6 +314,13 @@ export function initCollections() {
             const module = await import('./collections-scene.js');
             if (!room.classList.contains('is-open') || showroomUnavailable) return;
             scene = module.mountCollectionsScene(canvas, products, {
+                getItemFrames() {
+                    const hostBox = canvas.getBoundingClientRect();
+                    return [...modelGroups.querySelectorAll('.collections-model-frame')].map(node => {
+                        const box = node.getBoundingClientRect();
+                        return {x:box.x-hostBox.x,y:box.y-hostBox.y,width:box.width,height:box.height};
+                    });
+                },
                 onLoaded(index, failed) {
                     if (failed) showFallback();
                 },
@@ -296,7 +340,8 @@ export function initCollections() {
                 onActivate(index) {
                     if (!Number.isInteger(index)) return;
                     sound("confirm");
-                    selectProduct(index);
+                    const entry = entries[index];
+                    if (entry) selectProduct(entry.productIndex,entry.colourway.id);
                 }
             });
             scene.setFocus(focused, null);
@@ -376,7 +421,7 @@ export function initCollections() {
 
     window.addEventListener("pog:collections-open-product", (event) => {
         if (!Number.isInteger(event.detail?.index)) return;
-        selectProduct(event.detail.index);
+        selectProduct(event.detail.index,event.detail.colourway);
     });
 
     window.addEventListener("pog:room-opened", (event) => {
