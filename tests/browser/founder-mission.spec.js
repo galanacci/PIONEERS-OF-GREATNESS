@@ -75,7 +75,7 @@ test("Mission briefs type only on their first visit", async ({ page }, testInfo)
             scrollHeight: element.scrollHeight,
             overflowY: getComputedStyle(element).overflowY
         }));
-        expect(terminalSize.overflowY).toBe("hidden");
+        expect(terminalSize.overflowY).toBe("visible");
         expect(terminalSize.scrollHeight).toBeLessThanOrEqual(terminalSize.clientHeight + 1);
     }
 });

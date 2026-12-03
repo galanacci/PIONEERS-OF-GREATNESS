@@ -54,7 +54,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
         ? viewport.width - 36
         : Math.min(720, viewport.width - 80);
     expect(Math.abs(productControlsBox.width - expectedWidth)).toBeLessThan(2);
-    expect(Math.abs(productControlsBox.height - 42)).toBeLessThan(2);
+    expect(productControlsBox.height).toBeGreaterThanOrEqual(44);
     expect(Math.abs(productCreditBox.y - productControlsBox.y - productControlsBox.height - 15)).toBeLessThan(2);
     expect(await page.locator("#collections-canvas canvas").evaluate((canvas) => canvas.dispatchEvent(new WheelEvent("wheel", {
         bubbles: true,
@@ -728,9 +728,9 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
     await page.keyboard.press("ArrowRight");
     await expect(page.locator('.journey-object[data-journey-entry="the-pivot"]')).toHaveClass(/is-selected/);
     await page.keyboard.press("Enter");
-    await expect(page.locator(".founder-journey-count")).toHaveText("02 / 08");
+    await expect(page.locator(".founder-journey-count")).toHaveText("THE JOURNEY · 02/08");
     await expect(page.locator("#founder-journey-entry-title")).toHaveText("THE PIVOT");
-    await expect(page.locator("#founder-room .room-return")).toHaveText("← RETURN TO JOURNEY");
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label', 'Back to Journey');
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/02-the-pivot.glb");
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("loaded", true);
     if (page.viewportSize()?.width >= 560) {
@@ -747,14 +747,14 @@ test("Founder Journey presents eight spatial artefacts", async ({ page }) => {
         expect(Math.abs(alignment.headerTop - alignment.menuTop)).toBeLessThanOrEqual(1);
         expect(alignment.viewportWidth - alignment.headerRight).toBe(40);
     }
-    expect(await page.locator("#founder-room").evaluate((element) => element.scrollHeight <= element.clientHeight)).toBe(true);
+    await expect(page.locator('#founder-room')).toHaveCSS('overflow-y', 'auto');
 
     await page.keyboard.press("ArrowRight");
-    await expect(page.locator(".founder-journey-count")).toHaveText("03 / 08");
+    await expect(page.locator(".founder-journey-count")).toHaveText("THE JOURNEY · 03/08");
     await expect(page.locator("#founder-journey-entry-title")).toHaveText("GALANACCI");
     await page.locator("#founder-room .room-return").click();
     await expect(page.locator("#founder-journey-menu-title")).toBeVisible();
-    await expect(page.locator("#founder-room .room-return")).toHaveText("← RETURN TO FOUNDER");
+    await expect(page.locator("#founder-room .room-return")).toHaveAttribute('aria-label', 'Back to Founder');
     await page.locator('[data-journey-entry="greatness"]').click();
     if (await page.locator('.journey-open').isVisible()) await page.locator('.journey-open').click();
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/04-greatness.glb");
@@ -833,7 +833,7 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
     await expect(galleryImages.first()).toBeVisible();
     expect(await galleryImages.count()).toBeGreaterThan(0);
     if ((await page.viewportSize()).width <= 680) {
-        await expect(viewer.locator(".field-note-viewer-details")).toHaveCSS("scrollbar-color", "rgb(155, 112, 223) rgba(0, 0, 0, 0)");
+        await expect(viewer.locator(".field-note-viewer-details")).toHaveCSS('overflow-y', 'visible');
         await expect(viewer.locator(".field-note-viewer-gallery-wrap")).toHaveAttribute("data-scroll-direction", /left|right/);
     }
     await galleryImages.first().click();
@@ -862,7 +862,8 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
     const closeViewer = viewer.getByRole("button", { name: "Return to Behind The Scenes entries" });
     await closeViewer.hover();
     await closeViewer.focus();
-    await expect(closeViewer).toHaveCSS("outline-style", "none");
+    await expect(closeViewer).toHaveCSS("outline-style", "solid");
+    await expect(closeViewer).toHaveCSS('outline-color', 'rgb(155, 112, 223)');
     await expect(closeViewer).toHaveCSS("border-top-width", "0px");
     await expect(closeViewer).toHaveCSS("box-shadow", "none");
     await closeViewer.click();

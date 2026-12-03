@@ -5,6 +5,8 @@
 3. **Review:** Check the piece, size, delivery address, final costs and enquiry reference. Nothing is due on the website. PoG replies with a single-use payment link for the total shown, including delivery, to pay by bank transfer. Back allows edits and reopening the same piece in the same tab preserves the draft.
 4. **Email:** Prepare a prefilled draft with the delivery address, then send it from your own email app. Copy the text if your mail app does not open. The website does not submit the enquiry, store details in browser storage, take payment or confirm an order.
 
+On phones the enquiry replaces the gallery controls with a focused reading screen. The jacket name and current step remain visible in a sticky identity header; the form has one vertical scrollbar and a sticky next/back action bar. The read-only email preview expands to its full content instead of adding its own scrollbar. Desktop keeps the product drawer. Both use the same validation, prices and safe-test safeguards.
+
 The test URL `/?preview=collections&payment-test=forge` generates a TEST reference and has no email handoff. Only FORGE is available to enquire about in the Collections preview. See [FORGE made to order](../MADE-TO-ORDER.md) for the emailed payment link and fulfilment process. No live link is ever displayed in the enquiry flow.
 
 ## Country routing and showroom fallback

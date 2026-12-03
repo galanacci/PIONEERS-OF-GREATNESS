@@ -184,8 +184,13 @@ class CollectionsScene {
         this.start();
     }
 
+    setSuspended(value) {
+        this.suspended = value;
+        if (value) this.stop(); else this.start();
+    }
+
     start() {
-        if (this.frame || !this.host?.isConnected || document.hidden) return;
+        if (this.suspended || this.frame || !this.host?.isConnected || document.hidden) return;
         this.last = performance.now();
         this.frame = requestAnimationFrame(this.tick);
     }
@@ -197,7 +202,7 @@ class CollectionsScene {
 
     tick(now) {
         this.frame = 0;
-        if (!this.host?.isConnected || document.hidden) return;
+        if (this.suspended || !this.host?.isConnected || document.hidden) return;
         const dt = Math.min((now - this.last) / 1000, 0.05);
         this.last = now;
         this.elapsed += dt;

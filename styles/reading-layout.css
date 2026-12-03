@@ -1,0 +1,128 @@
+/* Shared room identity and reading rules. The launcher/menu keeps its own layout. */
+:root { --room-edge: clamp(18px,3vw,40px); --room-top: max(20px,env(safe-area-inset-top)); --room-title-size: 22px; }
+@media (max-width:760px) { :root { --room-title-size: 18px; } }
+.world-room :is(.page-template,.archive-heading-right) > .room-return,
+#field-notes-room .field-note-viewer-back,
+.collections-room.is-product-open .room-return {
+    position: fixed; top: var(--room-top); left: var(--room-edge); width: 110px; min-height: 44px; height: 44px; padding: 0;
+}
+.world-room .room-return::after { font-size: 14px; }
+.world-room .room-return:focus-visible { outline: 2px solid #9b70df !important; outline-offset: 3px; }
+.world-room :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.founder-mission-entry-header,.journey-selector-header,.collections-header) {
+    max-height: none; overflow: visible; margin: 0 0 0 124px; padding: 0; min-height: 44px; text-align: right;
+}
+:is(#founder-room,#collections-room,#field-notes-room,#documentary-room) :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.founder-mission-entry-header,.journey-selector-header,.collections-header,.field-notes-header,.documentary-environment-header) :is(h1,h2) {
+    margin: 6px 0 0; font-size: var(--room-title-size); line-height: 1.35; letter-spacing: .06em; overflow-wrap: anywhere; max-height: none;
+}
+.world-room :is(.room-kicker,.founder-journey-count,.founder-mission-count,.founder-mission-phase,.documentary-environment-header p) { font-size: 13px; line-height: 1.5; letter-spacing: .08em; margin: 0; }
+.world-room .page-template { --page-edge: var(--room-edge); padding-top: var(--room-top); }
+.world-room .founder-hub-item { min-height: 44px; }
+.world-room :is(.founder-hub-item-number,.journey-selection,.journey-scene-message) { font-size: 13px; }
+.world-room .journey-space .journey-object { min-height: 44px; font-size: 14px; }
+.world-room :is(.journey-object-state,.founder-hub-status,.founder-code-count) { font-size: 13px; }
+#founder-room .founder-code-law { font-size: clamp(16px,2.1vw,29px); }
+#documentary-room .documentary-environment-header,
+#field-notes-room .field-notes-content .field-notes-header {
+    top: var(--room-top); right: var(--room-edge); width: calc(100% - 2 * var(--room-edge) - 124px);
+    max-width: none; margin: 0; min-height: 44px; padding: 0; justify-content: flex-start;
+}
+#documentary-room .documentary-environment-header { width: fit-content; max-width: calc(100% - 2 * var(--room-edge) - 124px); isolation: isolate; }
+#documentary-room .documentary-environment-header::before { content: ''; position: absolute; inset: -8px; z-index: -1; background: rgba(0,0,0,.88); pointer-events: none; }
+#documentary-room .documentary-environment-header p { color: #ccc; }
+#field-notes-room .field-notes-content { padding-top: var(--room-top); }
+
+/* Functional controls stay readable and touchable without reducing the branded type. */
+.world-room :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.collections-product-action,.collections-size-options button,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.documentary-crt-year-filter,.page-quick-menu button) {
+    font-size: 14px; line-height: 1.4; min-height: 44px; height: auto; padding: 10px 8px; letter-spacing: .06em;
+}
+#documentary-room .documentary-crt-episode-option { min-height: 44px; }
+#documentary-room .documentary-crt-episode-option strong { font-size: 14px; white-space: normal; overflow: visible; line-height: 1.45; }
+#documentary-room .documentary-crt-episode-option :is(span,time) { font-size: 13px; }
+#documentary-room .documentary-crt-now-playing p { font-size: 16px; line-height: 1.6; }
+#documentary-room .documentary-crt-now-playing :is(span,h3),
+#documentary-room .documentary-crt-year-filter { font-size: 14px; }
+#documentary-room :is(button,select):focus-visible { outline: 2px solid #9b70df; outline-offset: 3px; }
+
+/* Journey and Mission: one room scroll, no copy inside the header or terminal scroll. */
+#founder-room.is-reading-room { overflow-y: auto; overflow-x: hidden; }
+#founder-room.is-reading-room .founder-content.page-template {
+    height: auto; min-height: 100dvh; overflow: visible; display: block; padding-bottom: max(32px,env(safe-area-inset-bottom));
+}
+#founder-room.is-reading-room .founder-experience { height: auto; min-height: 0; overflow: visible; }
+#founder-room.is-reading-room :is(.founder-journey-entry,.founder-mission-entry) {
+    display: flex; flex-direction: column; height: auto; min-height: 0; padding: 0; gap: 24px; overflow: visible;
+}
+#founder-room.is-reading-room :is(.founder-journey-entry-header,.founder-mission-entry-header) {
+    position: relative; inset: auto; width: auto; max-width: none; max-height: none; overflow: visible; flex: 0 0 auto; align-self: stretch;
+}
+#founder-room.is-reading-room .founder-journey-count { text-align: right; }
+#founder-room.is-reading-room .founder-mission-entry-header { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: baseline; }
+#founder-room.is-reading-room .founder-mission-count { grid-column: 2; grid-row: 1; }
+#founder-room.is-reading-room .founder-mission-state { grid-column: 1; grid-row: 1; margin: 0; }
+#founder-room.is-reading-room .founder-mission-entry-header :is(h2,.founder-mission-phase) { grid-column: 1 / -1; }
+#founder-journey-entry-title:focus { outline: none; }
+#founder-room.is-reading-room .founder-journey-copy { width: min(100%,72ch); margin: 0 auto; align-self: center; }
+#founder-room.is-reading-room .founder-journey-copy p {
+    width: 100%; max-width: none; margin: 0 0 1em; text-align: left; text-align-last: auto; font-size: 16px; line-height: 1.65; letter-spacing: normal;
+}
+#founder-room.is-reading-room .founder-journey-media { width: 100%; height: min(60dvh,520px); min-height: 240px; flex: 0 0 auto; }
+#founder-room.is-reading-room .founder-journey-media :is(img,video) { width: 100%; height: 100%; max-height: 100%; object-fit: contain; }
+#founder-room.is-reading-room :is(.founder-journey-controls,.page-controls) { width: 100%; max-width: 720px; margin-inline: auto; flex: 0 0 auto; }
+#founder-room.is-reading-room .founder-mission-stage { height: auto; min-height: 0; overflow: visible; padding-block: 16px; flex: 0 0 auto; }
+#founder-room.is-reading-room .founder-mission-terminal { width: 100%; height: auto; max-height: none; overflow: visible; padding: clamp(16px,3vw,32px); }
+#founder-room.is-reading-room :is(.founder-mission-brief,.founder-mission-details dd,.founder-mission-priorities li) { font-size: 16px; line-height: 1.65; letter-spacing: normal; }
+#founder-room.is-reading-room :is(.founder-mission-details dt,.founder-mission-terminal-label,.founder-mission-priorities > p,.founder-mission-signal) { font-size: 14px; line-height: 1.5; }
+#founder-room.is-reading-room .founder-mission-priorities { grid-template-columns: 1fr; }
+
+/* A diary entry scrolls from its caption to its horizontal image gallery. */
+#field-notes-room .field-note-viewer { overflow-y: auto; overflow-x: hidden; padding: var(--room-top) var(--room-edge) 32px; }
+#field-notes-room .field-note-viewer-header {
+    position: relative; top: auto; right: auto; width: auto; margin-left: 124px; min-height: 44px; overflow: visible;
+}
+#field-notes-room .field-note-viewer-header .field-note-viewer-meta { gap: 6px; }
+#field-notes-room .field-note-viewer-header .field-note-viewer-meta > :first-child { font-size: 13px; line-height: 1.5; }
+#field-notes-room .field-note-viewer-header .field-note-viewer-meta > :last-child { font-size: var(--room-title-size); line-height: 1.35; letter-spacing: .06em; }
+#field-notes-room .field-note-viewer-window { display: block; height: auto; min-height: 0; overflow: visible; padding: 24px 0 0; }
+#field-notes-room .field-note-viewer-details { height: auto; max-height: none; overflow: visible; padding: 0; }
+#field-notes-room .field-note-viewer-caption { width: min(100%,72ch); max-width: 72ch; margin: 0 auto 24px; font-size: 16px; line-height: 1.65; text-align: left; }
+#field-notes-room .field-note-viewer-link { display: flex; align-items: center; width: min(100%,72ch); font-size: 14px; min-height: 44px; }
+#field-notes-room .field-note-viewer-gallery-wrap { position: relative; margin-top: 24px; }
+#field-notes-room .field-note-viewer-gallery { min-height: 0; height: auto; overflow-x: auto; overflow-y: hidden; padding: 12px 0; }
+#field-notes-room .field-note-viewer-scroll-hint.is-text { display: none; }
+
+/* Enquiry identity and type scale apply on both layouts. */
+#collections-product-title { font-size: var(--room-title-size); }
+.collections-product-type { font-size: 13px; }
+.collections-product-price { font-size: 14px; line-height: 1.5; }
+.collections-image-indicators { bottom: 216px; }
+[data-collections-panel="details"] .collections-panel-label { font-size: 14px; }
+.collections-product-description { font-size: 16px; line-height: 1.65; }
+.collections-size-feedback { font-size: 14px; }
+.collections-order-identity { background: #080808; }
+[data-collections-panel="enquiry"] #collections-order-heading { margin: 0 0 6px; font-size: var(--room-title-size); line-height: 1.35; letter-spacing: .06em; overflow-wrap: anywhere; }
+.collections-order-context { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: #ccc; }
+.collections-order-progress li::before { font-size: 14px; }
+[data-collections-panel="enquiry"], .collections-order-note { font-size: 16px; line-height: 1.65; }
+[data-collections-panel="enquiry"] :is(label,legend,.collections-order-progress li,.collections-order-step-title),
+.collections-order-form button { font-size: 14px; line-height: 1.45; }
+[data-collections-panel="enquiry"] .collections-order-draft { overflow: hidden; resize: none; }
+@media (max-width:760px) {
+    .collections-image-indicators { bottom: 230px; }
+    #founder-room.is-reading-room .founder-mission-details,
+    #founder-room.is-reading-room .founder-mission-priorities ol { grid-template-columns: 1fr; }
+    #collections-room.is-enquiry-open :is(.collections-product-gallery,.collections-product-footer) { visibility: hidden; pointer-events: none; }
+    #collections-room.is-enquiry-open .collections-product-drawer {
+        position: absolute; inset: calc(var(--room-top) + 44px + 8px) 0 0; width: 100%; max-height: none;
+        transform: none; border: 0; padding: 0 var(--room-edge); overflow-y: auto; overflow-x: hidden;
+        scroll-padding-top: 112px; scroll-padding-bottom: 88px;
+    }
+    #collections-room.is-enquiry-open [data-collections-panel="enquiry"] { display: flex; flex-direction: column; min-height: 100%; }
+    #collections-room.is-enquiry-open .collections-order-identity { position: sticky; top: 0; z-index: 5; padding: 12px 0 0; }
+    #collections-room.is-enquiry-open .collections-order-form { display: flex; flex-direction: column; flex: 1; }
+    #collections-room.is-enquiry-open .collections-order-navigation {
+        position: sticky; bottom: 0; z-index: 6; margin-top: auto; padding: 12px 0 max(12px,env(safe-area-inset-bottom)); background: #080808;
+    }
+    #collections-room.is-enquiry-open .collections-order-step { padding-bottom: 20px; }
+    #collections-room.is-enquiry-open .collections-order-field { scroll-margin-top: 112px; }
+    #collections-room.is-enquiry-open .collections-order-form button { min-height: 48px; }
+}

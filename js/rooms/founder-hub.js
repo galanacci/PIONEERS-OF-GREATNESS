@@ -42,6 +42,8 @@ export function initFounderHub() {
     };
 
     const updateTopReturn = () => {
+        room.classList.toggle('is-reading-room', activeExperience === 'journey-entry' || activeExperience === 'mission-entry');
+        room.scrollTop = 0;
         const destination = activeExperience === "journey-entry"
             ? { state: "journey", label: "BACK", accessible: "Back to Journey" }
             : activeExperience !== null
@@ -187,9 +189,10 @@ export function initFounderHub() {
         header.className = "founder-journey-entry-header";
         const count = document.createElement("p");
         count.className = "founder-journey-count";
-        count.textContent = `${memory.number} / ${String(content.journey.length).padStart(2, "0")}`;
+        count.textContent = `THE JOURNEY · ${memory.number}/${String(content.journey.length).padStart(2, "0")}`;
         const title = document.createElement("h2");
         title.id = "founder-journey-entry-title";
+        title.tabIndex = -1;
         title.textContent = memory.title;
         header.append(count, title);
         const media = createExperienceMedia(memory, "founder-journey-media");
@@ -220,13 +223,12 @@ export function initFounderHub() {
         next.disabled = journeyEntry === content.journey.length - 1;
         next.addEventListener("click", () => renderJourneyEntry(journeyEntry + 1));
         controls.append(previous, back, next, roomNavigationCredit());
-        header.append(copy);
-        shell.append(header, media, controls);
+        shell.append(header, copy, media, controls);
         experience.replaceChildren(shell);
         experience.setAttribute("aria-labelledby", title.id);
         experience.hidden = false;
         backgroundVideo?.play().catch(() => {});
-        if (focus) back.focus();
+        if (focus) title.focus({ preventScroll: true });
     };
 
     function renderJourneyMenu(focus = true) {
