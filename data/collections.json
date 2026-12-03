@@ -101,7 +101,45 @@
         "Signature Fighter PoG Graphic (Interior)"
       ],
       "colours": [
-        "BLACK"
+        "Indigo Blue",
+        "All Black",
+        "Vintage Blue",
+        "Camo"
+      ],
+      "defaultColourway": "indigo-blue",
+      "colourways": [
+        {
+          "id": "indigo-blue",
+          "label": "Indigo Blue",
+          "images": [
+            { "src": "src/collections/products/forge-denim-jacket-front-cutout.webp", "alt": "Front view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue" },
+            { "src": "src/collections/products/forge-denim-jacket-back-cutout.webp", "alt": "Back view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue" }
+          ]
+        },
+        {
+          "id": "all-black",
+          "label": "All Black",
+          "images": [
+            { "src": "src/collections/products/colourways/forge-all-black-front.webp", "alt": "Front view of the FORGE denim jacket in All Black" },
+            { "src": "src/collections/products/colourways/forge-all-black-back.webp", "alt": "Back view of the FORGE denim jacket in All Black" }
+          ]
+        },
+        {
+          "id": "vintage-blue",
+          "label": "Vintage Blue",
+          "images": [
+            { "src": "src/collections/products/colourways/forge-vintage-blue-front.webp", "alt": "Front view of the FORGE denim jacket in Vintage Blue" },
+            { "src": "src/collections/products/colourways/forge-vintage-blue-back.webp", "alt": "Back view of the FORGE denim jacket in Vintage Blue" }
+          ]
+        },
+        {
+          "id": "camo",
+          "label": "Camo",
+          "images": [
+            { "src": "src/collections/products/colourways/forge-camo-front.webp", "alt": "Front view of the FORGE denim jacket in Camo" },
+            { "src": "src/collections/products/colourways/forge-camo-back.webp", "alt": "Back view of the FORGE denim jacket in Camo" }
+          ]
+        }
       ],
       "sizes": [
         "S",

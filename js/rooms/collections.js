@@ -33,7 +33,16 @@ export function initCollections() {
     const panels = [...page.querySelectorAll("[data-collections-panel]")];
     if (!type || !title || !price || !description || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
-    const order = initMadeToOrder(page);
+    const order = initMadeToOrder(page, { onColourwayChange: value => applyColourway(value) });
+    const colourPicker = document.createElement('label');
+    colourPicker.className = 'collections-colourway-picker';
+    const colourCaption = document.createElement('span');
+    colourCaption.id = 'collections-colourway-caption';
+    colourCaption.className = 'visually-hidden'; colourCaption.textContent = 'Preview colourway';
+    const colourSelect = document.createElement('select');
+    colourSelect.setAttribute('aria-labelledby', colourCaption.id);
+    colourSelect.id = 'collections-gallery-colourway'; colourPicker.htmlFor = colourSelect.id;
+    colourPicker.append(colourCaption, colourSelect); page.querySelector('.collections-product-gallery').append(colourPicker);
     const fallback = document.createElement('div');
     fallback.className = 'collections-fallback'; fallback.hidden = true;
     stage.append(fallback);
@@ -67,7 +76,7 @@ export function initCollections() {
             image.setAttribute("aria-hidden", String(!active));
         });
         imageIndicators.forEach((indicator, itemIndex) => indicator.classList.toggle("is-active", itemIndex === imageIndex));
-        const description = products[selected]?.images?.[imageIndex]?.alt;
+        const description = productImages[imageIndex]?.querySelector('img')?.alt || products[selected]?.images?.[imageIndex]?.alt;
         const announcement = `Image ${imageIndex + 1} of ${imageCount}${description ? `: ${description}` : ""}`;
         if (imageStatus.textContent !== announcement) imageStatus.textContent = announcement;
     };
@@ -136,6 +145,22 @@ export function initCollections() {
         sizeFeedback.textContent = selectedSize ? sizeLabel(selectedSize) : "CHOOSE YOUR SIZE";
     };
 
+    const applyColourway = (value) => {
+        const colourway = products[selected]?.colourways?.find(item => item.id === value);
+        if (!colourway) return;
+        colourSelect.value = value;
+        colourway.images.slice(0, 2).forEach((asset, index) => {
+            const photo = productImages[index]?.querySelector('img');
+            if (photo) { photo.src = asset.src; photo.alt = asset.alt; }
+        });
+        setProductImage(imageIndex);
+    };
+    colourSelect.addEventListener('change', () => {
+        order.colourway(colourSelect.value); applyColourway(colourSelect.value);
+        if (imageIndex > 1) setProductImage(0);
+        sound('confirm');
+    });
+
     const fillProduct = (index) => {
         const product = products[index];
         type.textContent = product.type;
@@ -165,6 +190,11 @@ export function initCollections() {
         imageNext.hidden = imageCount < 2;
         buildSizes(product, selectedSize);
         setProductImage(0);
+        colourPicker.hidden = !product.colourways?.length;
+        colourSelect.replaceChildren(...(product.colourways || []).map(item => {
+            const option = document.createElement('option'); option.value = item.id; option.textContent = item.label; return option;
+        }));
+        applyColourway(order.colourway());
     };
 
     const revealProduct = () => {

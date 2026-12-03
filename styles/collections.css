@@ -32,6 +32,10 @@
 .collections-product-image.is-active { opacity: 1; visibility: visible; transform: translate(-50%,-50%); transition-delay: 0s; }
 .collections-product-image[hidden], .collections-image-step[hidden], .collections-image-indicators span[hidden] { display: none; }
 .collections-product-photo { display: block; width: 100%; height: 100%; object-fit: cover; }
+.collections-colourway-picker { position: absolute; top: var(--room-top,20px); right: var(--room-edge,40px); z-index: 3; max-width: calc(100% - 160px); }
+.collections-colourway-picker[hidden] { display: none; }
+.collections-colourway-picker select { box-sizing: border-box; width: 180px; max-width: 100%; min-height: 44px; padding: 10px 30px 10px 12px; border: 1px solid #fff; border-radius: 0; background: #000; color: #fff; font-family: var(--font-brand); font-size: 14px; cursor: pointer; }
+.collections-colourway-picker select:focus-visible { outline: 2px solid var(--collections-purple); outline-offset: 3px; border-color: var(--collections-purple); }
 /* Detail and editorial slides become the backdrop; product views keep their frame. */
 .collections-room.is-image-background .collections-product-images { inset: 0; z-index: 0; }
 .collections-room.is-image-background .collections-product-image.is-background { top: 0; left: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; }

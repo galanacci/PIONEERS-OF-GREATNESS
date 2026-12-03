@@ -30,7 +30,7 @@ function rowsInto(list, rows) {
     list.replaceChildren(...rows.flatMap(([label, value]) => [element("dt", "", label), element("dd", "", value)]));
 }
 
-export function initMadeToOrder(page) {
+export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const panel = page.querySelector('[data-collections-panel="enquiry"]');
     const price = page.querySelector("#collections-product-price");
     const action = page.querySelector('[data-collections-action="enquiry"]');
@@ -66,7 +66,12 @@ export function initMadeToOrder(page) {
     const deliveryNote = element("p", "collections-order-note");
     const dispatchNote = element("p", "collections-order-note collections-order-dispatch");
     const fitNote = element("p", "collections-order-note", "Unsure of your size? Select “Help me choose” and add any fit questions in the notes.");
-    steps[0].append(sizeFields, summary, breakdown, deliveryNote, dispatchNote, fitNote);
+    const colourField = element('div', 'collections-order-field collections-order-colourway');
+    const colourLabel = element('label', '', 'COLOURWAY');
+    const colourSelect = element('select');
+    colourSelect.id = 'collections-order-colourway'; colourLabel.htmlFor = colourSelect.id;
+    colourField.append(colourLabel, colourSelect, element('p', 'collections-order-note', 'Close-up and editorial photographs show Indigo Blue.'));
+    steps[0].append(colourField, sizeFields, summary, breakdown, deliveryNote, dispatchNote, fitNote);
 
     const customer = {}, fieldLabels = {};
     const fieldGrid = element("div", "collections-order-fields");
@@ -132,7 +137,9 @@ export function initMadeToOrder(page) {
     window.addEventListener('resize', fitDraft);
 
     // Customer details deliberately remain in memory, never localStorage or analytics.
-    let product, config = {}, size = null, reference = "", details = "", step = 0, testMode = false;
+    let product, config = {}, size = null, colourway = null, reference = "", details = "", step = 0, testMode = false;
+    const selectedColourway = () => product.colourways?.find(item => item.id === colourway);
+    const colourRows = () => selectedColourway() ? [['Colourway', selectedColourway().label]] : [];
     const quote = () => quoteFor(product, deliveryCountry(customer.country.value)?.market);
     const sizeLabel = () => size === "fit-help" ? "Help me choose" : size;
     const costRows = () => {
@@ -160,7 +167,7 @@ export function initMadeToOrder(page) {
         dispatchNote.textContent = dispatchNote.hidden ? "" : `We aim to make and dispatch your piece within ${dispatchTarget} of receiving payment. Delivery time is separate.`;
         testBanner.hidden = !testMode;
         price.textContent = cost ? `${cost.baseDisplay} · ${cost.international ? `+ ${cost.shippingDisplay} ${cost.shippingEstimate ? "ESTIMATED " : ""}DELIVERY` : "UK DELIVERY INCLUDED"}` : `${product.price} · DELIVERY CALCULATED FROM YOUR COUNTRY`;
-        summary.textContent = `${product.title} · ${sizeLabel() || "CHOOSE YOUR SIZE"}`;
+        summary.textContent = `${product.title}${selectedColourway() ? ` · ${selectedColourway().label}` : ''} · ${sizeLabel() || "CHOOSE YOUR SIZE"}`;
         deliveryNote.textContent = !enabled ? "This piece is a private preview. Enquiries are not open yet." : !cost
             ? 'Choose your delivery country in the address step to see the delivery charge and total.' : cost.international
             ? `${cost.shippingEstimate ? "Delivery is an estimate. We will confirm the final delivery cost before you pay. " : ""}Import duties and local taxes may be charged separately by your destination country.`
@@ -168,7 +175,7 @@ export function initMadeToOrder(page) {
         addressDeliveryNote.textContent = cost ? deliveryNote.textContent : 'Select your delivery country above to see the delivery charge and total.';
         rowsInto(breakdown, costRows()); rowsInto(addressCosts, costRows()); rowsInto(reviewCosts, costRows());
         breakdown.hidden = addressCosts.hidden = reviewCosts.hidden = !cost;
-        rowsInto(review, [["Piece", product.title], ["Size", sizeLabel() || "Choose your size"], ["Delivery region", cost?.label || "To be confirmed"],
+        rowsInto(review, [["Piece", product.title], ...colourRows(), ["Size", sizeLabel() || "Choose your size"], ["Delivery region", cost?.label || "To be confirmed"],
             ...personRows(), ["Estimated dispatch", dispatchEstimate], ["Enquiry reference", reference]]);
         instructions.textContent = "Nothing is due now. We’ll email you a single-use payment link for the total shown, including delivery.";
         steps.forEach((section, index) => { section.hidden = index !== step; });
@@ -182,7 +189,7 @@ export function initMadeToOrder(page) {
         feedback.textContent = enabled && !testMode && !contactReady ? "Enquiries are temporarily unavailable. Please try again later." : "";
         if (step !== 3 || !cost) return;
         details = `${testMode ? "TEST ONLY. DO NOT SEND OR TRANSFER MONEY.\n" : ""}MADE-TO-ORDER ENQUIRY: ${reference}\n${[
-            ["Piece", product.title], ["Size", sizeLabel()], ["Delivery region", cost.label], ...costRows(), ["Estimated dispatch", dispatchEstimate], ...personRows(),
+            ["Piece", product.title], ...colourRows(), ["Size", sizeLabel()], ["Delivery region", cost.label], ...costRows(), ["Estimated dispatch", dispatchEstimate], ...personRows(),
         ].map(([key, value]) => key === "Delivery address" ? `${key}:\n${value}` : `${key}: ${value}`).join("\n")}\n`;
         draft.value = details; fitDraft(); email.hidden = testMode || !contactReady; email.removeAttribute("href");
         if (!email.hidden) email.href = `mailto:${config.enquiryEmail}?subject=${encodeURIComponent(`Made to order — ${reference}`)}&body=${encodeURIComponent(details)}`;
@@ -195,6 +202,9 @@ export function initMadeToOrder(page) {
     form.addEventListener("submit", (event) => {
         event.preventDefault();
         if (step >= 3 || !product.madeToOrder?.enabled || (!testMode && !validEmail(config.enquiryEmail))) return;
+        if (product.colourways?.length && !selectedColourway()) {
+            moveTo(0); colourSelect.setCustomValidity('Choose a colourway to continue.'); colourSelect.reportValidity(); return;
+        }
         if (!size || (size !== "fit-help" && !product.sizes.includes(size))) {
             moveTo(0); feedback.textContent = "Choose a size to continue."; sizeFields.querySelector("button")?.focus(); return;
         }
@@ -216,6 +226,9 @@ export function initMadeToOrder(page) {
         moveTo(step + 1);
     });
     previous.addEventListener("click", () => moveTo(step - 1));
+    colourSelect.addEventListener('change', () => {
+        colourway = colourSelect.value; colourSelect.setCustomValidity(''); render(); onColourwayChange?.(colourway);
+    });
     customer.country.addEventListener('change', () => {
         customer.country.setCustomValidity(''); customer.postcode.setCustomValidity(''); render();
     });
@@ -237,17 +250,29 @@ export function initMadeToOrder(page) {
                 size = null; step = 0;
                 reference = `${testMode ? "TEST" : "POG"}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
                 form.reset();
+                colourway = product.colourways?.find(item => item.id === product.defaultColourway)?.id || product.colourways?.[0]?.id || null;
+                colourSelect.replaceChildren(...(product.colourways || []).map(item => {
+                    const option = element('option', '', item.label); option.value = item.id; return option;
+                }));
+                colourSelect.value = colourway || ''; colourSelect.setCustomValidity('');
                 const placeholder = element('option', '', 'Select delivery country'); placeholder.value = '';
                 customer.country.replaceChildren(placeholder, ...DELIVERY_COUNTRIES.filter((country) => quoteFor(product, country.market)).map((country) => {
                     const option = element('option', '', country.name); option.value = country.code; return option;
                 }));
                 Object.values(customer).forEach((input) => input.setCustomValidity(""));
             }
+            colourField.hidden = !product.colourways?.length;
             action.setAttribute("aria-label", "Made-to-order enquiry"); render(); return size;
         },
         size(value) {
             size = value === "fit-help" || product.sizes.includes(value) ? value : null;
             render();
+        },
+        colourway(value) {
+            if (value !== undefined && product.colourways?.some(item => item.id === value)) {
+                colourway = value; colourSelect.value = value; colourSelect.setCustomValidity(''); render();
+            }
+            return colourway;
         },
         focus() { fitDraft(); titles[step].focus({ preventScroll: true }); }
     };
