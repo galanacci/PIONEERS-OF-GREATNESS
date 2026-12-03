@@ -1,6 +1,6 @@
 # Made-to-order journey
 
-FORGE jacket and vest open in Indigo Blue. All Black, Vintage Blue and Camo are selected in the enquiry only. The jacket swaps all six photos: front, back, collar, interior and both Japan editorials. The vest uses its own front/back pairs and supplied Indigo GLB; jacket photographs are not reused as vest photographs. Editorial frames fill the viewport height with `contain` on every device, preserving the whole photograph and black space as needed for its aspect ratio. Choosing a colour from a reference photograph returns to the front preview. The selected colour is included in review and email draft. Reloading starts with Indigo Blue.
+FORGE jacket and vest open in Indigo Blue. All Black, Vintage Blue and Camo are selected in the enquiry only. The jacket swaps all six photos: front, back, collar, interior and both Japan editorials. The vest uses its own front/back pairs and supplied Indigo GLB; jacket photographs are not reused as vest photographs. Editorial photographs fill the entire viewport using responsive `cover` sizing on every device. Cropping adapts to the screen aspect ratio while preserving the photograph’s proportions. Choosing a colour from a reference photograph returns to the front preview. The selected colour is included in review and email draft. Reloading starts with Indigo Blue.
 
 The vest currently inherits the jacket's £175 base price, S–XL sizes, 2–3 week dispatch target and country delivery rates, as requested for the same setup. Its Details describe its collarless sleeveless silhouette. Both products use safe test mode at `?preview=collections&payment-test=forge`; no email handoff is generated for either product in this mode.
 
@@ -25,3 +25,7 @@ Product metadata is loaded independently of the 3D module. If WebGL creation, mo
 - `npx playwright test tests/browser/made-to-order.spec.js --workers=2`
 - `npx playwright test tests/browser/collections-fallback.spec.js --workers=2`
 - `npx playwright test tests/browser/rooms.spec.js --grep "Collections stays|FORGE DENIM" --workers=2`
+
+## Relative showroom scale
+
+The vest uses a uniform model framing scale of 0.818 anchored at its top, leaving its neckline height unchanged while aligning its hem with the jacket body hem (not the sleeve cuffs). The original GLB is unchanged. Paired garments share their depth and vertical float; hover does not change their relative sizes.

@@ -409,7 +409,11 @@
         "M",
         "L",
         "XL"
-      ]
+      ],
+      "modelFraming": {
+        "scale": 0.818,
+        "anchor": "top"
+      }
     }
   ]
 }
