@@ -120,9 +120,17 @@
     #collections-room.is-enquiry-open .collections-order-identity { position: sticky; top: 0; z-index: 5; padding: 12px 0 0; }
     #collections-room.is-enquiry-open .collections-order-form { display: flex; flex-direction: column; flex: 1; }
     #collections-room.is-enquiry-open .collections-order-navigation {
-        position: sticky; bottom: 0; z-index: 6; margin-top: auto; padding: 12px 0 max(12px,env(safe-area-inset-bottom)); background: #080808;
+        position: sticky; bottom: 0; z-index: 6; isolation: isolate; margin-top: auto; padding: 12px 0 max(12px,env(safe-area-inset-bottom)); background: #080808;
     }
     #collections-room.is-enquiry-open .collections-order-step { padding-bottom: 20px; }
     #collections-room.is-enquiry-open .collections-order-field { scroll-margin-top: 112px; }
     #collections-room.is-enquiry-open .collections-order-form button { min-height: 48px; }
+}
+
+/* Opaque footer paints above size controls and their touch feedback layers. */
+#collections-room.is-enquiry-open .collections-order-step { position: relative; z-index: 0; }
+@media (max-width:760px) {
+    #collections-room.is-enquiry-open .collections-order-navigation::before {
+        content: ''; position: absolute; inset: 0 calc(-1 * var(--room-edge)); z-index: -1; background: #080808;
+    }
 }

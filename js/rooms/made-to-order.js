@@ -70,7 +70,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const colourLabel = element('label', '', 'COLOURWAY');
     const colourSelect = element('select');
     colourSelect.id = 'collections-order-colourway'; colourLabel.htmlFor = colourSelect.id;
-    colourField.append(colourLabel, colourSelect, element('p', 'collections-order-note', 'Close-up and editorial photographs show Indigo Blue.'));
+    colourField.append(colourLabel, colourSelect, element('p', 'collections-order-note', 'Editorial photographs show Indigo Blue.'));
     steps[0].append(colourField, sizeFields, summary, breakdown, deliveryNote, dispatchNote, fitNote);
 
     const customer = {}, fieldLabels = {};

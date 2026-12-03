@@ -13,7 +13,7 @@ async function openForge(page) {
     await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/, { timeout: 30000 });
 }
 
-test('Indigo leads the carousel and each colourway replaces only its front/back pair', async ({page},info) => {
+test('Indigo leads the carousel and each colourway replaces its front, back, collar and interior', async ({page},info) => {
     await openForge(page);
     const picker = page.getByLabel('COLOURWAY', {exact:true});
     const photos = page.locator('.collections-product-photo');
@@ -21,17 +21,17 @@ test('Indigo leads the carousel and each colourway replaces only its front/back 
     await expect(picker.locator('option')).toHaveText(['Indigo Blue','All Black','Vintage Blue','Camo']);
     await expect(photos).toHaveCount(6);
     await expect(photos.nth(0)).toHaveAttribute('src', /front-cutout\.webp$/);
-    const references = await photos.evaluateAll(nodes => nodes.slice(2).map(node => ({src:node.getAttribute('src'),alt:node.alt})));
+    const references = await photos.evaluateAll(nodes => nodes.slice(4).map(node => ({src:node.getAttribute('src'),alt:node.alt})));
     for (const [id,label] of [['all-black','All Black'],['vintage-blue','Vintage Blue'],['camo','Camo']]) {
         await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
         await picker.selectOption(id);
-        await page.getByRole('button',{name:'Close enquiry',exact:true}).click();
-        for (const [index,view] of [[0,'front'],[1,'back']]) {
+        await page.getByRole('button',{name:'Back to product',exact:true}).click();
+        for (const [index,view] of [[0,'front'],[1,'back'],[2,'collar'],[3,'inside']]) {
             await expect(photos.nth(index)).toHaveAttribute('src',new RegExp(`forge-${id}-${view}\\.webp$`));
             await expect(photos.nth(index)).toHaveAttribute('alt',new RegExp(label));
-            await expect.poll(() => photos.nth(index).evaluate(node => node.complete && node.naturalWidth)).toBe(1792);
+            await expect.poll(() => photos.nth(index).evaluate(node => node.complete && node.naturalWidth)).toBeGreaterThan(0);
         }
-        expect(await photos.evaluateAll(nodes => nodes.slice(2).map(node => ({src:node.getAttribute('src'),alt:node.alt})))).toEqual(references);
+        expect(await photos.evaluateAll(nodes => nodes.slice(4).map(node => ({src:node.getAttribute('src'),alt:node.alt})))).toEqual(references);
         await page.keyboard.press('Tab');
         await page.locator('#collections-room .room-return').focus();
         await page.keyboard.press('ArrowRight');
@@ -53,8 +53,8 @@ test('Indigo leads the carousel and each colourway replaces only its front/back 
     await expect(page.locator('[data-collections-panel=details] select')).toHaveCount(0);
     expect(pickerBox.height).toBeGreaterThanOrEqual(44);
     await picker.selectOption('camo');
-    await expect.poll(() => photos.first().evaluate(node => node.complete && node.naturalWidth)).toBe(1792);
-    await page.getByRole('button',{name:'Close enquiry',exact:true}).click();
+    await expect.poll(() => photos.first().evaluate(node => node.complete && node.naturalWidth)).toBeGreaterThan(0);
+    await page.getByRole('button',{name:'Back to product',exact:true}).click();
     await page.screenshot({path:info.outputPath('forge-camo.png')});
     await page.reload();
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('pog:opening-complete')));

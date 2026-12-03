@@ -69,24 +69,26 @@
           "alt": "Back view of the PIONEERS OF GREATNESS FORGE denim jacket"
         },
         {
-          "src": "src/collections/products/forge-denim-jacket-detail.webp",
+          "src": "src/collections/products/detail-colourways/forge-indigo-blue-collar.webp",
           "presentation": "background",
-          "alt": "Close-up detail of the FORGE denim jacket collar, stitching and chest pocket"
+          "alt": "Indigo Blue FORGE denim jacket collar detail"
         },
         {
-          "src": "src/collections/products/forge-denim-jacket-original-interior-closeup.webp",
+          "src": "src/collections/products/detail-colourways/forge-indigo-blue-inside.webp",
           "presentation": "background",
-          "alt": "Close-up of the FORGE denim jacket interior Fighter PoG graphic, woven neck label, dagger collar and contrast stitching"
+          "alt": "Indigo Blue FORGE denim jacket interior Fighter print"
         },
         {
           "src": "src/collections/products/forge-denim-jacket-editorial-japan-2025-01.webp",
           "presentation": "background",
-          "alt": "FORGE DENIM JACKET editorial at a railway crossing in Japan, 2025"
+          "alt": "FORGE DENIM JACKET editorial at a railway crossing in Japan, 2025",
+          "framing": "editorial"
         },
         {
           "src": "src/collections/products/forge-denim-jacket-editorial-japan-2025-02.webp",
           "presentation": "background",
-          "alt": "FORGE DENIM JACKET editorial at Shibuya Crossing in Japan, 2025"
+          "alt": "FORGE DENIM JACKET editorial at Shibuya Crossing in Japan, 2025",
+          "framing": "editorial"
         }
       ],
       "details": [
@@ -112,32 +114,96 @@
           "id": "indigo-blue",
           "label": "Indigo Blue",
           "images": [
-            { "src": "src/collections/products/forge-denim-jacket-front-cutout.webp", "alt": "Front view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue" },
-            { "src": "src/collections/products/forge-denim-jacket-back-cutout.webp", "alt": "Back view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue" }
+            {
+              "src": "src/collections/products/forge-denim-jacket-front-cutout.webp",
+              "alt": "Front view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue"
+            },
+            {
+              "src": "src/collections/products/forge-denim-jacket-back-cutout.webp",
+              "alt": "Back view of the PIONEERS OF GREATNESS FORGE denim jacket in Indigo Blue"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-indigo-blue-collar.webp",
+              "presentation": "background",
+              "alt": "Indigo Blue FORGE denim jacket collar detail"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-indigo-blue-inside.webp",
+              "presentation": "background",
+              "alt": "Indigo Blue FORGE denim jacket interior Fighter print"
+            }
           ]
         },
         {
           "id": "all-black",
           "label": "All Black",
           "images": [
-            { "src": "src/collections/products/colourways/forge-all-black-front.webp", "alt": "Front view of the FORGE denim jacket in All Black" },
-            { "src": "src/collections/products/colourways/forge-all-black-back.webp", "alt": "Back view of the FORGE denim jacket in All Black" }
+            {
+              "src": "src/collections/products/colourways/forge-all-black-front.webp",
+              "alt": "Front view of the FORGE denim jacket in All Black"
+            },
+            {
+              "src": "src/collections/products/colourways/forge-all-black-back.webp",
+              "alt": "Back view of the FORGE denim jacket in All Black"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-all-black-collar.webp",
+              "presentation": "background",
+              "alt": "All Black FORGE denim jacket collar detail"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-all-black-inside.webp",
+              "presentation": "background",
+              "alt": "All Black FORGE denim jacket interior Fighter print"
+            }
           ]
         },
         {
           "id": "vintage-blue",
           "label": "Vintage Blue",
           "images": [
-            { "src": "src/collections/products/colourways/forge-vintage-blue-front.webp", "alt": "Front view of the FORGE denim jacket in Vintage Blue" },
-            { "src": "src/collections/products/colourways/forge-vintage-blue-back.webp", "alt": "Back view of the FORGE denim jacket in Vintage Blue" }
+            {
+              "src": "src/collections/products/colourways/forge-vintage-blue-front.webp",
+              "alt": "Front view of the FORGE denim jacket in Vintage Blue"
+            },
+            {
+              "src": "src/collections/products/colourways/forge-vintage-blue-back.webp",
+              "alt": "Back view of the FORGE denim jacket in Vintage Blue"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-vintage-blue-collar.webp",
+              "presentation": "background",
+              "alt": "Vintage Blue FORGE denim jacket collar detail"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-vintage-blue-inside.webp",
+              "presentation": "background",
+              "alt": "Vintage Blue FORGE denim jacket interior Fighter print"
+            }
           ]
         },
         {
           "id": "camo",
           "label": "Camo",
           "images": [
-            { "src": "src/collections/products/colourways/forge-camo-front.webp", "alt": "Front view of the FORGE denim jacket in Camo" },
-            { "src": "src/collections/products/colourways/forge-camo-back.webp", "alt": "Back view of the FORGE denim jacket in Camo" }
+            {
+              "src": "src/collections/products/colourways/forge-camo-front.webp",
+              "alt": "Front view of the FORGE denim jacket in Camo"
+            },
+            {
+              "src": "src/collections/products/colourways/forge-camo-back.webp",
+              "alt": "Back view of the FORGE denim jacket in Camo"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-camo-collar.webp",
+              "presentation": "background",
+              "alt": "Camo FORGE denim jacket collar detail"
+            },
+            {
+              "src": "src/collections/products/detail-colourways/forge-camo-inside.webp",
+              "presentation": "background",
+              "alt": "Camo FORGE denim jacket interior Fighter print"
+            }
           ]
         }
       ],
