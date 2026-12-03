@@ -13,7 +13,6 @@ test('Journey sections keep identity and navigation inside the window while the 
         await page.setViewportSize(size);await page.goto('/');await openRoom(page,'founder-room');
         const data=await(await page.request.get('/data/founder-room.json')).json();
         await page.locator('[data-founder-section="journey"]').click();
-        await page.locator('.journey-object[data-journey-entry="architecture"]').dispatchEvent('click');
         for(let index=0;index<data.journey.length;index++) {
             await expect(page.locator('#founder-journey-entry-title')).toHaveText(data.journey[index].title);
             await expect(page.locator('.founder-journey-copy p')).toHaveText(data.journey[index].copy);

@@ -86,7 +86,8 @@ export function initMenu() {
         waitlistOpen = true;
         overlay.classList.add("is-waitlist-open");
         waitlist.hidden = false;
-        waitlist.append(form, status);
+        waitlist.prepend(form);
+        waitlist.append(status);
         list.inert = true;
         window.dispatchEvent(new CustomEvent("pog:waitlist-requested", { detail: { source: "menu" } }));
         document.getElementById("email")?.focus();

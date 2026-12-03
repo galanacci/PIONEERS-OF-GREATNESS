@@ -110,8 +110,7 @@ test("Founder reading type remains legible at common mobile widths", async ({ pa
 
         await page.locator("#founder-room .room-return").click();
         await page.locator('[data-founder-section="journey"]').click();
-        await expect(page.locator("#founder-journey-menu-title")).toBeVisible();
-        await page.locator(".journey-object.is-selected").evaluate((button) => button.click());
+        await expect(page.locator("#founder-journey-entry-title")).toHaveText("ARCHITECTURE");
         await expect(page.locator(".founder-journey-copy p").first()).toBeVisible();
         const journeyCopySize = await page.locator(".founder-journey-copy p").first()
             .evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));

@@ -13,7 +13,6 @@ test('Journey keeps all eight complete entries outside the header in one story s
         await page.goto('/'); await openRoom(page,'founder-room');
         const data=await (await page.request.get('/data/founder-room.json')).json();
         await page.locator('[data-founder-section="journey"]').click();
-        await page.locator('.journey-object[data-journey-entry="architecture"]').dispatchEvent('click');
         for(let index=0;index<8;index++) {
             await expect(page.locator('#founder-journey-entry-title')).toHaveText(data.journey[index].title);
             await expect(page.locator('.founder-journey-count')).toHaveText(`THE JOURNEY · ${data.journey[index].number}/08`);

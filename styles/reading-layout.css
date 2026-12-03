@@ -88,19 +88,21 @@
 }
 #founder-room.is-journey-entry .founder-journey-entry-header { grid-area: auto; }
 #founder-room.is-journey-entry .founder-journey-body {
-    display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: start;
+    display: grid; grid-template: minmax(min-content,1fr) / minmax(0,1fr); align-items: end;
     gap: clamp(20px,4vw,64px); min-height: 0; overflow: auto;
     overscroll-behavior: contain; scrollbar-color: #9b70df #080808;
     padding: 4px 8px 16px; box-sizing: border-box;
 }
-#founder-room.is-journey-entry .founder-journey-copy { grid-area: auto; align-self: start; flex-shrink: 0; }
+#founder-room.is-journey-entry .founder-journey-copy {
+    grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; z-index: 2;
+    width: min(56%,62ch); margin: 0; text-shadow: 0 1px 4px #000,0 0 8px #000;
+}
 #founder-room.is-journey-entry .founder-journey-body:focus-visible { outline: 2px solid #9b70df; outline-offset: -2px; }
-#founder-room.is-journey-entry .founder-journey-media { grid-area: auto; height: min(54dvh,520px); min-height: 0; }
+#founder-room.is-journey-entry .founder-journey-media { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
 #founder-room.is-journey-entry .founder-journey-controls { grid-area: auto; min-width: 0; align-items: stretch; }
 #founder-room.is-journey-entry .founder-journey-control { min-width: 0; padding-inline: 4px; gap: 4px; flex-wrap: wrap; }
 @media (max-width:760px) {
-    #founder-room.is-journey-entry .founder-journey-body { display: flex; flex-direction: column; gap: 20px; }
-    #founder-room.is-journey-entry .founder-journey-media { height: min(52dvh,420px); }
+    #founder-room.is-journey-entry .founder-journey-copy { width: 100%; }
     #founder-room.is-journey-entry .founder-journey-control.is-previous::before,
     #founder-room.is-journey-entry .founder-journey-control.is-next::after,
     #documentary-room .documentary-crt-controls > button.is-previous::before,

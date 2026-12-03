@@ -69,7 +69,8 @@ class CollectionsScene {
         this.scene.add(group);
         const item = {
             ...entry, group, orientation, materials: [], loaded: false,
-            phase: index * 1.47, baseYaw: 0
+            // Independent timing, with the same fixed swivel angle for every piece.
+            phase: Math.random() * Math.PI * 2, swivelSpeed: 0.45 + Math.random() * 0.4, baseYaw: 0
         };
         this.items.push(item);
         orientation.rotation.y = item.baseYaw;
@@ -188,6 +189,11 @@ class CollectionsScene {
         this.setFocus(index, index);
     }
 
+    setHovered(index) {
+        this.hovered = Number.isInteger(index) ? index : null;
+        this.start();
+    }
+
     clearSelected() {
         this.selected = null;
         this.start();
@@ -255,10 +261,10 @@ class CollectionsScene {
             const baseScale = active
                 ? (mobile ? 0.55 : 1.55)
                 : cardScale;
-            const scale = baseScale;
+            const scale = baseScale * (mobile ? 1.05 : 1) * (!active && index === this.hovered ? 1.04 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {
-                const swivel = item.baseYaw + Math.sin(this.elapsed * 0.7 + item.phase) * 0.12;
+                const swivel = item.baseYaw + Math.sin(this.elapsed * item.swivelSpeed + item.phase) * 0.12;
                 item.orientation.rotation.y = THREE.MathUtils.lerp(
                     item.orientation.rotation.y, swivel, 1 - Math.exp(-dt * 3)
                 );
