@@ -60,6 +60,7 @@ export function initCollections() {
 
     const setProductImage = (index) => {
         imageIndex = (index + imageCount) % imageCount;
+        room.classList.toggle('is-image-background', products[selected]?.images?.[imageIndex]?.presentation === 'background');
         productImages.forEach((image, itemIndex) => {
             const active = itemIndex === imageIndex;
             image.classList.toggle("is-active", active);
@@ -154,6 +155,7 @@ export function initCollections() {
                 content.querySelector("[data-collections-image-title]").textContent = product.title;
             }
             image.replaceChildren(content);
+            image.classList.toggle('is-background', asset?.presentation === 'background');
             image.hidden = itemIndex >= imageCount;
         });
         imageIndicators.forEach((indicator, itemIndex) => { indicator.hidden = itemIndex >= imageCount; });
@@ -180,6 +182,7 @@ export function initCollections() {
         imageSwipe = null;
         closePanels();
         room.classList.remove("is-product-open");
+        room.classList.remove('is-image-background');
         page.classList.remove("is-visible");
         page.setAttribute("aria-hidden", "true");
         page.inert = true;
