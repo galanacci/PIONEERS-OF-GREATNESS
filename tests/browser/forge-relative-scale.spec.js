@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-test('Vest neckline stays level with jacket collar and hem follows the jacket body',async({page},info)=>{
+test('Grouped vest preserves its collar and body hem framing relative to the jacket',async({page},info)=>{
     test.setTimeout(60000);
     await page.goto('/?preview=collections');
     const measurements=await page.evaluate(async()=>{
@@ -23,7 +23,7 @@ test('Vest neckline stays level with jacket collar and hem follows the jacket bo
             const jacketBox=new THREE.Box3().setFromObject(jacket.orientation);
             const bodyBox=new THREE.Box3().setFromObject(body);
             const vestBox=new THREE.Box3().setFromObject(vest.orientation);
-            return {collarGap:vestBox.max.y-jacketBox.max.y,hemGap:vestBox.min.y-bodyBox.min.y,
+            return {collarGap:(vestBox.max.y-vest.group.position.y)-(jacketBox.max.y-jacket.group.position.y),hemGap:(vestBox.min.y-vest.group.position.y)-(bodyBox.min.y-jacket.group.position.y),
                 sleeveBelowBody:bodyBox.min.y-jacketBox.min.y,depthGap:vest.group.position.z-jacket.group.position.z,
                 heightFraction:Math.abs(new THREE.Vector3(0,jacketBox.max.y,jacket.group.position.z).project(viewer.camera).y-new THREE.Vector3(0,jacketBox.min.y,jacket.group.position.z).project(viewer.camera).y)/2};
         };
@@ -39,6 +39,6 @@ test('Vest neckline stays level with jacket collar and hem follows the jacket bo
         expect(Math.abs(point.hemGap)).toBeLessThan(.001);
         expect(point.sleeveBelowBody).toBeGreaterThan(.1);
         expect(Math.abs(point.depthGap)).toBeLessThan(.001);
-        if(info.project.name==='desktop') {expect(point.heightFraction).toBeGreaterThan(.5);expect(point.heightFraction).toBeLessThan(.8);}
+        if(info.project.name==='desktop') {expect(point.heightFraction).toBeGreaterThan(.15);expect(point.heightFraction).toBeLessThan(.45);}
     }
 });

@@ -82,9 +82,9 @@ test('Both supplied 3D garments load in the real showroom',async({page},info)=>{
     expect(models.some(item=>item.url.endsWith('/forge-denim-jacket.glb')&&item.status===200)).toBe(true);
     await page.waitForTimeout(1000);
     await page.screenshot({path:info.outputPath('forge-two-models.png')});
-    const {width,height}=page.viewportSize();
-    if(info.project.name==='mobile') await page.touchscreen.tap(width*.75,height*.5);
-    else await page.mouse.click(width*.735,height*.5);
+    const vest=page.locator('.collections-model-groups [data-collection-product="forge-denim-vest"][data-colourway="indigo-blue"]');
+    if(info.project.name==='mobile') await vest.tap();
+    else await vest.click();
     await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM VEST');
     await expect(page.locator('#collections-product-price')).toContainText('£125.00');
 });
