@@ -15,7 +15,7 @@ async function openForge(page) {
 
 test('Indigo leads the carousel and each colourway replaces only its front/back pair', async ({page},info) => {
     await openForge(page);
-    const picker = page.getByLabel('Product colourway', {exact:true});
+    const picker = page.getByLabel('COLOURWAY', {exact:true});
     const photos = page.locator('.collections-product-photo');
     await expect(picker).toHaveValue('indigo-blue');
     await expect(picker.locator('option')).toHaveText(['Indigo Blue','All Black','Vintage Blue','Camo']);
@@ -23,9 +23,9 @@ test('Indigo leads the carousel and each colourway replaces only its front/back 
     await expect(photos.nth(0)).toHaveAttribute('src', /front-cutout\.webp$/);
     const references = await photos.evaluateAll(nodes => nodes.slice(2).map(node => ({src:node.getAttribute('src'),alt:node.alt})));
     for (const [id,label] of [['all-black','All Black'],['vintage-blue','Vintage Blue'],['camo','Camo']]) {
-        await page.getByRole('button',{name:'DETAILS',exact:true}).click();
+        await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
         await picker.selectOption(id);
-        await page.getByRole('button',{name:'Close details',exact:true}).click();
+        await page.getByRole('button',{name:'Close enquiry',exact:true}).click();
         for (const [index,view] of [[0,'front'],[1,'back']]) {
             await expect(photos.nth(index)).toHaveAttribute('src',new RegExp(`forge-${id}-${view}\\.webp$`));
             await expect(photos.nth(index)).toHaveAttribute('alt',new RegExp(label));
@@ -42,7 +42,7 @@ test('Indigo leads the carousel and each colourway replaces only its front/back 
     await page.locator('#collections-room .room-return').focus();
     await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
     await expect(page.locator('#collections-room')).toHaveClass(/is-image-background/);
-    await page.getByRole('button',{name:'DETAILS',exact:true}).click();
+    await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
     await picker.selectOption('vintage-blue');
     await expect(page.locator('[data-collections-product-image].is-active img')).toHaveAttribute('src',/vintage-blue-front\.webp$/);
     await expect(page.locator('#collections-room')).not.toHaveClass(/is-image-background/);
@@ -50,11 +50,11 @@ test('Indigo leads the carousel and each colourway replaces only its front/back 
     await expect(photos.nth(0)).toHaveAttribute('src',/front-cutout\.webp$/);
     await expect(photos.nth(1)).toHaveAttribute('src',/back-cutout\.webp$/);
     const pickerBox = await picker.boundingBox();
-    await expect(page.locator('[data-collections-panel=details] select')).toHaveValue('indigo-blue');
+    await expect(page.locator('[data-collections-panel=details] select')).toHaveCount(0);
     expect(pickerBox.height).toBeGreaterThanOrEqual(44);
     await picker.selectOption('camo');
     await expect.poll(() => photos.first().evaluate(node => node.complete && node.naturalWidth)).toBe(1792);
-    await page.getByRole('button',{name:'Close details',exact:true}).click();
+    await page.getByRole('button',{name:'Close enquiry',exact:true}).click();
     await page.screenshot({path:info.outputPath('forge-camo.png')});
     await page.reload();
     await page.evaluate(() => window.dispatchEvent(new CustomEvent('pog:opening-complete')));
@@ -64,11 +64,9 @@ test('Indigo leads the carousel and each colourway replaces only its front/back 
 
 test('gallery and enquiry share the colourway through review, editing and safe email preview', async ({page},info) => {
     await openForge(page);
-    const picker = page.getByLabel('Product colourway',{exact:true});
-    await page.getByRole('button',{name:'DETAILS',exact:true}).click();
-    await picker.selectOption('all-black');
-    await page.getByRole('button',{name:'Close details',exact:true}).click();
+    const picker = page.getByLabel('COLOURWAY',{exact:true});
     await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
+    await picker.selectOption('all-black');
     const colour = page.getByLabel('COLOURWAY',{exact:true});
     await expect(colour).toHaveValue('all-black');
     await colour.selectOption('vintage-blue');

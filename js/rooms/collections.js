@@ -36,17 +36,10 @@ export function initCollections() {
     const order = initMadeToOrder(page, { onColourwayChange: value => applyColourway(value) });
     const panelClose = document.createElement('button');
     panelClose.type = 'button'; panelClose.className = 'collections-panel-close';
-    panelClose.textContent = 'CLOSE'; panelClose.hidden = true;
+    const closeSymbol = document.createElement('span');
+    closeSymbol.textContent = '×'; closeSymbol.setAttribute('aria-hidden', 'true');
+    panelClose.append(closeSymbol); panelClose.hidden = true;
     page.append(panelClose);
-    const colourPicker = document.createElement('label');
-    colourPicker.className = 'collections-colourway-picker';
-    const colourCaption = document.createElement('span');
-    colourCaption.id = 'collections-colourway-caption';
-    colourCaption.textContent = 'COLOURWAY';
-    const colourSelect = document.createElement('select');
-    colourSelect.setAttribute('aria-label', 'Product colourway');
-    colourSelect.id = 'collections-gallery-colourway'; colourPicker.htmlFor = colourSelect.id;
-    colourPicker.append(colourCaption, colourSelect); description.before(colourPicker);
     const fallback = document.createElement('div');
     fallback.className = 'collections-fallback'; fallback.hidden = true;
     stage.append(fallback);
@@ -171,19 +164,12 @@ export function initCollections() {
     const applyColourway = (value) => {
         const colourway = products[selected]?.colourways?.find(item => item.id === value);
         if (!colourway) return;
-        colourSelect.value = value;
         colourway.images.slice(0, 2).forEach((asset, index) => {
             const photo = productImages[index]?.querySelector('img');
             if (photo) { photo.src = asset.src; photo.alt = asset.alt; }
         });
-        setProductImage(imageIndex);
+        setProductImage(imageIndex > 1 ? 0 : imageIndex);
     };
-    colourSelect.addEventListener('change', () => {
-        order.colourway(colourSelect.value); applyColourway(colourSelect.value);
-        if (imageIndex > 1) setProductImage(0);
-        sound('confirm');
-    });
-
     const fillProduct = (index) => {
         const product = products[index];
         type.textContent = product.type;
@@ -213,10 +199,6 @@ export function initCollections() {
         imageNext.hidden = imageCount < 2;
         buildSizes(product, selectedSize);
         setProductImage(0);
-        colourPicker.hidden = !product.colourways?.length;
-        colourSelect.replaceChildren(...(product.colourways || []).map(item => {
-            const option = document.createElement('option'); option.value = item.id; option.textContent = item.label; return option;
-        }));
         applyColourway(order.colourway());
     };
 
