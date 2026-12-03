@@ -97,6 +97,8 @@ test('fresh homepage is unchanged and cross-room history restores the exact entr
 
 test('model focus uses a slight zoom without outlines for keyboard or touch', async ({ page }) => {
     await page.goto('/?preview=collections#/collections');
+    // A previously cached stylesheet must not bring back the old focus box.
+    await page.addStyleTag({ content: '.collections-room .collections-model-card:focus-visible { outline: 2px solid #9b70df !important; }' });
     const card = page.locator('.collections-fallback .collections-model-card').first();
     await expect(card).toBeVisible();
     await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/, { timeout: 15000 });
