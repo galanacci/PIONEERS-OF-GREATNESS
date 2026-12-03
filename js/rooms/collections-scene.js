@@ -216,6 +216,8 @@ class CollectionsScene {
         this.camera.position.lerp(new THREE.Vector3(0, 0.05, cameraZ), 1 - Math.exp(-dt * 4.5));
         this.camera.lookAt(0, 0, 0);
 
+        const visibleHeight = 2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * cameraZ;
+        const desktopPairScale = Math.min(visibleHeight * 0.66, visibleHeight * this.camera.aspect * 0.39) / 2.35;
         this.items.forEach((item, index) => {
             const active = index === this.selected;
             const isFocused = index === this.focused;
@@ -256,7 +258,7 @@ class CollectionsScene {
                 : this.items.length === 1
                     ? (mobile ? 0.95 : 1.35)
                     : this.items.length === 2
-                        ? (mobile ? 0.52 : 0.95)
+                        ? (mobile ? 0.52 : desktopPairScale)
                         : mobile ? 0.37 : 0.65;
             const scale = baseScale * (!paired && this.hovered === index ? 1.055 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));

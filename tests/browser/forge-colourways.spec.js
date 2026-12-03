@@ -18,11 +18,12 @@ test('Indigo leads the carousel and each colourway replaces its front, back, col
     const picker = page.getByLabel('COLOURWAY', {exact:true});
     const photos = page.locator('.collections-product-photo');
     await expect(picker).toHaveValue('indigo-blue');
-    await expect(picker.locator('option')).toHaveText(['Indigo Blue','All Black','Vintage Blue','Camo']);
+    await expect(picker.locator('option')).toHaveText(['INDIGO BLUE','BLACK','VINTAGE BLUE','CAMO']);
+    await expect(picker).toHaveCSS('text-transform','uppercase');
     await expect(photos).toHaveCount(6);
     await expect(photos.nth(0)).toHaveAttribute('src', /front-cutout\.webp$/);
 
-    for (const [id,label] of [['all-black','All Black'],['vintage-blue','Vintage Blue'],['camo','Camo']]) {
+    for (const [id,label] of [['all-black','Black'],['vintage-blue','Vintage Blue'],['camo','Camo']]) {
         await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
         await picker.selectOption(id);
         await page.getByRole('button',{name:'Back to product',exact:true}).click();

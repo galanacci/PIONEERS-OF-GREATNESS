@@ -36,8 +36,8 @@ test('only detail and editorial slides fill the page while controls and popups r
                 return [Math.round(frame.x), Math.round(frame.y), Math.round(frame.width), Math.round(frame.height)];
             }).toEqual([0, 0, page.viewportSize().width, page.viewportSize().height]);
             const photo = active.locator('img');
-            await expect(photo).toHaveCSS('object-fit', testInfo.project.name === 'desktop' && index < 4 ? 'contain' : 'cover');
-            if (testInfo.project.name === 'desktop' && index < 4) {
+            await expect(photo).toHaveCSS('object-fit', testInfo.project.name === 'desktop' ? 'contain' : 'cover');
+            if (testInfo.project.name === 'desktop') {
                 const photoBox = await photo.boundingBox();
                 const ratio = await photo.evaluate(node => node.naturalWidth / node.naturalHeight);
                 expect(photoBox.height).toBeCloseTo(page.viewportSize().height, 0);
@@ -45,7 +45,7 @@ test('only detail and editorial slides fill the page while controls and popups r
                 expect(photoBox.width).toBeLessThan(page.viewportSize().width);
                 expect(photoBox.x + photoBox.width / 2).toBeCloseTo(page.viewportSize().width / 2, 0);
             }
-            if (index >= 4) {
+            if (index >= 4 && testInfo.project.name === 'mobile') {
                 const box = await photo.boundingBox();
                 expect([Math.round(box.x),Math.round(box.y),Math.round(box.width),Math.round(box.height)]).toEqual([0,0,page.viewportSize().width,page.viewportSize().height]);
             }
@@ -71,12 +71,18 @@ test('only detail and editorial slides fill the page while controls and popups r
     }
     await expect(room).not.toHaveClass(/is-image-background/);
     await page.keyboard.press('ArrowLeft');
+    const headerGradient = () => page.locator('#collections-product-sheet').evaluate(node => ({background:getComputedStyle(node,'::before').backgroundImage,height:getComputedStyle(node,'::before').height,visibility:getComputedStyle(node,'::before').visibility}));
+    const initialGradient = await headerGradient();
+    expect(initialGradient.background).toContain('linear-gradient');
+    expect(initialGradient.visibility).toBe('visible');
     await page.getByRole('button', { name: 'DETAILS', exact: true }).click();
     const drawer = page.locator('#collections-product-drawer');
     await expect(page.locator('[data-collections-panel="details"]')).toBeVisible();
     expect((await drawer.boundingBox()).height).toBeLessThanOrEqual(page.viewportSize().width <= 760 ? page.viewportSize().height * .42 + 1 : 260);
     await page.getByRole('button', { name: 'Made-to-order enquiry', exact: true }).click();
     await expect(page.locator('.collections-order-heading, #collections-order-heading')).toBeVisible();
+    expect(await headerGradient()).toEqual(initialGradient);
+    await expect(page.locator('.collections-product-gallery')).toHaveCSS('visibility','visible');
     await page.getByRole('button', { name: 'Select size M', exact: true }).click();
     await page.getByRole('button', { name: 'CONTINUE TO DELIVERY ADDRESS', exact: true }).click();
     await page.getByLabel('DELIVERY COUNTRY', { exact: true }).selectOption('FR');
@@ -84,6 +90,7 @@ test('only detail and editorial slides fill the page while controls and popups r
     await page.locator('#collections-room .room-return').click();
     await expect(room).toHaveClass(/is-product-open/);
     await expect(drawer).toHaveAttribute('aria-hidden','true');
+    expect(await headerGradient()).toEqual(initialGradient);
     await page.locator('#collections-room .room-return').click();
     await expect(room).not.toHaveClass(/is-image-background/);
     await page.getByRole('button', { name: 'View FORGE DENIM JACKET', exact: true }).click();

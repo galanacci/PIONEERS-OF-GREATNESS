@@ -28,14 +28,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator(".collections-product-chip")).toHaveCount(0);
     await expect(page.locator("#collections-model-labels")).toHaveCount(0);
     await expect(page.locator(".collections-room-action")).toHaveCount(0);
-    const prompt = page.locator('.collections-select-prompt');
-    await expect(prompt).toHaveText('EACH PIECE IS MADE TO ORDER.');
-    await expect(prompt).toBeVisible();
-    expect(await prompt.evaluate((node) => node.tagName)).toBe('P');
-    const promptBox = await prompt.boundingBox();
-    expect(Math.abs(promptBox.x + promptBox.width/2 - page.viewportSize().width/2)).toBeLessThan(2);
-    expect(promptBox.y).toBeGreaterThan(page.viewportSize().height*.75);
-    await page.screenshot({ path: testInfo.outputPath('collections-select-prompt.png') });
+    await expect(page.locator('.collections-select-prompt')).toHaveCount(0);
     await expect(page.locator(".collections-discovery")).toHaveCount(0);
     await expect(page.locator(".collections-rail .room-navigation-credit")).toBeVisible();
     await expect(page.locator("#collections-product-sheet")).toHaveAttribute("aria-hidden", "true");
