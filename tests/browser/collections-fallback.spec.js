@@ -23,7 +23,7 @@ for (const failure of ['webgl', 'model', 'module']) {
         await page.screenshot({ path: testInfo.outputPath(`forge-${failure}-fallback.png`) });
         if (testInfo.project.name === 'mobile') await card.tap(); else await card.press('Enter');
         await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM JACKET');
-        await expect(page.locator('.collections-product-photo')).toHaveCount(5);
+        await expect(page.locator('.collections-product-photo')).toHaveCount(6);
         await page.getByRole('button', { name: 'Made-to-order enquiry', exact: true }).click();
         await expect(page.locator('.collections-order-intro')).toContainText('Monzo payment link');
         await page.getByRole('button', { name: 'Select size M', exact: true }).click();
