@@ -8,24 +8,40 @@ async function openCollection(page,fallback=true) {
     await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/,{timeout:30000});
 }
 
-test('Vest has its own four colourway pairs and safe enquiry, and jacket restores six slides',async({page})=>{
+test('Vest has five ordered images per colourway and safe enquiry, and jacket restores six slides',async({page},info)=>{
+    test.setTimeout(60000);
     await openCollection(page);
     await page.getByRole('button',{name:'Back to collection',exact:true}).click();
     await expect(page.getByRole('button',{name:'View FORGE DENIM JACKET',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'View FORGE DENIM VEST',exact:true}).click();
     await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM VEST');
     await expect(page.locator('#collections-product-price')).toContainText('£125.00');
-    await expect(page.locator('.collections-product-photo')).toHaveCount(2);
-    await expect(page.locator('[data-collections-product-image]:not([hidden])')).toHaveCount(2);
+    await expect(page.locator('.collections-product-photo')).toHaveCount(5);
+    await expect(page.locator('[data-collections-product-image]:not([hidden])')).toHaveCount(5);
     const enquiry=page.getByRole('button',{name:'Made-to-order enquiry',exact:true});
     for(const colour of ['indigo-blue','all-black','vintage-blue','camo']) {
         await enquiry.click();
         await page.getByLabel('COLOURWAY',{exact:true}).selectOption(colour);
         await page.getByRole('button',{name:'Back to product',exact:true}).click();
-        await expect(page.locator('.collections-product-photo').first()).toHaveAttribute('src',new RegExp(`vest-${colour}-front\\.webp$`));
-        await page.locator('#collections-room .room-return').focus();await page.keyboard.press('ArrowRight');
-        await expect(page.locator('.collections-product-image.is-active img')).toHaveAttribute('src',new RegExp(`vest-${colour}-back\\.webp$`));
-        await page.keyboard.press('ArrowLeft');
+        const files=[`vest-${colour}-front`,`vest-${colour}-back`,`vest-${colour}-collar`,`vest-${colour}-interior-graphic-4x5`,`vest-editorial-${colour}`];
+        await page.locator('#collections-room .room-return').focus();
+        for(const [index,file] of files.entries()) {
+            const active=page.locator('.collections-product-image.is-active img');
+            await expect(active).toHaveAttribute('src',new RegExp(`${file}\\.webp$`));
+            await active.evaluate(img=>img.decode());
+            expect(await active.evaluate(img=>img.naturalWidth)).toBeGreaterThan(0);
+            if(index<2) await expect(page.locator('#collections-room')).not.toHaveClass(/is-image-background/);
+            else {
+                await expect(page.locator('#collections-room')).toHaveClass(/is-image-background/);
+                await expect(active).toHaveCSS('object-fit',info.project.name==='desktop'?'contain':'cover');
+                const bounds=await active.boundingBox();
+                expect(Math.round(bounds.height)).toBe(page.viewportSize().height);
+                if(info.project.name==='mobile') expect(Math.round(bounds.width)).toBe(page.viewportSize().width);
+                if(colour==='indigo-blue') await page.screenshot({path:info.outputPath(`vest-${index}.png`)});
+            }
+            await page.keyboard.press('ArrowRight');
+        }
+        await expect(page.locator('.collections-product-image.is-active img')).toHaveAttribute('src',new RegExp(`vest-${colour}-front\\.webp$`));
     }
     await page.getByRole('button',{name:'DETAILS',exact:true}).click();
     await expect(page.locator('#collections-product-description')).toContainText('Mandarin Collar');
