@@ -34,7 +34,16 @@ test('only detail and editorial slides fill the page while controls and popups r
                 const frame = await active.boundingBox();
                 return [Math.round(frame.x), Math.round(frame.y), Math.round(frame.width), Math.round(frame.height)];
             }).toEqual([0, 0, page.viewportSize().width, page.viewportSize().height]);
-            await expect(active.locator('img')).toHaveCSS('object-fit', 'cover');
+            const photo = active.locator('img');
+            await expect(photo).toHaveCSS('object-fit', testInfo.project.name === 'desktop' ? 'contain' : 'cover');
+            if (testInfo.project.name === 'desktop') {
+                const photoBox = await photo.boundingBox();
+                const ratio = await photo.evaluate(node => node.naturalWidth / node.naturalHeight);
+                expect(photoBox.height).toBeCloseTo(page.viewportSize().height, 0);
+                expect(photoBox.width / photoBox.height).toBeCloseTo(ratio, 3);
+                expect(photoBox.width).toBeLessThan(page.viewportSize().width);
+                expect(photoBox.x + photoBox.width / 2).toBeCloseTo(page.viewportSize().width / 2, 0);
+            }
             expect(await back.evaluate(node => ({
                 color: getComputedStyle(node).color,
                 background: getComputedStyle(node).backgroundColor,
