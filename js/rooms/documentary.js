@@ -23,7 +23,6 @@ export async function initDocumentary() {
     let scene;
     let sceneLoading;
     let crtArchiveYear = "";
-    let archiveDismissPointer = null;
     let tuning = false;
     let tuneSequence = 0;
     let entranceSequence = 0;
@@ -134,29 +133,26 @@ export async function initDocumentary() {
         const yearControl = document.createElement("div");
         yearControl.className = "documentary-crt-year-control";
         yearControl.append(year);
-        header.append(label, yearControl);
-        const nowPlaying = document.createElement("section");
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'documentary-crt-archive-close';
+        close.setAttribute('aria-label', 'Close episodes');
+        close.textContent = '×';
+        close.addEventListener('click', () => closeCrtArchive(true));
+        header.append(label, yearControl, close);
+        const nowPlaying = document.createElement("details");
         nowPlaying.className = "documentary-crt-now-playing";
         nowPlaying.setAttribute("aria-live", "polite");
-        nowPlaying.append(document.createElement("span"), document.createElement("h3"), document.createElement("p"));
-        nowPlaying.addEventListener("pointerdown", (event) => {
-            if (!window.matchMedia("(max-width: 680px), (hover: none), (pointer: coarse)").matches) return;
-            if (event.isPrimary === false || event.button > 0) return;
-            archiveDismissPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        });
-        nowPlaying.addEventListener("pointerup", (event) => {
-            if (!archiveDismissPointer || archiveDismissPointer.id !== event.pointerId) return;
-            const deltaX = event.clientX - archiveDismissPointer.x;
-            const deltaY = event.clientY - archiveDismissPointer.y;
-            archiveDismissPointer = null;
-            const tap = Math.hypot(deltaX, deltaY) < 10;
-            const downwardSwipe = deltaY >= 45 && Math.abs(deltaY) > Math.abs(deltaX) * 1.15;
-            if (tap || downwardSwipe) closeCrtArchive();
-        });
-        nowPlaying.addEventListener("pointercancel", () => { archiveDismissPointer = null; });
+        nowPlaying.open = !window.matchMedia('(max-width: 680px)').matches;
+        const summary = document.createElement('summary');
+        summary.append(document.createElement('span'), document.createElement('h3'));
+        nowPlaying.append(summary, document.createElement('p'));
         const list = document.createElement("div");
         list.className = "documentary-crt-episode-list";
-        crtArchiveMenu.replaceChildren(header, nowPlaying, list);
+        const content = document.createElement('div');
+        content.className = 'documentary-crt-archive-content';
+        content.append(nowPlaying, list);
+        crtArchiveMenu.replaceChildren(header, content);
         updateCrtArchiveNowPlaying();
         renderCrtArchiveEpisodes();
     };
@@ -325,7 +321,8 @@ export async function initDocumentary() {
         crtArchiveToggle.setAttribute("aria-expanded", String(open));
         if (open) {
             renderCrtArchiveEpisodes();
-            crtArchiveMenu.querySelector(".documentary-crt-episode-option.is-current")?.scrollIntoView({ block: "nearest" });
+            crtArchiveMenu.querySelector('.documentary-crt-archive-content').scrollTop = 0;
+            crtArchiveMenu.querySelector('.documentary-crt-archive-close').focus({preventScroll:true});
         }
     });
     document.addEventListener("pointerdown", (event) => {

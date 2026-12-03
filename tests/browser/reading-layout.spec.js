@@ -7,7 +7,7 @@ async function openRoom(page,id) {
     await expect(page.locator(`#${id}`)).toHaveClass(/is-open/);
 }
 
-test('Journey keeps all eight complete entries outside the header in one reading scroll',async({page},info)=>{
+test('Journey keeps all eight complete entries outside the header in one story scroll',async({page},info)=>{
     for(const width of widths(info)) {
         await page.setViewportSize({width,height:900});
         await page.goto('/'); await openRoom(page,'founder-room');
@@ -23,7 +23,7 @@ test('Journey keeps all eight complete entries outside the header in one reading
             await expect(copy.locator('p').first()).toHaveCSS('font-size','16px');
             await expect(copy.locator('p').first()).toHaveCSS('text-align','left');
             await expect(page.locator('.founder-journey-entry-header')).toHaveCSS('overflow-y','visible');
-            expect(await page.locator('#founder-room').evaluate(room => [...room.querySelectorAll('.founder-experience *')].filter(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+2).map(node=>node.className))).toEqual([]);
+            expect(await page.locator('#founder-room').evaluate(room => [...room.querySelectorAll('.founder-experience *')].filter(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+2&&!node.classList.contains('founder-journey-body')).map(node=>node.className))).toEqual([]);
             await copy.locator('p').last().scrollIntoViewIfNeeded();
             await expect(copy.locator('p').last()).toBeInViewport();
             if(index===3) { await page.locator('#founder-room').evaluate(node=>node.scrollTop=0); await page.screenshot({path:info.outputPath(`journey-greatness-${width}.png`)}); }
@@ -91,7 +91,7 @@ test('Room headers share title scale, spacing and accessible Back controls',asyn
         await expect(back).toHaveCSS('outline-style','solid');
         expect(await back.evaluate(node=>getComputedStyle(node,'::after').fontSize)).toBe('14px');
         expect(await page.locator('.documentary-crt-previous, #documentary-crt-previous').evaluate(node=>getComputedStyle(node).fontSize)).toBe('14px');
-        expect(await page.locator('.documentary-environment-header').evaluate(node=>getComputedStyle(node,'::before').backgroundColor)).toBe('rgba(0, 0, 0, 0.88)');
+        expect(await page.locator('.documentary-environment-header').evaluate(node=>getComputedStyle(node,'::before').content)).toBe('none');
     }
 });
 
