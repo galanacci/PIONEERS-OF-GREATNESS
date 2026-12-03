@@ -18,7 +18,7 @@ BEGIN emits `pog:start-requested`; first-time visitors receive the full unskippa
 
 Founder Hub labels, availability, Origin frames and the eight Journey memories live in `data/founder-room.json`. Later Founder stages extend this single content source with principles, notes and the current mission.
 
-Room navigation anchors the top left and identity anchors the top right, with shared top/side spacing. Journey and Mission put their copy and artwork in normal reading flow with one room scrollbar; the diary viewer similarly flows from caption into its horizontal gallery. Headers contain identity and supporting labels, never scrollable paragraphs. Visual selectors and the product carousel retain their separate compositions.
+Room navigation anchors the top left and identity anchors the top right, with shared top/side spacing. Journey entries keep identity and navigation inside the viewport, with one scrolling story/artwork region between them. Mission uses the room scrollbar; the diary viewer flows from caption into its horizontal gallery. Headers contain identity and supporting labels, never scrollable paragraphs. Video Journal's episode archive keeps its close control and year filter above one scrolling summary/list region; the summary starts collapsed on phones. Its room heading uses a text shadow rather than an opaque backing. Visual selectors and the product carousel retain their separate compositions.
 
 ## Content pipelines
 

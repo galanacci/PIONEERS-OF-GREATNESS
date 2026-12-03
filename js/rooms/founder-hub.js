@@ -43,6 +43,7 @@ export function initFounderHub() {
 
     const updateTopReturn = () => {
         room.classList.toggle('is-reading-room', activeExperience === 'journey-entry' || activeExperience === 'mission-entry');
+        room.classList.toggle('is-journey-entry', activeExperience === 'journey-entry');
         room.scrollTop = 0;
         const destination = activeExperience === "journey-entry"
             ? { state: "journey", label: "BACK", accessible: "Back to Journey" }
@@ -223,7 +224,13 @@ export function initFounderHub() {
         next.disabled = journeyEntry === content.journey.length - 1;
         next.addEventListener("click", () => renderJourneyEntry(journeyEntry + 1));
         controls.append(previous, back, next, roomNavigationCredit());
-        shell.append(header, copy, media, controls);
+        const body = document.createElement('div');
+        body.className = 'founder-journey-body';
+        body.tabIndex = 0;
+        body.setAttribute('role', 'region');
+        body.setAttribute('aria-label', 'Journey story and artwork');
+        body.append(copy, media);
+        shell.append(header, body, controls);
         experience.replaceChildren(shell);
         experience.setAttribute("aria-labelledby", title.id);
         experience.hidden = false;
