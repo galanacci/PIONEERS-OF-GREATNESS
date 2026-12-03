@@ -29,7 +29,7 @@ test("Collections stays locked publicly and unlocks through its preview query", 
     await expect(page.locator("#collections-model-labels")).toHaveCount(0);
     await expect(page.locator(".collections-room-action")).toHaveCount(0);
     const prompt = page.locator('.collections-select-prompt');
-    await expect(prompt).toHaveText('SELECT A PIECE');
+    await expect(prompt).toHaveText('EACH PIECE IS MADE TO ORDER.');
     await expect(prompt).toBeVisible();
     expect(await prompt.evaluate((node) => node.tagName)).toBe('P');
     const promptBox = await prompt.boundingBox();
@@ -107,7 +107,8 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
         expect(frame).not.toBeNull();
         if (await active.evaluate(node => node.classList.contains('is-background'))) {
             expect(frame.width).toBeCloseTo(page.viewportSize().width, 0);
-            expect(frame.height).toBeCloseTo(page.viewportSize().height, 0);
+            const editorial = testInfo.project.name === 'mobile' && await active.evaluate(node => node.classList.contains('is-editorial'));
+            expect(frame.height).toBeCloseTo(page.viewportSize().height - (editorial ? 282 : 0), 0);
         } else expect(frame.width / frame.height).toBeCloseTo(4 / 5, 2);
     };
     await expect(photos).toHaveCount(6);
@@ -169,12 +170,12 @@ test("FORGE DENIM JACKET is the only preview piece and shows its product and Jap
     await expect(page.locator("[data-collections-product-image]").nth(2)).toHaveClass(/is-active/);
     await expectSlideFrame();
     await expect.poll(() => photos.nth(2).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(photos.nth(2)).toHaveAttribute("src", /detail\.webp$/);
+    await expect(photos.nth(2)).toHaveAttribute("src", /forge-indigo-blue-collar\.webp$/);
     await nextImage();
     await expect(page.locator("[data-collections-product-image]").nth(3)).toHaveClass(/is-active/);
     await expectSlideFrame();
     await expect.poll(() => photos.nth(3).evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
-    await expect(photos.nth(3)).toHaveAttribute('src', /interior-closeup\.webp$/);
+    await expect(photos.nth(3)).toHaveAttribute('src', /forge-indigo-blue-inside\.webp$/);
     const interiorRatio = await photos.nth(3).evaluate((image) => image.naturalWidth / image.naturalHeight);
     expect(interiorRatio).toBeCloseTo(4 / 5, 4);
     await nextImage();

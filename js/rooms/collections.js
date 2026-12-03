@@ -34,12 +34,6 @@ export function initCollections() {
     if (!type || !title || !price || !description || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
     const order = initMadeToOrder(page, { onColourwayChange: value => applyColourway(value) });
-    const panelClose = document.createElement('button');
-    panelClose.type = 'button'; panelClose.className = 'collections-panel-close';
-    const closeSymbol = document.createElement('span');
-    closeSymbol.textContent = '×'; closeSymbol.setAttribute('aria-hidden', 'true');
-    panelClose.append(closeSymbol); panelClose.hidden = true;
-    page.append(panelClose);
     const fallback = document.createElement('div');
     fallback.className = 'collections-fallback'; fallback.hidden = true;
     stage.append(fallback);
@@ -97,7 +91,6 @@ export function initCollections() {
     const closePanels = () => {
         openPanel = null;
         room.classList.remove('is-enquiry-open', 'is-panel-open');
-        panelClose.hidden = true;
         if (selected >= 0) back.setAttribute('aria-label', 'Back to collection');
         drawer.classList.remove("is-open");
         drawer.setAttribute("aria-hidden", "true");
@@ -114,9 +107,8 @@ export function initCollections() {
         closePanels();
         trigger?.focus({ preventScroll: true });
     };
-    panelClose.addEventListener('click', dismissPanel);
     room.addEventListener('click', event => {
-        if (!openPanel || event.target.closest('.collections-product-drawer, [data-collections-action], .collections-panel-close, .room-return')) return;
+        if (!openPanel || event.target.closest('.collections-product-drawer, [data-collections-action], .room-return')) return;
         // The first click outside dismisses the panel without activating the product beneath it.
         event.preventDefault(); event.stopImmediatePropagation();
         dismissPanel();
@@ -126,8 +118,6 @@ export function initCollections() {
         if (openPanel === name) return dismissPanel();
         openPanel = name;
         room.classList.add('is-panel-open');
-        panelClose.hidden = false;
-        panelClose.setAttribute('aria-label', `Close ${name === 'enquiry' ? 'enquiry' : 'details'}`);
         back.setAttribute('aria-label', 'Back to product');
         room.classList.toggle('is-enquiry-open', name === 'enquiry');
         drawer.classList.add("is-open");
@@ -164,7 +154,7 @@ export function initCollections() {
     const applyColourway = (value) => {
         const colourway = products[selected]?.colourways?.find(item => item.id === value);
         if (!colourway) return;
-        colourway.images.slice(0, 2).forEach((asset, index) => {
+        colourway.images.forEach((asset, index) => {
             const photo = productImages[index]?.querySelector('img');
             if (photo) { photo.src = asset.src; photo.alt = asset.alt; }
         });
@@ -192,6 +182,7 @@ export function initCollections() {
             }
             image.replaceChildren(content);
             image.classList.toggle('is-background', asset?.presentation === 'background');
+            image.classList.toggle('is-editorial', asset?.framing === 'editorial');
             image.hidden = itemIndex >= imageCount;
         });
         imageIndicators.forEach((indicator, itemIndex) => { indicator.hidden = itemIndex >= imageCount; });
