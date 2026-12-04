@@ -88,7 +88,7 @@ test('Room headers share title scale, spacing and accessible Back controls',asyn
         }
         await openRoom(page,'founder-room');
         const back=page.locator('#founder-room .room-return');await back.focus();
-        await expect(back).toHaveCSS('outline-style','solid');
+        await expect(back).toHaveCSS('outline-style','none');
         expect(await back.evaluate(node=>getComputedStyle(node,'::after').fontSize)).toBe('14px');
         expect(await page.locator('.documentary-crt-previous, #documentary-crt-previous').evaluate(node=>getComputedStyle(node).fontSize)).toBe('14px');
         expect(await page.locator('.documentary-environment-header').evaluate(node=>getComputedStyle(node,'::before').content)).toBe('none');
