@@ -7,7 +7,8 @@
     position: fixed; top: var(--room-top); left: var(--room-edge); width: 110px; min-height: 44px; height: 44px; padding: 0;
 }
 .world-room .room-return::after { font-size: 14px; }
-.world-room .room-return:focus-visible { outline: 2px solid #9b70df !important; outline-offset: 3px; }
+.world-room:focus { outline: none; }
+.world-room .room-return { outline: 0 !important; box-shadow: none !important; }
 .world-room :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.founder-mission-entry-header,.journey-selector-header,.collections-header) {
     max-height: none; overflow: visible; margin: 0 0 0 124px; padding: 0; min-height: 44px; text-align: right;
 }

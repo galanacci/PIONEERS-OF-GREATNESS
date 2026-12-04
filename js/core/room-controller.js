@@ -32,7 +32,10 @@ export function initRoomController() {
             room.setAttribute("aria-hidden", String(!open));
         });
         activeRoom = next;
-        activeRoom.querySelector("[data-room-close]")?.focus();
+        // Announce the destination without selecting its Back control on entry.
+        // Keyboard navigation still reaches Back as the first tab stop.
+        activeRoom.tabIndex = -1;
+        activeRoom.focus({ preventScroll: true });
         window.dispatchEvent(new CustomEvent("pog:room-opened", { detail: { roomId, route } }));
     };
     const openRoom = (roomId, { skipTransition = false, route } = {}) => {

@@ -135,3 +135,24 @@ test('public Collections opens from the existing menu without a preview paramete
     await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM VEST');
     await expect(page).toHaveURL(/#\/collections\/forge-denim-vest\/camo$/);
 });
+
+
+test('direct Collections entry never selects or boxes the Back button', async ({ page }) => {
+    await page.goto('/#/collections');
+    const room = page.locator('#collections-room');
+    const back = room.locator('.room-return');
+    await expect(room).toHaveClass(/is-open/);
+    await expect(page.locator('#room-transition')).not.toHaveClass(/is-active/, { timeout: 15000 });
+    await expect(room).toBeFocused();
+    await expect(back).not.toBeFocused();
+    await expect(back).toHaveCSS('outline-style', 'none');
+    await expect(back).toHaveCSS('box-shadow', 'none');
+    await expect(back).not.toHaveCSS('color', 'rgb(155, 112, 223)');
+    await page.reload();
+    await expect(room).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(back).toBeFocused();
+    await expect(back).toHaveCSS('outline-style', 'none');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+});
