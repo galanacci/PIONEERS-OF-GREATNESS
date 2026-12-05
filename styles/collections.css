@@ -91,7 +91,7 @@
 .collections-image-step:is(:hover,:focus-visible) { border: 0; outline: 0; color: var(--collections-purple); }
 .collections-image-previous { left: clamp(30px,12vw,230px); }
 .collections-image-next { right: clamp(30px,12vw,230px); }
-@media (max-width:760px), (hover:none) and (pointer:coarse) {
+@media (hover:none) and (pointer:coarse) {
     .collections-image-step { display: none; }
 }
 .collections-image-indicators { position: absolute; left: 50%; bottom: 188px; display: flex; gap: 7px; transform: translateX(-50%); }
