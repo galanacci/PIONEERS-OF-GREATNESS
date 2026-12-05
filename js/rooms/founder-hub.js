@@ -627,7 +627,7 @@ export function initFounderHub() {
         }
     };
 
-    hub.append(pageControls(() => select(selected - 1, true), () => select(selected + 1, true)).bar);
+    hub.append(roomNavigationCredit());
     hub.addEventListener("keydown", (event) => {
         if (event.key === "ArrowUp" || event.key === "ArrowDown") {
             event.preventDefault();
