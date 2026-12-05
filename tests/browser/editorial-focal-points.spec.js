@@ -28,15 +28,13 @@ test('FORGE editorials centre their wearer across colourways and resize without 
             for (const viewport of [{width:390,height:844},{width:650,height:390}]) {
                 await page.setViewportSize(viewport);
                 await expect.poll(() => photo.evaluate(node => {
-                    const {width,height} = node.getBoundingClientRect();
-                    const scale = Math.max(width/node.naturalWidth,height/node.naturalHeight);
-                    const positions = getComputedStyle(node).objectPosition.split(' ').map(parseFloat);
-                    const rendered = [node.naturalWidth*scale,node.naturalHeight*scale];
-                    const focal = [Number(node.dataset.focalX),Number(node.dataset.focalY)];
-                    return Math.max(...[width,height].map((size,axis) => {
-                        if (rendered[axis]-size<1) return 0;
-                        return Math.abs(focal[axis]*rendered[axis] + (size-rendered[axis])*positions[axis]/100-size/2);
-                    }));
+                    const image = node.getBoundingClientRect(), frame = node.parentElement.getBoundingClientRect();
+                    const header = document.querySelector('#collections-room .room-return').getBoundingClientRect();
+                    const title = document.querySelector('#collections-product-title').getBoundingClientRect();
+                    const x = image.left + Number(node.dataset.focalX) * image.width;
+                    const y = image.top + Number(node.dataset.focalY) * image.height;
+                    return Math.max(Math.abs(x-(frame.left+frame.width/2)), Math.abs(y-(header.bottom+title.top)/2),
+                        image.left-frame.left, image.top-frame.top, frame.right-image.right, frame.bottom-image.bottom);
                 })).toBeLessThan(1);
             }
             await page.setViewportSize({width:390,height:844});

@@ -57,6 +57,9 @@ export function initCollections() {
     let readySent = false;
     let imageSwipe = null;
 
+    const resetEditorialFrame = photo => {
+        ['position', 'left', 'top', 'width', 'height', 'object-position'].forEach(property => photo.style.removeProperty(property));
+    };
     const setFocalPoint = (photo, asset) => {
         if (asset?.framing === 'editorial' && asset.focalPoint) {
             photo.dataset.focalX = asset.focalPoint.x;
@@ -64,27 +67,35 @@ export function initCollections() {
         } else {
             delete photo.dataset.focalX;
             delete photo.dataset.focalY;
-            photo.style.removeProperty('object-position');
+            resetEditorialFrame(photo);
         }
     };
     const frameEditorial = () => {
         const photo = productImages[imageIndex]?.querySelector('img[data-focal-x]');
         if (!photo?.naturalWidth) return;
         if (getComputedStyle(photo).objectFit !== 'cover') {
+            resetEditorialFrame(photo);
             photo.style.objectPosition = 'center';
             return;
         }
-        const {width, height} = photo.getBoundingClientRect();
+        const frame = photo.parentElement.getBoundingClientRect();
+        const {width, height} = frame;
         if (!width || !height) return;
-        const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
-        const position = (frame, rendered, focal) => {
-            const overflow = rendered - frame;
-            if (overflow < .5) return 50;
-            // Centre the wearer where possible, clamping at the image edges to avoid gaps.
-            const offset = Math.max(-overflow, Math.min(0, frame / 2 - focal * rendered));
-            return -offset / overflow * 100;
-        };
-        photo.style.objectPosition = `${position(width, photo.naturalWidth * scale, Number(photo.dataset.focalX))}% ${position(height, photo.naturalHeight * scale, Number(photo.dataset.focalY))}%`;
+        const x = width / 2;
+        const y = Math.max(0, Math.min(height, (back.getBoundingClientRect().bottom + title.getBoundingClientRect().top) / 2 - frame.top));
+        const focalX = Number(photo.dataset.focalX), focalY = Number(photo.dataset.focalY);
+        // Use the smallest uniform scale that covers the screen while anchoring
+        // the garment halfway between the header and product title, without gaps.
+        const scale = Math.max(
+            width / photo.naturalWidth, height / photo.naturalHeight,
+            x / (focalX * photo.naturalWidth), (width - x) / ((1 - focalX) * photo.naturalWidth),
+            y / (focalY * photo.naturalHeight), (height - y) / ((1 - focalY) * photo.naturalHeight)
+        );
+        Object.assign(photo.style, {
+            position: 'absolute', width: `${photo.naturalWidth * scale}px`, height: `${photo.naturalHeight * scale}px`,
+            left: `${x - focalX * photo.naturalWidth * scale}px`, top: `${y - focalY * photo.naturalHeight * scale}px`,
+            objectPosition: 'center'
+        });
     };
     new ResizeObserver(frameEditorial).observe(imageContainer);
 
@@ -364,7 +375,7 @@ export function initCollections() {
 
     const mount = async (route) => {
         const request = ++navigation;
-        loading ||= fetch('data/collections.json?v=20261205-editorial-focus').then((response) => {
+        loading ||= fetch('data/collections.json?v=20261205-editorial-stage-centre').then((response) => {
             if (!response.ok) throw new Error('Collections data unavailable');
             return response.json();
         });

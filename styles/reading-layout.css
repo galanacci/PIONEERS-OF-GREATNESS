@@ -146,7 +146,9 @@
 #collections-product-title { font-size: var(--room-title-size); }
 .collections-product-type { font-size: 13px; }
 .collections-product-price { font-size: 14px; line-height: 1.5; }
-.collections-image-indicators { bottom: 216px; }
+.collections-room { --collections-image-row-bottom: 216px; }
+.collections-image-indicators { bottom: var(--collections-image-row-bottom); }
+.collections-image-step { top: auto; bottom: calc(var(--collections-image-row-bottom) - 20.5px); transform: none; }
 [data-collections-panel="details"] .collections-panel-label { font-size: 14px; }
 .collections-product-description { font-size: 16px; line-height: 1.65; }
 .collections-size-feedback { font-size: 14px; }
@@ -159,7 +161,7 @@
 .collections-order-form button { font-size: 14px; line-height: 1.45; }
 [data-collections-panel="enquiry"] .collections-order-draft { overflow: hidden; resize: none; }
 @media (max-width:760px) {
-    .collections-image-indicators { bottom: 230px; }
+    .collections-room { --collections-image-row-bottom: 230px; }
     #founder-room.is-reading-room .founder-mission-details,
     #founder-room.is-reading-room .founder-mission-priorities ol { grid-template-columns: 1fr; }
     #collections-room.is-enquiry-open :is(.collections-product-gallery,.collections-product-footer) { visibility: hidden; pointer-events: none; }
