@@ -7,7 +7,7 @@ const enquiry = (page) => page.getByRole("button", { name: "Made-to-order enquir
 const continueButton = (page) => page.getByRole("button", { name: "CONTINUE TO DELIVERY ADDRESS", exact: true });
 
 async function openForge(page, { configured = false, testMode = false, missingContact = false, extraStudy = false } = {}) {
-    if (configured || missingContact || extraStudy) await page.route("**/data/collections.json", async (route) => {
+    if (configured || missingContact || extraStudy) await page.route("**/data/collections.json*", async (route) => {
         const response = await route.fetch();
         const data = await response.json();
         if (configured) {
