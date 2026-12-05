@@ -82,13 +82,21 @@
           "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-01.webp",
           "alt": "Indigo Blue FORGE denim jacket editorial at a railway crossing, Japan, 2025",
           "presentation": "background",
-          "framing": "editorial"
+          "framing": "editorial",
+          "focalPoint": {
+            "x": 0.48,
+            "y": 0.43
+          }
         },
         {
           "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-02.webp",
           "alt": "Indigo Blue FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
           "presentation": "background",
-          "framing": "editorial"
+          "framing": "editorial",
+          "focalPoint": {
+            "x": 0.52,
+            "y": 0.49
+          }
         }
       ],
       "details": [
@@ -136,13 +144,21 @@
               "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-01.webp",
               "alt": "Indigo Blue FORGE denim jacket editorial at a railway crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.48,
+                "y": 0.43
+              }
             },
             {
               "src": "src/collections/products/editorial-colourways/forge-editorial-indigo-blue-02.webp",
               "alt": "Indigo Blue FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.52,
+                "y": 0.49
+              }
             }
           ],
           "model": "src/collections/models/forge-denim-jacket.glb"
@@ -173,13 +189,21 @@
               "src": "src/collections/products/editorial-colourways/forge-editorial-all-black-01.webp",
               "alt": "Black FORGE denim jacket editorial at a railway crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.48,
+                "y": 0.43
+              }
             },
             {
               "src": "src/collections/products/editorial-colourways/forge-editorial-all-black-02.webp",
               "alt": "Black FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.52,
+                "y": 0.49
+              }
             }
           ],
           "model": "src/collections/models/colourways/forge-denim-jacket-all-black.glb"
@@ -210,13 +234,21 @@
               "src": "src/collections/products/editorial-colourways/forge-editorial-vintage-blue-01.webp",
               "alt": "Vintage Blue FORGE denim jacket editorial at a railway crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.48,
+                "y": 0.43
+              }
             },
             {
               "src": "src/collections/products/editorial-colourways/forge-editorial-vintage-blue-02.webp",
               "alt": "Vintage Blue FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.52,
+                "y": 0.49
+              }
             }
           ],
           "model": "src/collections/models/colourways/forge-denim-jacket-vintage-blue.glb"
@@ -247,13 +279,21 @@
               "src": "src/collections/products/editorial-colourways/forge-editorial-camo-01.webp",
               "alt": "Camo FORGE denim jacket editorial at a railway crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.48,
+                "y": 0.43
+              }
             },
             {
               "src": "src/collections/products/editorial-colourways/forge-editorial-camo-02.webp",
               "alt": "Camo FORGE denim jacket editorial at Shibuya Crossing, Japan, 2025",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.52,
+                "y": 0.49
+              }
             }
           ],
           "model": "src/collections/models/colourways/forge-denim-jacket-camo.glb"
@@ -345,7 +385,11 @@
           "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-indigo-blue.webp",
           "alt": "Indigo Blue FORGE denim vest night-street editorial",
           "presentation": "background",
-          "framing": "editorial"
+          "framing": "editorial",
+          "focalPoint": {
+            "x": 0.5,
+            "y": 0.5
+          }
         }
       ],
       "details": [
@@ -394,7 +438,11 @@
               "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-indigo-blue.webp",
               "alt": "Indigo Blue FORGE denim vest night-street editorial",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.5,
+                "y": 0.5
+              }
             }
           ],
           "model": "src/collections/models/forge-denim-vest.glb"
@@ -425,7 +473,11 @@
               "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-all-black.webp",
               "alt": "Black FORGE denim vest night-street editorial",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.5,
+                "y": 0.5
+              }
             }
           ],
           "model": "src/collections/models/colourways/forge-denim-vest-all-black.glb"
@@ -456,7 +508,11 @@
               "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-vintage-blue.webp",
               "alt": "Vintage Blue FORGE denim vest night-street editorial",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.5,
+                "y": 0.5
+              }
             }
           ],
           "model": "src/collections/models/colourways/forge-denim-vest-vintage-blue.glb"
@@ -487,7 +543,11 @@
               "src": "src/collections/products/forge-vest-editorial/forge-denim-vest-editorial-camo.webp",
               "alt": "Camo FORGE denim vest night-street editorial",
               "presentation": "background",
-              "framing": "editorial"
+              "framing": "editorial",
+              "focalPoint": {
+                "x": 0.5,
+                "y": 0.5
+              }
             }
           ],
           "model": "src/collections/models/colourways/forge-denim-vest-camo.glb"

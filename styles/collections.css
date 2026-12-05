@@ -229,7 +229,7 @@
 /* Mobile editorials fill the viewport; desktop shows each whole detail/editorial. */
 .collections-room.is-image-background .collections-product-image.is-editorial { top: 0; height: 100%; overflow: visible; }
 @media (max-width:760px) {
-    .collections-room.is-image-background .is-editorial .collections-product-photo { width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; object-position: center 20%; }
+    .collections-room.is-image-background .is-editorial .collections-product-photo { width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; object-position: center; }
 }
 #collections-order-colourway, #collections-order-colourway option { text-transform: uppercase; }
 .collections-fallback { overflow-y: auto; grid-template-columns: repeat(2,minmax(0,320px)); align-content: safe center; }

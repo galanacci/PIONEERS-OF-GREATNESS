@@ -57,6 +57,37 @@ export function initCollections() {
     let readySent = false;
     let imageSwipe = null;
 
+    const setFocalPoint = (photo, asset) => {
+        if (asset?.framing === 'editorial' && asset.focalPoint) {
+            photo.dataset.focalX = asset.focalPoint.x;
+            photo.dataset.focalY = asset.focalPoint.y;
+        } else {
+            delete photo.dataset.focalX;
+            delete photo.dataset.focalY;
+            photo.style.removeProperty('object-position');
+        }
+    };
+    const frameEditorial = () => {
+        const photo = productImages[imageIndex]?.querySelector('img[data-focal-x]');
+        if (!photo?.naturalWidth) return;
+        if (getComputedStyle(photo).objectFit !== 'cover') {
+            photo.style.objectPosition = 'center';
+            return;
+        }
+        const {width, height} = photo.getBoundingClientRect();
+        if (!width || !height) return;
+        const scale = Math.max(width / photo.naturalWidth, height / photo.naturalHeight);
+        const position = (frame, rendered, focal) => {
+            const overflow = rendered - frame;
+            if (overflow < .5) return 50;
+            // Centre the wearer where possible, clamping at the image edges to avoid gaps.
+            const offset = Math.max(-overflow, Math.min(0, frame / 2 - focal * rendered));
+            return -offset / overflow * 100;
+        };
+        photo.style.objectPosition = `${position(width, photo.naturalWidth * scale, Number(photo.dataset.focalX))}% ${position(height, photo.naturalHeight * scale, Number(photo.dataset.focalY))}%`;
+    };
+    new ResizeObserver(frameEditorial).observe(imageContainer);
+
     const sendReady = () => {
         if (readySent) return;
         readySent = true;
@@ -75,6 +106,7 @@ export function initCollections() {
         const description = productImages[imageIndex]?.querySelector('img')?.alt || products[selected]?.images?.[imageIndex]?.alt;
         const announcement = `Image ${imageIndex + 1} of ${imageCount}${description ? `: ${description}` : ""}`;
         if (imageStatus.textContent !== announcement) imageStatus.textContent = announcement;
+        frameEditorial();
     };
 
     const ensureImageSlots = (count) => {
@@ -166,7 +198,7 @@ export function initCollections() {
         publishProduct();
         colourway.images.forEach((asset, index) => {
             const photo = productImages[index]?.querySelector('img');
-            if (photo) { photo.src = asset.src; photo.alt = asset.alt; }
+            if (photo) { setFocalPoint(photo, asset); photo.src = asset.src; photo.alt = asset.alt; }
         });
         setProductImage(imageIndex > 1 ? 0 : imageIndex);
     };
@@ -188,6 +220,8 @@ export function initCollections() {
                 content.alt = asset.alt;
                 content.decoding = "async";
                 content.draggable = false;
+                setFocalPoint(content, asset);
+                content.addEventListener('load', frameEditorial);
             } else {
                 content.querySelector("[data-collections-image-title]").textContent = product.title;
             }
@@ -330,7 +364,7 @@ export function initCollections() {
 
     const mount = async (route) => {
         const request = ++navigation;
-        loading ||= fetch('data/collections.json').then((response) => {
+        loading ||= fetch('data/collections.json?v=20261205-editorial-focus').then((response) => {
             if (!response.ok) throw new Error('Collections data unavailable');
             return response.json();
         });
