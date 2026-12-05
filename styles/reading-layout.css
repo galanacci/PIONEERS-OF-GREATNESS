@@ -199,3 +199,17 @@
 #founder-room.is-reading-room .founder-mission-state { grid-row: 2; }
 #founder-room.is-reading-room .founder-mission-phase { grid-row: 3; }
 #field-notes-room .field-note-viewer-header .field-note-viewer-meta > time { order: -1; }
+
+/* Whole-room scrolling keeps its identity above a viewport-wide black fade. */
+.world-room.has-scrolling-header::before {
+    content: ''; position: fixed; inset: 0 0 auto; z-index: 40; pointer-events: none;
+    height: calc(var(--room-top) + var(--scroll-header-height, 90px) + 42px);
+    background: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px), transparent 100%);
+}
+.world-room.has-scrolling-header .room-return { z-index: 60; }
+.world-room.has-scrolling-header .is-pinned-room-header {
+    position: fixed !important; top: var(--room-top) !important; right: var(--room-edge) !important;
+    left: auto !important; z-index: 50; margin: 0 !important;
+    width: calc(100% - 2 * var(--room-edge) - 124px) !important;
+}
+.room-scroll-header-spacer { height: var(--scroll-header-height); min-height: var(--scroll-header-height); flex: 0 0 var(--scroll-header-height); pointer-events: none; }

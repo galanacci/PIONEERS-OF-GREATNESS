@@ -70,7 +70,8 @@ class CollectionsScene {
         const item = {
             ...entry, group, orientation, materials: [], loaded: false,
             // Independent timing, with the same fixed swivel angle for every piece.
-            phase: Math.random() * Math.PI * 2, swivelSpeed: 0.45 + Math.random() * 0.4, baseYaw: 0
+            phase: Math.random() * Math.PI * 2, swivelSpeed: 0.45 + Math.random() * 0.4, baseYaw: 0,
+            floatPhase: Math.random() * Math.PI * 2, floatSpeed: 0.65 + Math.random() * 0.3
         };
         this.items.push(item);
         orientation.rotation.y = item.baseYaw;
@@ -252,8 +253,8 @@ class CollectionsScene {
                 x = mobile ? 0 : -visibleHalfWidth * panelRatio;
                 layoutY = mobile ? 1.58 : 0.04;
             }
-            // Colourways share depth and float to preserve each garment's framing.
-            const floatY = active ? 0 : Math.sin(this.elapsed * .7) * .008;
+            // Independent gentle bobbing, scaled with each card so it stays in frame.
+            const floatY = active ? 0 : Math.sin(this.elapsed * item.floatSpeed + item.floatPhase) * cardScale * .085;
             const y = layoutY + floatY;
             const z = active ? 0.5 : 0;
             this.target.set(x, y, z);
@@ -261,7 +262,7 @@ class CollectionsScene {
             const baseScale = active
                 ? (mobile ? 0.55 : 1.55)
                 : cardScale;
-            const scale = baseScale * (mobile ? 1.05 : 1) * (!active && index === this.hovered ? 1.04 : 1);
+            const scale = baseScale * (mobile ? 1.05 : 1) * (!active && index === this.hovered ? 1.15 : 1);
             item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {
                 const swivel = item.baseYaw + Math.sin(this.elapsed * item.swivelSpeed + item.phase) * 0.12;
