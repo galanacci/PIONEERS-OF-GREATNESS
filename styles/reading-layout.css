@@ -7,6 +7,7 @@
     position: fixed; top: var(--room-top); left: var(--room-edge); width: 110px; min-height: 44px; height: 44px; padding: 0;
 }
 .world-room .room-return::after { font-size: 14px; }
+.world-room .room-return::before { background-color: #fff !important; }
 .world-room:focus { outline: none; }
 .world-room .room-return { outline: 0 !important; box-shadow: none !important; }
 .world-room :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.founder-mission-entry-header,.journey-selector-header,.collections-header) {
