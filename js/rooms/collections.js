@@ -357,7 +357,7 @@ export function initCollections() {
             }
             clearTimeout(showroomTimeout);
             showroomTimeout = setTimeout(showFallback, 12000);
-            const module = await import('./collections-scene.js');
+            const module = await import('./collections-scene.js?v=20261205-floating-models');
             if (request !== navigation || !room.classList.contains('is-open') || showroomUnavailable) return;
             scene = module.mountCollectionsScene(canvas, products, {
                 getItemFrames() {

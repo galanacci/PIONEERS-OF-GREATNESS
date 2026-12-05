@@ -49,6 +49,6 @@ test('Grouped vest preserves its collar and body hem framing relative to the jac
         expect(Math.abs(point.depthGap)).toBeLessThan(.001);
         if(info.project.name==='desktop') {expect(point.heightFraction).toBeGreaterThan(.15);expect(point.heightFraction).toBeLessThan(.45);}
     }
-    expect(measurements[2].jacketRatio).toBeCloseTo(1.04,3);
+    expect(measurements[2].jacketRatio).toBeCloseTo(1.15,3);
     expect(measurements[3].jacketRatio).toBeCloseTo(1,3);
 });

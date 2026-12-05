@@ -31,8 +31,8 @@
 /* Models use their slight zoom as the focus cue for every input method. */
 .collections-room .collections-model-card { outline: none !important; box-shadow: none; -webkit-tap-highlight-color: transparent; }
 .collections-model-frame img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 180ms ease; }
-.collections-model-card:focus-visible .collections-model-frame img { transform: scale(1.04); }
-@media (hover:hover) and (pointer:fine) { .collections-model-card:hover .collections-model-frame img { transform: scale(1.04); } }
+.collections-model-card:focus-visible .collections-model-frame img { transform: scale(1.15); }
+@media (hover:hover) and (pointer:fine) { .collections-model-card:hover .collections-model-frame img { transform: scale(1.15); } }
 .collections-stage:not(.is-ready) .collections-model-groups { visibility: hidden; }
 .collections-model-groups[hidden] { display: none; }
 .collections-stage .collections-fallback {

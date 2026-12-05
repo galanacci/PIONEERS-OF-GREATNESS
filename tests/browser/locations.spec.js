@@ -107,7 +107,7 @@ test('model focus uses a slight zoom without outlines for keyboard or touch', as
     await page.keyboard.press('Tab');
     await card.focus();
     await expect(card).toHaveCSS('outline-style', 'none');
-    await expect(card.locator('img')).toHaveCSS('transform', 'matrix(1.04, 0, 0, 1.04, 0, 0)');
+    await expect(card.locator('img')).toHaveCSS('transform', 'matrix(1.15, 0, 0, 1.15, 0, 0)');
     // Reproduce Safari retaining focus-visible while the input changes to touch.
     await card.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, pointerId: 1 });
     await expect(card).toHaveCSS('outline-style', 'none');
