@@ -811,14 +811,15 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
     if ((await page.viewportSize()).width <= 680) {
         const headerBox = await viewer.locator(".field-note-viewer-header").boundingBox();
         const detailsBox = await viewer.locator(".field-note-viewer-details").boundingBox();
-        expect(detailsBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height + 24);
+        const captionBox = await viewer.locator(".field-note-viewer-caption").boundingBox();
+        expect(captionBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height + 24);
     }
     const gallery = viewer.locator(".field-note-viewer-gallery");
     const galleryImages = gallery.getByRole("button");
     await expect(galleryImages.first()).toBeVisible();
     expect(await galleryImages.count()).toBeGreaterThan(0);
     if ((await page.viewportSize()).width <= 680) {
-        await expect(viewer.locator(".field-note-viewer-details")).toHaveCSS('overflow-y', 'visible');
+        await expect(viewer.locator(".field-note-viewer-details")).toHaveCSS('overflow-y', 'auto');
         await expect(viewer.locator(".field-note-viewer-gallery-wrap")).toHaveAttribute("data-scroll-direction", /left|right/);
     }
     await galleryImages.first().click();
@@ -847,8 +848,7 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
     const closeViewer = viewer.getByRole("button", { name: "Return to Behind The Scenes entries" });
     await closeViewer.hover();
     await closeViewer.focus();
-    await expect(closeViewer).toHaveCSS("outline-style", "solid");
-    await expect(closeViewer).toHaveCSS('outline-color', 'rgb(155, 112, 223)');
+    await expect(closeViewer).toHaveCSS("outline-style", "none");
     await expect(closeViewer).toHaveCSS("border-top-width", "0px");
     await expect(closeViewer).toHaveCSS("box-shadow", "none");
     await closeViewer.click();

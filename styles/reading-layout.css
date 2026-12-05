@@ -141,22 +141,6 @@
     #documentary-room .documentary-crt-episode-option { gap: 4px 10px; padding: 12px 4px; }
 }
 
-/* A diary entry scrolls from its caption to its horizontal image gallery. */
-#field-notes-room .field-note-viewer { overflow-y: auto; overflow-x: hidden; padding: var(--room-top) var(--room-edge) 32px; }
-#field-notes-room .field-note-viewer-header {
-    position: relative; top: auto; right: auto; width: auto; margin-left: 124px; min-height: 44px; overflow: visible;
-}
-#field-notes-room .field-note-viewer-header .field-note-viewer-meta { gap: 6px; }
-#field-notes-room .field-note-viewer-header .field-note-viewer-meta > :first-child { font-size: 13px; line-height: 1.5; }
-#field-notes-room .field-note-viewer-header .field-note-viewer-meta > :last-child { font-size: var(--room-title-size); line-height: 1.35; letter-spacing: .06em; }
-#field-notes-room .field-note-viewer-window { display: block; height: auto; min-height: 0; overflow: visible; padding: 24px 0 0; }
-#field-notes-room .field-note-viewer-details { height: auto; max-height: none; overflow: visible; padding: 0; }
-#field-notes-room .field-note-viewer-caption { width: min(100%,72ch); max-width: 72ch; margin: 0 auto 24px; font-size: 16px; line-height: 1.65; text-align: left; }
-#field-notes-room .field-note-viewer-link { display: flex; align-items: center; width: min(100%,72ch); font-size: 14px; min-height: 44px; }
-#field-notes-room .field-note-viewer-gallery-wrap { position: relative; margin-top: 24px; }
-#field-notes-room .field-note-viewer-gallery { min-height: 0; height: auto; overflow-x: auto; overflow-y: hidden; padding: 12px 0; }
-#field-notes-room .field-note-viewer-scroll-hint.is-text { display: none; }
-
 /* Enquiry identity and type scale apply on both layouts. */
 #collections-product-title { font-size: var(--room-title-size); }
 .collections-product-type { font-size: 13px; }

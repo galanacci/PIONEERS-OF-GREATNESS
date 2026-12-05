@@ -53,18 +53,22 @@ test('Mission uses the room scroll and keeps the terminal presentation',async({p
     }
 });
 
-test('Entry 062 reads through to its gallery without a nested text scrollbar',async({page},info)=>{
+test('Behind the Scenes restores its bounded caption and bottom gallery',async({page},info)=>{
     for(const width of widths(info)) {
         await page.setViewportSize({width,height:900});await page.goto('/');await openRoom(page,'field-notes-room');
         await page.getByRole('button',{name:'Open ENTRY 062',exact:true}).click();
         const viewer=page.locator('.field-note-viewer');
         await expect(viewer).toBeVisible();
-        await expect(page.locator('.field-note-viewer-details')).toHaveCSS('overflow-y','visible');
-        await expect(page.locator('.field-note-viewer-caption')).toHaveCSS('font-size','16px');
-        const caption=await page.locator('.field-note-viewer-caption').boundingBox();
+        await expect(page.locator('.field-note-viewer-details')).toHaveCSS('overflow-y','auto');
+        await expect(page.locator('.field-note-viewer-window')).toHaveCSS('display','grid');
+        await expect(page.locator('.field-note-viewer-caption')).toHaveCSS('font-size',width<=680?'16px':'18px');
         const gallery=await page.locator('.field-note-viewer-gallery').boundingBox();
-        expect(gallery.y).toBeGreaterThanOrEqual(caption.y+caption.height);
-        await page.locator('.field-note-viewer-gallery').scrollIntoViewIfNeeded();
+        const viewport=page.viewportSize();
+        expect(gallery.y).toBeGreaterThan(viewport.height*.65);
+        expect(gallery.y+gallery.height).toBeLessThanOrEqual(viewport.height+1);
+        await page.locator('.field-note-viewer-details').evaluate(node=>node.scrollTop=node.scrollHeight);
+        const afterScroll=await page.locator('.field-note-viewer-gallery').boundingBox();
+        expect(afterScroll.y).toBeCloseTo(gallery.y,0);
         await expect(page.locator('.field-note-viewer-gallery')).toBeInViewport();
         await expect(page.locator('.field-note-viewer-gallery')).toHaveCSS('overflow-x','auto');
         await viewer.evaluate(node=>node.scrollTop=0);
