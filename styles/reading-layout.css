@@ -186,3 +186,16 @@
         content: ''; position: absolute; inset: 0 calc(-1 * var(--room-edge)); z-index: -1; background: #080808;
     }
 }
+
+/* Top-right identities always lead with the title, then supporting text. */
+.world-room :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.journey-selector-header,.collections-header,.field-notes-header,.documentary-environment-header) {
+    display: flex; flex-direction: column; align-items: flex-end;
+}
+:is(#founder-room,#collections-room,#field-notes-room,#documentary-room) :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.journey-selector-header,.collections-header,.field-notes-header,.documentary-environment-header) > :is(h1,h2) {
+    order: -1; margin: 0 0 6px;
+}
+#founder-room.is-reading-room .founder-mission-entry-header h2 { grid-row: 1; margin: 0 0 6px; }
+#founder-room.is-reading-room .founder-mission-count,
+#founder-room.is-reading-room .founder-mission-state { grid-row: 2; }
+#founder-room.is-reading-room .founder-mission-phase { grid-row: 3; }
+#field-notes-room .field-note-viewer-header .field-note-viewer-meta > time { order: -1; }
