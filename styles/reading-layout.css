@@ -207,11 +207,16 @@
 #field-notes-room .field-note-viewer-header .field-note-viewer-link:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
 #field-notes-room .field-note-viewer-header .field-note-viewer-meta > time:last-child { order: 1; font-size: 10px; }
 
+/* Both Mission and BTS use one viewport-wide gradient size, independent of text height. */
+:root {
+    --room-header-gradient-height: calc(var(--room-top) + 90px + 42px);
+    --room-header-gradient-background: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px), transparent 100%);
+}
 /* Whole-room scrolling keeps its identity above a viewport-wide black fade. */
 .world-room.has-scrolling-header::before {
     content: ''; position: fixed; inset: 0 0 auto; z-index: 40; pointer-events: none;
-    height: calc(var(--room-top) + var(--scroll-header-height, 90px) + 42px);
-    background: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px), transparent 100%);
+    height: var(--room-header-gradient-height);
+    background: var(--room-header-gradient-background);
 }
 .world-room.has-scrolling-header .room-return { z-index: 60; }
 .world-room.has-scrolling-header .is-pinned-room-header {
@@ -226,8 +231,8 @@
 #field-notes-room .field-note-viewer-header { --bts-header-right: 40px; }
 #field-notes-room :is(.field-notes-header,.field-note-viewer-header)::before {
     content: ''; position: absolute; top: calc(-1 * var(--room-top)); right: calc(-1 * var(--bts-header-right));
-    width: 100vw; height: calc(100% + var(--room-top) + 42px); z-index: -1; pointer-events: none;
-    background: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px), transparent 100%);
+    width: 100vw; height: var(--room-header-gradient-height); z-index: -1; pointer-events: none;
+    background: var(--room-header-gradient-background);
 }
 #field-notes-room .field-notes-content > .room-return { z-index: 12; }
 @media (max-width:680px) {
