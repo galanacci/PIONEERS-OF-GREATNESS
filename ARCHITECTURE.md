@@ -2,7 +2,7 @@
 
 ## Visitor experience
 
-Ordinary homepage visits start at the original PoG.EXE desktop. The shortcut interaction supplies the user gesture needed to initiate audio; preserve this launch step. Existing direct content links and GALANACCI entry routes retain their own behaviour.
+Ordinary homepage visits start at the original PoG.EXE desktop. The shortcut interaction supplies the user gesture needed to initiate audio; preserve this launch step. Existing direct content links and GALANACCI entry routes retain their own behaviour. After ten seconds idle on the visible desktop, PoG.EXE drifts slowly and bounces within the window. Hover, focus and pointer interaction pause it; launching suspends it, and Exit starts a fresh idle period. Reduced-motion preferences keep the shortcut still.
 
 - `index.html` contains the semantic shell and room markup.
 - `style.css` is the stylesheet entry point.
