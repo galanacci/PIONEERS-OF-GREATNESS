@@ -7,21 +7,27 @@ export function initIdleShortcut({desktop, shortcut, getPosition, setPosition, g
     let vx = Math.cos(angle) * SPEED * (Math.random() < .5 ? -1 : 1);
     let vy = Math.sin(angle) * SPEED * (Math.random() < .5 ? -1 : 1);
     let timer = null, frame = 0, last = 0;
-    let lastPointer = null;
+    let deadline = null, catchUntil = 0;
 
     const allowed = () => getPosition() && !busy() && !document.hidden && !reducedMotion.matches
-        && !desktop.inert && getComputedStyle(desktop).visibility === 'visible'
-        && !(document.activeElement === shortcut && shortcut.matches(':focus-visible'));
+        && !desktop.inert && getComputedStyle(desktop).visibility === 'visible';
 
-    const pause = () => {
+    const clear = () => {
         clearTimeout(timer); timer = null;
         cancelAnimationFrame(frame); frame = 0;
         if (shortcut.classList.contains('is-idle-drifting')) save();
         shortcut.classList.remove('is-idle-drifting');
     };
+    const pause = () => {
+        clear();
+        // Hold the target briefly after pointer-down so a double click can
+        // finish even when its original ten-second deadline has passed.
+        catchUntil = performance.now() + 400;
+    };
+    const reset = () => { clear(); deadline = null; catchUntil = 0; };
     const tick = now => {
         frame = 0;
-        if (!allowed()) { pause(); return; }
+        if (!allowed()) { clear(); return; }
         const dt = Math.max(0, Math.min((now - last) / 1000, .05));
         last = now;
         const current = getPosition(), bounds = getBounds();
@@ -34,32 +40,23 @@ export function initIdleShortcut({desktop, shortcut, getPosition, setPosition, g
         frame = requestAnimationFrame(tick);
     };
     const resume = () => {
-        pause();
+        clear();
         if (!allowed()) return;
+        deadline ??= performance.now() + IDLE_DELAY;
         timer = setTimeout(() => {
             timer = null;
             if (!allowed()) return;
             last = performance.now();
             shortcut.classList.add('is-idle-drifting');
             frame = requestAnimationFrame(tick);
-        }, IDLE_DELAY);
+        }, Math.max(0, deadline - performance.now(), catchUntil - performance.now()));
     };
 
-    // Pointer focus and a parked cursor must not permanently disable the
-    // screensaver. Real activity restarts its ten-second timer; keyboard focus
-    // keeps the shortcut still so it remains easy to activate.
-    document.addEventListener('pointermove', event => {
-        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-        if (lastPointer?.x === event.clientX && lastPointer?.y === event.clientY) return;
-        lastPointer = {x:event.clientX, y:event.clientY};
-        resume();
-    }, {passive:true});
-    document.addEventListener('keydown', resume);
-    shortcut.addEventListener('focus', resume);
-    shortcut.addEventListener('blur', resume);
-    document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+    // Only opening the app cancels the countdown. Mouse movement, hover,
+    // focus and background clicks never postpone the original deadline.
+    document.addEventListener('visibilitychange', () => document.hidden ? clear() : resume());
     reducedMotion.addEventListener('change', resume);
-    ['pog:menu-opened', 'pog:room-opened', 'pog:start-requested'].forEach(name => window.addEventListener(name, pause));
-    window.addEventListener('pog:ambience-stop', resume);
+    ['pog:menu-opened', 'pog:room-opened', 'pog:start-requested'].forEach(name => window.addEventListener(name, reset));
+    window.addEventListener('pog:ambience-stop', () => { reset(); resume(); });
     return {pause, resume};
 }
