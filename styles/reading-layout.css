@@ -220,3 +220,16 @@
     width: calc(100% - 2 * var(--room-edge) - 124px) !important;
 }
 .room-scroll-header-spacer { height: var(--scroll-header-height); min-height: var(--scroll-header-height); flex: 0 0 var(--scroll-header-height); pointer-events: none; }
+
+/* BTS uses the Mission header's opaque band and 42px fade above scrolling content. */
+#field-notes-room .field-notes-header { --bts-header-right: var(--room-edge); }
+#field-notes-room .field-note-viewer-header { --bts-header-right: 40px; }
+#field-notes-room :is(.field-notes-header,.field-note-viewer-header)::before {
+    content: ''; position: absolute; top: calc(-1 * var(--room-top)); right: calc(-1 * var(--bts-header-right));
+    width: 100vw; height: calc(100% + var(--room-top) + 42px); z-index: -1; pointer-events: none;
+    background: linear-gradient(to bottom, #000 0%, #000 calc(100% - 42px), transparent 100%);
+}
+#field-notes-room .field-notes-content > .room-return { z-index: 12; }
+@media (max-width:680px) {
+    #field-notes-room .field-note-viewer-header { --bts-header-right: 24px; }
+}
