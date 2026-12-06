@@ -4,7 +4,7 @@
 @import url("styles/orientation-guard.css");
 @import url("styles/menu.css");
 @import url("styles/rooms.css");
-@import url("styles/field-notes.css");
+@import url("styles/field-notes.css?v=20261206-entry-background");
 @import url("styles/documentary.css");
 @import url("styles/collections.css?v=20261206-still-first");
 @import url("styles/founder.css");

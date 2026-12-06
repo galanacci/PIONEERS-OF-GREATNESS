@@ -794,7 +794,7 @@ test("Behind the Scenes loads the complete diary archive", async ({ page }) => {
     expect(requests).toBe(1);
 });
 
-test("Behind the Scenes opens a diary viewer with expandable entry images", async ({ page }) => {
+test("Behind the Scenes opens diary images as a full-screen reading background", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:open-room", {
         detail: { roomId: "field-notes-room", skipTransition: true }
@@ -824,41 +824,21 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
         const captionBox = await viewer.locator(".field-note-viewer-caption").boundingBox();
         expect(captionBox.y).toBeGreaterThanOrEqual(headerBox.y + headerBox.height + 24);
     }
-    const gallery = viewer.locator(".field-note-viewer-gallery");
-    const galleryImages = gallery.getByRole("button");
-    await expect(galleryImages.first()).toBeVisible();
-    expect(await galleryImages.count()).toBeGreaterThan(0);
-    if ((await page.viewportSize()).width <= 680) {
-        await expect(viewer.locator(".field-note-viewer-details")).toHaveCSS('overflow-y', 'auto');
-        if (await gallery.evaluate(node => node.scrollWidth > node.clientWidth + 2)) {
-            await expect(viewer.locator(".field-note-viewer-gallery-wrap")).toHaveAttribute("data-scroll-direction", /left|right/);
-        } else {
-            await expect(viewer.locator(".field-note-viewer-gallery-wrap")).not.toHaveAttribute("data-scroll-direction");
-        }
-    }
-    await galleryImages.first().click();
-    const lightbox = page.locator(".field-note-image-lightbox");
-    await expect(lightbox).toBeVisible();
-    const enlargedImage = lightbox.locator("img");
-    await expect(enlargedImage).toBeVisible();
-    expect(await galleryImages.count()).toBeGreaterThan(1);
-    const firstImageSource = await enlargedImage.getAttribute("src");
-    await lightbox.press("ArrowRight");
-    await expect(enlargedImage).not.toHaveAttribute("src", firstImageSource);
-    const secondImageSource = await enlargedImage.getAttribute("src");
-    await lightbox.dispatchEvent("pointerdown", { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 180, clientY: 200 });
-    await lightbox.dispatchEvent("pointerup", { pointerId: 7, pointerType: "touch", isPrimary: true, button: 0, clientX: 250, clientY: 202 });
-    await expect(enlargedImage).not.toHaveAttribute("src", secondImageSource);
-    await expect(enlargedImage).toHaveAttribute("src", firstImageSource);
-    if ((await page.viewportSize()).width > 680) {
-        const box = await enlargedImage.boundingBox();
-        expect(box.x).toBeGreaterThanOrEqual(0);
-        expect(box.y).toBeGreaterThanOrEqual(0);
-        expect(box.x + box.width).toBeLessThanOrEqual((await page.viewportSize()).width);
-        expect(box.y + box.height).toBeLessThanOrEqual((await page.viewportSize()).height);
-    }
-    await lightbox.click({ position: { x: 8, y: 8 } });
-    await expect(lightbox).toBeHidden();
+    const background = viewer.locator('.field-note-viewer-background');
+    await expect(background).toHaveAttribute('aria-busy', 'false');
+    await expect(background).toHaveCSS('object-fit', 'cover');
+    const imageBox = await background.boundingBox();
+    expect(imageBox.x).toBe(0);
+    expect(imageBox.y).toBe(0);
+    expect(imageBox.width).toBe((await page.viewportSize()).width);
+    expect(imageBox.height).toBe((await page.viewportSize()).height);
+    const firstImageSource = await background.getAttribute('src');
+    await viewer.getByRole('button', {name:'Next entry image',exact:true}).click();
+    await expect(background).not.toHaveAttribute('src', firstImageSource);
+    await viewer.getByRole('button', {name:'Previous entry image',exact:true}).focus();
+    await page.keyboard.press('ArrowLeft');
+    await expect(background).toHaveAttribute('src', firstImageSource);
+    await expect(viewer.locator('.field-note-viewer-details')).toHaveCSS('overflow-y', 'auto');
     const closeViewer = viewer.getByRole("button", { name: "Return to Behind The Scenes entries" });
     await closeViewer.hover();
     await closeViewer.focus();
