@@ -1,5 +1,27 @@
 import {test, expect} from '@playwright/test';
 
+test('BTS room and entry gradients have exactly the same dimensions as Mission', async ({page}, info) => {
+    await page.setViewportSize({width:info.project.name === 'mobile' ? 390 : 1440,height:600});
+    await page.goto('/#/founder');
+    await page.locator('[data-founder-section="mission"]').click();
+    await page.locator('#founder-room .room-return').click();
+    await page.locator('[data-founder-section="mission"]').click();
+    await expect(page.locator('#founder-room')).toHaveClass(/has-scrolling-header/);
+    const dimensions = node => {
+        const gradient = getComputedStyle(node, '::before');
+        return {height:gradient.height, background:gradient.backgroundImage};
+    };
+    const mission = await page.locator('#founder-room').evaluate(dimensions);
+    expect(mission.height).toBe('152px');
+    expect(mission.background).toContain('linear-gradient');
+    for (const entry of ['', '/18119049950027239']) {
+        await page.goto('/#/behind-the-scenes'+entry);
+        const header = page.locator(entry ? '.field-note-viewer-header' : '.field-notes-header');
+        await expect(header).toBeVisible();
+        expect(await header.evaluate(dimensions)).toEqual(mission);
+    }
+});
+
 test('whole-page Mission scrolling keeps the title and Back above a black fade', async ({page}, info) => {
     await page.setViewportSize(info.project.name === 'mobile' ? {width:390,height:844} : {width:1440,height:600});
     await page.goto('/#/founder');
