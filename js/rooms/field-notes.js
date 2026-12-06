@@ -54,17 +54,15 @@ function createEntryViewer(room) {
     details.className = "field-note-viewer-details";
     const meta = document.createElement("div");
     meta.className = "field-note-viewer-meta";
-    const entry = document.createElement("span");
+    const entry = document.createElement("a");
+    entry.className = "field-note-viewer-link";
+    entry.target = "_blank";
+    entry.rel = "noopener noreferrer";
     const date = document.createElement("time");
     meta.append(entry, date);
     const caption = document.createElement("p");
     caption.className = "field-note-viewer-caption";
-    const link = document.createElement("a");
-    link.className = "field-note-viewer-link";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "OPEN ENTRY";
-    details.append(caption, link);
+    details.append(caption);
     header.append(close, meta);
     const gallery = document.createElement("div");
     gallery.className = "field-note-viewer-gallery";
@@ -165,11 +163,11 @@ function createEntryViewer(room) {
         activeNote = note;
         writeLocation(["behind-the-scenes", note.id]);
         returnFocus = trigger;
-        entry.textContent = note.entry;
+        entry.textContent = `OPEN ${note.entry}`;
         date.dateTime = note.timestamp;
         date.textContent = formatDate(note.timestamp);
         caption.textContent = note.caption || "UNTITLED ENTRY";
-        link.href = note.instagramUrl;
+        entry.href = note.instagramUrl;
         gallery.replaceChildren(...note.images.map((src, index) => {
             const imageButton = document.createElement("button");
             imageButton.type = "button";
