@@ -3,15 +3,15 @@ const SPEED = 22; // Pixels per second: slow enough to catch and open.
 
 export function initIdleShortcut({desktop, shortcut, getPosition, setPosition, getBounds, save, busy}) {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const mouse = matchMedia('(hover: hover) and (pointer: fine)');
     const angle = Math.PI / 6 + Math.random() * Math.PI / 6;
     let vx = Math.cos(angle) * SPEED * (Math.random() < .5 ? -1 : 1);
     let vy = Math.sin(angle) * SPEED * (Math.random() < .5 ? -1 : 1);
     let timer = null, frame = 0, last = 0;
+    let lastPointer = null;
 
     const allowed = () => getPosition() && !busy() && !document.hidden && !reducedMotion.matches
         && !desktop.inert && getComputedStyle(desktop).visibility === 'visible'
-        && document.activeElement !== shortcut && !(mouse.matches && shortcut.matches(':hover'));
+        && !(document.activeElement === shortcut && shortcut.matches(':focus-visible'));
 
     const pause = () => {
         clearTimeout(timer); timer = null;
@@ -45,9 +45,17 @@ export function initIdleShortcut({desktop, shortcut, getPosition, setPosition, g
         }, IDLE_DELAY);
     };
 
-    shortcut.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') pause(); });
-    shortcut.addEventListener('pointerleave', resume);
-    shortcut.addEventListener('focus', pause);
+    // Pointer focus and a parked cursor must not permanently disable the
+    // screensaver. Real activity restarts its ten-second timer; keyboard focus
+    // keeps the shortcut still so it remains easy to activate.
+    document.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+        if (lastPointer?.x === event.clientX && lastPointer?.y === event.clientY) return;
+        lastPointer = {x:event.clientX, y:event.clientY};
+        resume();
+    }, {passive:true});
+    document.addEventListener('keydown', resume);
+    shortcut.addEventListener('focus', resume);
     shortcut.addEventListener('blur', resume);
     document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
     reducedMotion.addEventListener('change', resume);

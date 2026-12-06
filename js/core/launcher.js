@@ -1,5 +1,5 @@
 import { runPoGBoot } from "./boot.js?v=20261206-unpadded-counter";
-import { initIdleShortcut } from "./idle-shortcut.js";
+import { initIdleShortcut } from "./idle-shortcut.js?v=20261206-idle-activity";
 
 const POSITION_KEY = "pog:desktop-shortcut-position:v1";
 const HINT_KEY = "pog:desktop-shortcut-hint:v1";
