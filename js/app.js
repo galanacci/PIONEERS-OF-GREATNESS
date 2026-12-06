@@ -2,7 +2,7 @@ import { initLocations } from "./core/location.js?v=20261203-collections-launch"
 import { initAudio } from "./core/audio.js";
 import { initPageTemplate } from "./rooms/page-template.js";
 import { initScrollingHeaders } from "./rooms/scrolling-headers.js";
-import { initMenu } from "./core/menu.js?v=20261203-collections-launch";
+import { initMenu } from "./core/menu.js?v=20261206-random-video-start";
 import { initMenuSound } from "./core/menu-sound.js";
 import { initPresentationLock } from "./core/presentation-lock.js";
 import { initRoomController } from "./core/room-controller.js?v=20261204-room-entry";

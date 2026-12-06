@@ -19,6 +19,14 @@ export function initMenu() {
     let waitlistOpen = false;
     let pageWaitlist = null;
     let openingTimer = null;
+    let pendingVideoStart = false;
+    const randomizeVideoStart = () => {
+        if (!pendingVideoStart || !backgroundVideo || !Number.isFinite(backgroundVideo.duration) || backgroundVideo.duration <= 0) return;
+        // Leave enough footage before the loop so a new launch never starts on the final frame.
+        backgroundVideo.currentTime = Math.random() * Math.max(0, backgroundVideo.duration - 5);
+        pendingVideoStart = false;
+    };
+    backgroundVideo?.addEventListener("loadedmetadata", randomizeVideoStart);
     const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
     const select = (index, withSound = false) => {
         const next = (index + items.length) % items.length;
@@ -44,13 +52,18 @@ export function initMenu() {
         }, 220);
     };
     const hideOverlay = () => {
+        pendingVideoStart = false;
         window.clearTimeout(openingTimer);
         openingTimer = null;
         overlay.classList.remove("is-opening", "is-open");
         overlay.setAttribute("aria-hidden", "true");
     };
-    const open = () => {
+    const open = ({ randomize = false } = {}) => {
         showOverlay();
+        if (randomize) {
+            pendingVideoStart = true;
+            randomizeVideoStart();
+        }
         backgroundVideo?.play().catch(() => {});
         toggle.setAttribute("aria-expanded", "true");
         regions.forEach((region) => { region.inert = true; });
@@ -142,7 +155,7 @@ export function initMenu() {
             window.dispatchEvent(new CustomEvent("pog:start-requested"));
         }
     });
-    window.addEventListener("pog:opening-complete", open);
+    window.addEventListener("pog:opening-complete", () => open({ randomize: true }));
     window.addEventListener("pog:return-to-menu", open);
     window.addEventListener("pog:waitlist-complete", () => hideWaitlist());
     document.addEventListener("visibilitychange", () => {
