@@ -1,5 +1,20 @@
-import { hasCompletedIntroduction, rememberCompletion } from "../core/introduction-state.js";
+const COMPLETION_KEY = "pog:founder-introduction:v2";
 const FIRST_VISIT_SKIP_DELAY = 7000;
+function hasCompletedIntroduction() {
+    try {
+        return localStorage.getItem(COMPLETION_KEY) === "complete";
+    } catch {
+        return false;
+    }
+}
+
+function rememberCompletion() {
+    try {
+        localStorage.setItem(COMPLETION_KEY, "complete");
+    } catch {
+        // Storage can be unavailable in strict privacy modes; entry must still work.
+    }
+}
 
 function wait(milliseconds) {
     return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
@@ -269,7 +284,7 @@ export function initOpening() {
         replaying = false;
         const loadingPreview = event?.detail?.preview === "loading";
         const returning = loadingPreview || hasCompletedIntroduction();
-        const launchedFromDesktop = ["launcher", "site"].includes(event?.detail?.source);
+        const launchedFromDesktop = event?.detail?.source === "launcher";
         replayDestination = loadingPreview ? "menu" : returning ? "reveal" : "menu";
         returnFocus = null;
         if (!launchedFromDesktop) window.dispatchEvent(new CustomEvent("pog:show-transition"));
