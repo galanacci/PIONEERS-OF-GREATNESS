@@ -2,6 +2,8 @@
 
 ## Visitor experience
 
+Ordinary homepage visits start at the original PoG.EXE desktop. The shortcut interaction supplies the user gesture needed to initiate audio; preserve this launch step. Existing direct content links and GALANACCI entry routes retain their own behaviour.
+
 - `index.html` contains the semantic shell and room markup.
 - `style.css` is the stylesheet entry point.
 - `styles/tokens.css` owns visual constants.
