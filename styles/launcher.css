@@ -35,6 +35,7 @@
     transition: background-color 100ms ease, border-color 100ms ease;
 }
 .pog-exe-shortcut.is-ready { visibility: visible; }
+.pog-exe-shortcut.is-idle-drifting { will-change: transform; }
 .pog-exe-shortcut img { width: 74px; height: 74px; object-fit: contain; pointer-events: none; }
 .pog-exe-shortcut:hover { color: #fff; }
 .pog-exe-shortcut.is-selected,

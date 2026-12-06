@@ -1,4 +1,5 @@
 import { runPoGBoot } from "./boot.js?v=20261206-unpadded-counter";
+import { initIdleShortcut } from "./idle-shortcut.js";
 
 const POSITION_KEY = "pog:desktop-shortcut-position:v1";
 const HINT_KEY = "pog:desktop-shortcut-hint:v1";
@@ -88,13 +89,13 @@ export function initLauncher() {
         }
     };
 
-    const render = () => {
+    const render = (snapToGrid = true) => {
         if (!position) return;
 
         const bounds = positionBounds(shortcut);
         position = {
-            x: clamp(snap(position.x), EDGE, bounds.x),
-            y: clamp(snap(position.y), EDGE, bounds.y)
+            x: clamp(snapToGrid ? snap(position.x) : position.x, EDGE, bounds.x),
+            y: clamp(snapToGrid ? snap(position.y) : position.y, EDGE, bounds.y)
         };
 
         shortcut.style.transform =
@@ -102,6 +103,13 @@ export function initLauncher() {
 
         positionHint();
     };
+
+    const idle = initIdleShortcut({
+        desktop, shortcut, getPosition: () => position,
+        setPosition: next => { position = next; render(false); },
+        getBounds: () => ({...positionBounds(shortcut), minX: EDGE, minY: EDGE}),
+        save, busy: () => launching || dragging
+    });
 
     const initialise = () => {
         try {
@@ -125,6 +133,7 @@ export function initLauncher() {
         // grid coordinate has painted; it reads as a flicker on refresh.
         requestAnimationFrame(() => requestAnimationFrame(() => {
             shortcut.classList.add("is-ready");
+            idle.resume();
 
             if (!hintDismissed && shortcutHint) {
                 shortcutHint.classList.add("is-visible");
@@ -140,6 +149,7 @@ export function initLauncher() {
         if (launching) return;
 
         launching = true;
+        idle.pause();
         window.clearTimeout(mobileLaunchTimer);
         mobileLaunchTimer = null;
 
@@ -155,11 +165,13 @@ export function initLauncher() {
             });
         } finally {
             launching = false;
+            idle.resume();
         }
     };
 
     shortcut.addEventListener("pointerdown", (event) => {
         if (event.button !== undefined && event.button !== 0) return;
+        idle.pause();
 
         select();
         window.dispatchEvent(new CustomEvent("pog:menu-sound", {
@@ -210,6 +222,7 @@ export function initLauncher() {
             window.clearTimeout(mobileLaunchTimer);
             mobileLaunchTimer = window.setTimeout(launch, 0);
         }
+        idle.resume();
     };
 
     shortcut.addEventListener("pointerup", finishDrag);
@@ -235,12 +248,15 @@ export function initLauncher() {
     desktop.addEventListener("pointerdown", (event) => {
         if (event.target === desktop) {
             shortcut.classList.remove("is-selected");
+            idle.resume();
         }
     });
 
     window.addEventListener("resize", () => {
+        idle.pause();
         render();
         save();
+        idle.resume();
     });
 
     if (shortcutHint) {

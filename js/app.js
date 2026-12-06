@@ -13,7 +13,7 @@ import { initOpening } from "./rooms/founder.js?v=20260919-loading-preview";
 import { initFounderHub } from "./rooms/founder-hub.js?v=20261205-select-chapter";
 import { initFounderMission } from "./rooms/founder-mission.js";
 import { initWaitlist } from "./services/waitlist.js";
-import { initLauncher } from "./core/launcher.js?v=20261206-unpadded-counter";
+import { initLauncher } from "./core/launcher.js?v=20261206-idle-drift";
 import { initExternalEntry } from "./core/external-entry.js?v=20261206-unpadded-counter";
 import { initTouchFeedback } from "./core/touch-feedback.js";
 import { initPerformanceTier } from "./core/performance-tier.js";
