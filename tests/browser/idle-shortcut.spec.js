@@ -18,6 +18,7 @@ async function idleDesktop(page) {
 test('waits ten seconds, moves slowly and bounces off both edges', async ({page}) => {
     const shortcut = await idleDesktop(page);
     const start = await shortcut.boundingBox();
+    const instruction = await page.locator('#pog-exe-hint').boundingBox();
     await page.clock.runFor(9990);
     await expect(shortcut).not.toHaveClass(/is-idle-drifting/);
     expect((await shortcut.boundingBox()).x).toBe(start.x);
@@ -26,6 +27,7 @@ test('waits ten seconds, moves slowly and bounces off both edges', async ({page}
     const after = await shortcut.boundingBox();
     expect(after.x).toBeLessThan(start.x); // Started at the lower-right corner, heading outward.
     expect(after.y).toBeLessThan(start.y);
+    expect(await page.locator('#pog-exe-hint').boundingBox()).toEqual(instruction);
     expect(Math.hypot(after.x-start.x,after.y-start.y)).toBeLessThan(13);
     expect(after.x).toBeGreaterThanOrEqual(20);
     expect(after.y).toBeGreaterThanOrEqual(20);

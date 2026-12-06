@@ -28,6 +28,11 @@ test("the launch instruction matches the input mode and is remembered after use"
     const hint = page.locator("#pog-exe-hint");
     const shortcut = page.locator("#pog-exe-shortcut");
     await expect(hint).toHaveText(isTouch ? "TAP TO OPEN" : "DOUBLE CLICK TO OPEN");
+    await expect(hint).toBeVisible();
+    const hintBox = await hint.boundingBox();
+    const footerBox = await page.locator('.copyright').boundingBox();
+    expect(hintBox.y).toBeCloseTo(page.viewportSize().height-footerBox.y-footerBox.height, 0);
+    expect(hintBox.x+hintBox.width/2).toBeCloseTo(footerBox.x+footerBox.width/2, 0);
     await expect(shortcut).toHaveAttribute("aria-label", isTouch ? /Tap to enter/ : /Double click or press Enter/);
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     if (isTouch) await shortcut.tap();

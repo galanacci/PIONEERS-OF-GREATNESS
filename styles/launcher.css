@@ -47,9 +47,10 @@
 .pog-exe-shortcut:active { border-color: #a981e8; }
 
 .pog-exe-hint {
-    position: absolute;
-    top: 0;
-    left: 0;
+    position: fixed;
+    top: 25px;
+    left: 50%;
+    transform: translateX(-50%);
     z-index: 2;
     box-sizing: border-box;
     width: 200px;
