@@ -1,5 +1,5 @@
 import { ENTRY_CONTEXT } from "./entry-context.js";
-import { runPoGBoot } from "./boot.js";
+import { runPoGBoot } from "./boot.js?v=20261206-unpadded-counter";
 
 let started = false;
 

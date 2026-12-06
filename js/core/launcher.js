@@ -1,4 +1,4 @@
-import { runPoGBoot } from "./boot.js";
+import { runPoGBoot } from "./boot.js?v=20261206-unpadded-counter";
 
 const POSITION_KEY = "pog:desktop-shortcut-position:v1";
 const HINT_KEY = "pog:desktop-shortcut-hint:v1";
