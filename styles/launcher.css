@@ -6,10 +6,6 @@
     z-index: 20;
     overflow: hidden;
     background-color: #000;
-    background-image:
-        linear-gradient(rgba(103, 60, 175, .11) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(103, 60, 175, .11) 1px, transparent 1px);
-    background-size: 16px 16px;
 }
 
 .pog-exe-shortcut {
