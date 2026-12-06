@@ -50,23 +50,6 @@ export function initLauncher() {
         // Persistence is optional.
     }
 
-    const positionHint = () => {
-        if (!shortcutHint || !position) return;
-
-        const width = 200;
-        const x = clamp(
-            position.x + (shortcut.offsetWidth / 2) - (width / 2),
-            8,
-            Math.max(8, window.innerWidth - width - 8)
-        );
-        const below = position.y + shortcut.offsetHeight + 9;
-        const y = below + 24 <= window.innerHeight
-            ? below
-            : Math.max(8, position.y - 27);
-
-        shortcutHint.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    };
-
     const dismissHint = () => {
         if (!shortcutHint || hintDismissed) return;
 
@@ -101,7 +84,6 @@ export function initLauncher() {
         shortcut.style.transform =
             `translate3d(${position.x}px, ${position.y}px, 0)`;
 
-        positionHint();
     };
 
     const idle = initIdleShortcut({
