@@ -27,7 +27,9 @@ export function initPageTemplate() {
     };
     const menuButton=target=>{
         const button=target.closest?.('.world-room button');
-        return button?.textContent.trim()==='MENU'?button:null;
+        // Founder MENU controls already return to the main menu directly.
+        // Leave their native click/keyboard handlers free of the quick-menu interception.
+        return button?.textContent.trim()==='MENU'&&!button.closest('#founder-room')?button:null;
     };
     const show=(button,source='click')=>{
         if(anchor===button){

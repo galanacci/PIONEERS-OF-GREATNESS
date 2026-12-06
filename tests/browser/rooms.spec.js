@@ -742,13 +742,12 @@ test("Founder Journey keeps individual totems and returns straight to Founder", 
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowRight");
     await expect(page.locator(".founder-journey-media model-viewer")).toHaveJSProperty("src", "src/founder/journey/06-the-first-piece.glb");
-    await page.locator(".founder-journey-return").click();
-    await expect(page.locator('.page-quick-menu')).toBeVisible();
-    await page.keyboard.press('Escape');
     await page.getByRole('button',{name:'Back to Founder',exact:true}).click();
     await expect(page.locator('#founder-hub')).toBeVisible();
     await expect(page.locator('.journey-space')).toHaveCount(0);
-    await page.getByRole('button',{name:'Back to menu',exact:true}).click();
+    await page.locator('[data-founder-section="journey"]').click();
+    await page.locator(".founder-journey-return").click();
+    await expect(page.locator('.page-quick-menu')).toHaveCount(0);
     await expect(page.locator("#founder-room")).not.toHaveClass(/is-open/);
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
 });
