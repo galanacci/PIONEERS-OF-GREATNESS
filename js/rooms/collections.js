@@ -12,6 +12,15 @@ export function initCollections() {
     const status = document.getElementById("collections-status");
     const page = document.getElementById("collections-product-sheet");
     const back = room?.querySelector(".room-return");
+    const backgroundVideo = room?.querySelector(".collections-background-video");
+    let roomActive = false;
+    const syncBackgroundVideo = () => {
+        if (!backgroundVideo) return;
+        if (roomActive && !document.hidden && !room.classList.contains("is-product-open")) {
+            backgroundVideo.play().catch(() => {});
+        } else backgroundVideo.pause();
+    };
+    document.addEventListener("visibilitychange", syncBackgroundVideo);
     const imagePrevious = page?.querySelector(".collections-image-previous");
     const imageNext = page?.querySelector(".collections-image-next");
     if (!room || !stage || !canvas || !status || !page || !back || !imagePrevious || !imageNext) return;
@@ -255,6 +264,7 @@ export function initCollections() {
         fillProduct(focused, colourway);
         closePanels();
         room.classList.add("is-product-open");
+        syncBackgroundVideo();
         page.classList.add("is-visible");
         page.setAttribute("aria-hidden", "false");
         page.inert = false;
@@ -268,6 +278,7 @@ export function initCollections() {
         imageSwipe = null;
         closePanels();
         room.classList.remove("is-product-open");
+        syncBackgroundVideo();
         room.classList.remove('is-image-background');
         page.classList.remove("is-visible");
         page.setAttribute("aria-hidden", "true");
@@ -518,12 +529,16 @@ export function initCollections() {
 
     window.addEventListener("pog:room-opened", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
+        roomActive = true;
+        syncBackgroundVideo();
         readySent = false;
         sendReady();
         mount(event.detail.route);
     });
     window.addEventListener("pog:room-closing", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
+        roomActive = false;
+        syncBackgroundVideo();
         clearTimeout(showroomTimeout);
         scene?.detach();
         closeProduct();
