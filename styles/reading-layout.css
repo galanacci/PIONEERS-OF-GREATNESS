@@ -226,7 +226,12 @@
 }
 .room-scroll-header-spacer { height: var(--scroll-header-height); min-height: var(--scroll-header-height); flex: 0 0 var(--scroll-header-height); pointer-events: none; }
 
-/* BTS uses the Mission header's opaque band and 42px fade above scrolling content. */
+/* BTS retains the same header dimensions, with a translucent shadow over photographs. */
+#field-notes-room {
+    --room-header-gradient-background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, rgba(0,0,0,.38) 48%, rgba(0,0,0,.12) 76%, transparent 100%);
+}
+#field-notes-room :is(.field-notes-header,.field-note-viewer-header,.room-return) { text-shadow: 0 1px 4px #000, 0 0 10px rgba(0,0,0,.75); }
+#field-notes-room .room-return::before { filter: drop-shadow(0 1px 3px rgba(0,0,0,.9)); }
 #field-notes-room .field-notes-header { --bts-header-right: var(--room-edge); }
 #field-notes-room .field-note-viewer-header { --bts-header-right: 40px; }
 #field-notes-room :is(.field-notes-header,.field-note-viewer-header)::before {

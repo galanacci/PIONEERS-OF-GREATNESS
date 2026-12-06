@@ -18,7 +18,11 @@ test('BTS room and entry gradients have exactly the same dimensions as Mission',
         await page.goto('/#/behind-the-scenes'+entry);
         const header = page.locator(entry ? '.field-note-viewer-header' : '.field-notes-header');
         await expect(header).toBeVisible();
-        expect(await header.evaluate(dimensions)).toEqual(mission);
+        const bts = await header.evaluate(dimensions);
+        expect(bts.height).toBe(mission.height);
+        expect(bts.background).toContain('rgba(0, 0, 0, 0.72)');
+        expect(bts.background).toContain('rgba(0, 0, 0, 0.38)');
+        expect(await header.evaluate(node => getComputedStyle(node).textShadow)).not.toBe('none');
     }
 });
 
