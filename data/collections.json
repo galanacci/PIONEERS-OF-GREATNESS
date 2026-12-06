@@ -161,7 +161,12 @@
               }
             }
           ],
-          "model": "src/collections/models/forge-denim-jacket.glb"
+          "model": "src/collections/models/forge-denim-jacket.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/preview-piece-01-geometry.glb",
+            "materials": "src/collections/showroom/preview-piece-01-indigo-blue.gltf",
+            "still": "src/collections/showroom/preview-piece-01-indigo-blue.webp"
+          }
         },
         {
           "id": "all-black",
@@ -206,7 +211,12 @@
               }
             }
           ],
-          "model": "src/collections/models/colourways/forge-denim-jacket-all-black.glb"
+          "model": "src/collections/models/colourways/forge-denim-jacket-all-black.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/preview-piece-01-geometry.glb",
+            "materials": "src/collections/showroom/preview-piece-01-all-black.gltf",
+            "still": "src/collections/showroom/preview-piece-01-all-black.webp"
+          }
         },
         {
           "id": "vintage-blue",
@@ -251,7 +261,12 @@
               }
             }
           ],
-          "model": "src/collections/models/colourways/forge-denim-jacket-vintage-blue.glb"
+          "model": "src/collections/models/colourways/forge-denim-jacket-vintage-blue.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/preview-piece-01-geometry.glb",
+            "materials": "src/collections/showroom/preview-piece-01-vintage-blue.gltf",
+            "still": "src/collections/showroom/preview-piece-01-vintage-blue.webp"
+          }
         },
         {
           "id": "camo",
@@ -296,7 +311,12 @@
               }
             }
           ],
-          "model": "src/collections/models/colourways/forge-denim-jacket-camo.glb"
+          "model": "src/collections/models/colourways/forge-denim-jacket-camo.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/preview-piece-01-geometry.glb",
+            "materials": "src/collections/showroom/preview-piece-01-camo.gltf",
+            "still": "src/collections/showroom/preview-piece-01-camo.webp"
+          }
         }
       ],
       "sizes": [
@@ -445,7 +465,12 @@
               }
             }
           ],
-          "model": "src/collections/models/forge-denim-vest.glb"
+          "model": "src/collections/models/forge-denim-vest.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/forge-denim-vest-geometry.glb",
+            "materials": "src/collections/showroom/forge-denim-vest-indigo-blue.gltf",
+            "still": "src/collections/showroom/forge-denim-vest-indigo-blue.webp"
+          }
         },
         {
           "id": "all-black",
@@ -480,7 +505,12 @@
               }
             }
           ],
-          "model": "src/collections/models/colourways/forge-denim-vest-all-black.glb"
+          "model": "src/collections/models/colourways/forge-denim-vest-all-black.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/forge-denim-vest-geometry.glb",
+            "materials": "src/collections/showroom/forge-denim-vest-all-black.gltf",
+            "still": "src/collections/showroom/forge-denim-vest-all-black.webp"
+          }
         },
         {
           "id": "vintage-blue",
@@ -515,7 +545,12 @@
               }
             }
           ],
-          "model": "src/collections/models/colourways/forge-denim-vest-vintage-blue.glb"
+          "model": "src/collections/models/colourways/forge-denim-vest-vintage-blue.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/forge-denim-vest-geometry.glb",
+            "materials": "src/collections/showroom/forge-denim-vest-vintage-blue.gltf",
+            "still": "src/collections/showroom/forge-denim-vest-vintage-blue.webp"
+          }
         },
         {
           "id": "camo",
@@ -550,7 +585,12 @@
               }
             }
           ],
-          "model": "src/collections/models/colourways/forge-denim-vest-camo.glb"
+          "model": "src/collections/models/colourways/forge-denim-vest-camo.glb",
+          "showroom": {
+            "geometry": "src/collections/showroom/forge-denim-vest-geometry.glb",
+            "materials": "src/collections/showroom/forge-denim-vest-camo.gltf",
+            "still": "src/collections/showroom/forge-denim-vest-camo.webp"
+          }
         }
       ],
       "sizes": [
