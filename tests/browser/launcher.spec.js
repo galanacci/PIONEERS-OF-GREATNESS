@@ -1,9 +1,19 @@
 import { test, expect } from "@playwright/test";
 
-test("selects an appropriate launch asset and performance tier for the device", async ({ page }) => {
+async function openDesktop(page) {
+    await page.addInitScript(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.goto("/");
+    await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/, {timeout:7000});
+    await expect(page.locator("#pog-launch-loading")).toBeHidden();
+    await page.getByRole("menuitem", {name:"EXIT",exact:true}).click();
+    await expect(page.locator("#pog-desktop")).toHaveCSS("visibility","visible");
+}
+
+
+test("selects an appropriate launch asset and performance tier for the device", async ({ page }) => {
+    await openDesktop(page);
     const loadingVideo = page.locator("#pog-launch-loading-video");
-    await expect(loadingVideo).not.toHaveAttribute("src", /.+/);
+    await expect(loadingVideo).toHaveAttribute("src", /pog-launch-loading-(mobile|desktop)-optimized\.mp4$/);
     await expect(loadingVideo).toHaveAttribute("preload", "none");
     await expect(loadingVideo).toHaveAttribute("data-mobile-src", /pog-launch-loading-mobile-optimized\.mp4$/);
     await expect(loadingVideo).toHaveAttribute("data-desktop-src", /pog-launch-loading-desktop-optimized\.mp4$/);
@@ -23,7 +33,7 @@ test("loading preview opens the main menu after the launch screen", async ({ pag
 });
 
 test("the launch instruction matches the input mode and is remembered after use", async ({ page }) => {
-    await page.goto("/");
+    await openDesktop(page);
     const isTouch = page.viewportSize()?.width <= 680;
     const hint = page.locator("#pog-exe-hint");
     const shortcut = page.locator("#pog-exe-shortcut");
@@ -40,7 +50,7 @@ test("the launch instruction matches the input mode and is remembered after use"
 });
 
 test("the main menu fades in but hard-cuts when exiting", async ({ page }) => {
-    await page.goto("/");
+    await openDesktop(page);
     await page.evaluate(() => window.dispatchEvent(new CustomEvent("pog:opening-complete")));
     const menu = page.locator("#menu-overlay");
     await expect(menu).toHaveClass(/is-open/);
@@ -55,7 +65,7 @@ test("the main menu fades in but hard-cuts when exiting", async ({ page }) => {
 
 test("PoG.EXE behaves like a persistent desktop shortcut", async ({ page }) => {
     test.skip(page.viewportSize()?.width <= 680, "Mobile uses single-tap launch.");
-    await page.goto("/");
+    await openDesktop(page);
     const shortcut = page.locator("#pog-exe-shortcut");
     await expect(shortcut).toBeVisible();
     await expect(shortcut).toHaveText("PoG.EXE");
@@ -74,11 +84,14 @@ test("PoG.EXE behaves like a persistent desktop shortcut", async ({ page }) => {
 
 test("double clicking PoG.EXE starts the returning entry path", async ({ page }) => {
     test.skip(page.viewportSize()?.width <= 680, "Touch launch uses a single tap.");
-    await page.goto("/");
+    await openDesktop(page);
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.reload();
+    await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
+    await expect(page.locator("#pog-launch-loading")).toBeHidden();
+    await page.getByRole("menuitem", {name:"EXIT",exact:true}).click();
     const progress = page.locator("#pog-launch-progress");
-    await expect(progress).toHaveAttribute("aria-valuenow", "0");
+    await expect(progress).toHaveAttribute("aria-valuenow", "100");
     const progressAtStart = page.evaluate(() => new Promise((resolve) => {
         window.addEventListener("pog:start-requested", () => {
             resolve(document.getElementById("pog-launch-progress")?.getAttribute("aria-valuenow"));
@@ -107,9 +120,12 @@ test("double clicking PoG.EXE starts the returning entry path", async ({ page })
 
 test("a mobile tap selects PoG.EXE briefly then launches", async ({ page }) => {
     test.skip(page.viewportSize()?.width > 680, "Touch-launch behavior is mobile only.");
-    await page.goto("/");
+    await openDesktop(page);
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.reload();
+    await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
+    await expect(page.locator("#pog-launch-loading")).toBeHidden();
+    await page.getByRole("menuitem", {name:"EXIT",exact:true}).click();
     const shortcut = page.locator("#pog-exe-shortcut");
     const sawSelected = page.evaluate(() => new Promise((resolve) => {
         const shortcutElement = document.getElementById("pog-exe-shortcut");
@@ -131,12 +147,10 @@ test("a mobile tap selects PoG.EXE briefly then launches", async ({ page }) => {
 
 test("the narrated poem retains every word already spoken", async ({ page }) => {
     test.skip(page.viewportSize()?.width <= 680, "Desktop timing diagnostic.");
+    await page.addInitScript(() => localStorage.removeItem("pog:founder-introduction:v2"));
     await page.goto("/");
-    await page.evaluate(() => localStorage.removeItem("pog:founder-introduction:v2"));
-    await page.reload();
-    await page.locator("#pog-exe-shortcut").dblclick();
     await expect(page.locator("#founder-introduction")).toHaveClass(/is-open/, { timeout: 5000 });
-    await page.waitForFunction(() => document.querySelector("#founder-poem-narration")?.currentTime >= 5.8, null, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelectorAll("#founder-introduction-copy .is-active .founder-narrated-word.is-visible").length >= 19, null, { timeout: 15000 });
     const state = await page.locator("#founder-introduction-copy .is-active").evaluate((element) => ({
         text: element.textContent,
         words: [...element.querySelectorAll(".founder-narrated-word")].map((word) => ({
@@ -151,10 +165,8 @@ test("the narrated poem retains every word already spoken", async ({ page }) => 
 
 test("the first-visit poem reveals a clean delayed skip path", async ({ page }) => {
     test.skip(page.viewportSize()?.width <= 680, "One desktop timing check covers the shared poem controller.");
+    await page.addInitScript(() => localStorage.removeItem("pog:founder-introduction:v2"));
     await page.goto("/");
-    await page.evaluate(() => localStorage.removeItem("pog:founder-introduction:v2"));
-    await page.reload();
-    await page.locator("#pog-exe-shortcut").dblclick();
     const introduction = page.locator("#founder-introduction");
     const skip = page.locator("#founder-introduction-skip");
     await expect(introduction).toHaveClass(/is-open/, { timeout: 5000 });

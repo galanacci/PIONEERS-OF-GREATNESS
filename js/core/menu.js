@@ -105,7 +105,9 @@ export function initMenu() {
             return;
         }
 
-        close();
+        close(false);
+        history.replaceState(null, "", location.pathname + location.search);
+        document.getElementById("pog-exe-shortcut")?.focus({ preventScroll: true });
     };
     const activate = (item) => {
         select(items.indexOf(item));
@@ -185,8 +187,7 @@ export function initMenu() {
         } else if (event.key === "Enter") { event.preventDefault(); activate(items[selected]); }
         else if (event.key === "Escape") {
             event.preventDefault();
-            if (ENTRY_CONTEXT.returnUrl) exitExperience();
-            else close();
+            exitExperience();
         }
     });
 }
