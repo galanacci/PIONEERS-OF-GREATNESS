@@ -34,218 +34,213 @@ function createNote(note, openEntry) {
 }
 
 function createEntryViewer(room) {
-    const viewer = document.createElement("section");
-    viewer.className = "field-note-viewer";
+    const viewer = document.createElement('section');
+    viewer.className = 'field-note-viewer';
     viewer.hidden = true;
-    viewer.setAttribute("role", "dialog");
-    viewer.setAttribute("aria-modal", "true");
-    viewer.setAttribute("aria-label", "Behind The Scenes diary entry");
-    const windowElement = document.createElement("div");
-    windowElement.className = "field-note-viewer-window";
-    const close = document.createElement("button");
-    close.type = "button";
-    close.className = "room-return field-note-viewer-back";
-    close.setAttribute("aria-label", "Return to Behind The Scenes entries");
-    const header = document.createElement("header");
-    // Uses the archive header wrapper so the return emblem retains its exact
-    // room-level position and interaction treatment.
-    header.className = "field-note-viewer-header archive-heading-right";
-    const details = document.createElement("div");
-    details.className = "field-note-viewer-details";
-    const meta = document.createElement("div");
-    meta.className = "field-note-viewer-meta";
-    const entry = document.createElement("a");
-    entry.className = "field-note-viewer-link";
-    entry.target = "_blank";
-    entry.rel = "noopener noreferrer";
-    const date = document.createElement("time");
+    viewer.setAttribute('role', 'dialog');
+    viewer.setAttribute('aria-modal', 'true');
+    viewer.setAttribute('aria-label', 'Behind The Scenes diary entry');
+    const background = document.createElement('img');
+    background.className = 'field-note-viewer-background';
+    background.alt = '';
+    background.draggable = false;
+    const overlay = document.createElement('div');
+    overlay.className = 'field-note-viewer-shade';
+    overlay.setAttribute('aria-hidden', 'true');
+    const windowElement = document.createElement('div');
+    windowElement.className = 'field-note-viewer-window';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'room-return field-note-viewer-back';
+    close.setAttribute('aria-label', 'Return to Behind The Scenes entries');
+    const header = document.createElement('header');
+    header.className = 'field-note-viewer-header archive-heading-right';
+    const meta = document.createElement('div');
+    meta.className = 'field-note-viewer-meta';
+    const entry = document.createElement('a');
+    entry.className = 'field-note-viewer-link';
+    entry.target = '_blank';
+    entry.rel = 'noopener noreferrer';
+    const date = document.createElement('time');
     meta.append(entry, date);
-    const caption = document.createElement("p");
-    caption.className = "field-note-viewer-caption";
-    details.append(caption);
     header.append(close, meta);
-    const gallery = document.createElement("div");
-    gallery.className = "field-note-viewer-gallery";
-    gallery.setAttribute("aria-label", "Entry images. Select an image to enlarge it.");
-    const galleryWrap = document.createElement("div");
-    galleryWrap.className = "field-note-viewer-gallery-wrap";
-    const textScrollHint = document.createElement("span");
-    textScrollHint.className = "field-note-viewer-scroll-hint is-text";
-    textScrollHint.setAttribute("aria-hidden", "true");
-    const galleryScrollHint = document.createElement("span");
-    galleryScrollHint.className = "field-note-viewer-scroll-hint is-gallery";
-    galleryScrollHint.setAttribute("aria-hidden", "true");
-    galleryWrap.append(gallery);
-    // Keep the carousel cue as a sibling of the scrolling track: mobile
-    // browsers composite overflow content above descendants of that track.
-    windowElement.append(details, galleryWrap, textScrollHint, galleryScrollHint);
-    viewer.append(header, windowElement);
+    const details = document.createElement('div');
+    details.className = 'field-note-viewer-details';
+    const caption = document.createElement('p');
+    caption.className = 'field-note-viewer-caption';
+    details.append(caption);
+    const textScrollHint = document.createElement('span');
+    textScrollHint.className = 'field-note-viewer-scroll-hint is-text';
+    textScrollHint.setAttribute('aria-hidden', 'true');
+    const controls = document.createElement('nav');
+    controls.className = 'field-note-background-controls';
+    controls.setAttribute('aria-label', 'Entry image navigation');
+    const previous = document.createElement('button');
+    previous.type = 'button';
+    previous.className = 'field-note-background-step is-previous';
+    previous.setAttribute('aria-label', 'Previous entry image');
+    previous.textContent = '‹';
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'field-note-background-step is-next';
+    next.setAttribute('aria-label', 'Next entry image');
+    next.textContent = '›';
+    const indicators = document.createElement('div');
+    indicators.className = 'field-note-background-indicators';
+    const count = document.createElement('p');
+    count.className = 'field-note-background-count';
+    count.setAttribute('role', 'status');
+    count.setAttribute('aria-live', 'polite');
+    count.setAttribute('aria-atomic', 'true');
+    controls.append(previous, indicators, next, count);
+    windowElement.append(details, textScrollHint, controls);
+    viewer.append(background, overlay, windowElement, header);
     room.append(viewer);
 
-    const lightbox = document.createElement("section");
-    lightbox.className = "field-note-image-lightbox";
-    lightbox.hidden = true;
-    lightbox.setAttribute("role", "dialog");
-    lightbox.setAttribute("aria-modal", "true");
-    lightbox.tabIndex = -1;
-    const lightboxImage = document.createElement("img");
-    lightboxImage.alt = "";
-    lightbox.append(lightboxImage);
-    room.append(lightbox);
-
+    const archive = room.querySelector('.field-notes-content');
+    let archiveWasInert = false;
     let activeNote = null;
-    let lightboxIndex = 0;
-    let lightboxPointer = null;
+    let imageIndex = 0;
+    let imageRequest = 0;
+    let pointer = null;
     let returnFocus = null;
     let returnAnimationTimer;
     const updateScrollHints = () => {
-        const textScrollable = details.scrollHeight > details.clientHeight + 2;
-        textScrollHint.hidden = !textScrollable;
-        if (textScrollable) {
-            textScrollHint.dataset.direction = details.scrollTop + details.clientHeight >= details.scrollHeight - 2 ? "up" : "down";
-        }
-        const galleryScrollable = gallery.scrollWidth > gallery.clientWidth + 2;
-        galleryScrollHint.hidden = !galleryScrollable;
-        if (galleryScrollable) {
-            const direction = gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 2 ? "left" : "right";
-            galleryScrollHint.dataset.direction = direction;
-            galleryWrap.dataset.scrollDirection = direction;
-            // The cue is a sibling overlay. Measure against the thumbnail
-            // frame itself so it remains exactly vertically centred.
-            galleryScrollHint.style.top = `${galleryWrap.offsetTop + galleryWrap.clientHeight / 2}px`;
-        } else {
-            delete galleryWrap.dataset.scrollDirection;
-            galleryScrollHint.style.removeProperty("top");
-        }
+        const scrollable = details.scrollHeight > details.clientHeight + 2;
+        textScrollHint.hidden = !scrollable;
+        textScrollHint.dataset.direction = details.scrollTop + details.clientHeight >= details.scrollHeight - 2 ? 'up' : 'down';
     };
-    const closeLightbox = () => {
-        lightbox.hidden = true;
-        lightbox.classList.remove("is-dragging");
-        lightboxPointer = null;
-    };
-    const showLightboxImage = (index) => {
+    const showImage = (index, first = false) => {
         if (!activeNote?.images?.length) return;
-        const imageCount = activeNote.images.length;
-        lightboxIndex = (index + imageCount) % imageCount;
-        lightboxImage.src = activeNote.images[lightboxIndex];
-        lightboxImage.alt = `${activeNote.entry}, image ${lightboxIndex + 1} of ${imageCount}`;
-        lightbox.setAttribute("aria-label", `Enlarged diary image ${lightboxIndex + 1} of ${imageCount}. Swipe or drag left and right to navigate. Tap or click to close.`);
-        [-1, 1].forEach((offset) => {
-            const preload = new Image();
-            preload.src = activeNote.images[(lightboxIndex + offset + imageCount) % imageCount];
+        const note = activeNote;
+        imageIndex = (index + note.images.length) % note.images.length;
+        const request = ++imageRequest;
+        const source = note.images[imageIndex];
+        const alt = `${note.entry}, image ${imageIndex + 1} of ${note.images.length}`;
+        count.textContent = `${imageIndex + 1} / ${note.images.length}`;
+        background.setAttribute('aria-busy', 'true');
+        const dots = [...indicators.children];
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('is-active', i === imageIndex);
+            if (i === imageIndex) dot.setAttribute('aria-current', 'true');
+            else dot.removeAttribute('aria-current');
+        });
+        const selectedDot = dots[imageIndex];
+        if (selectedDot) {
+            indicators.scrollLeft = selectedDot.offsetLeft - indicators.clientWidth / 2 + selectedDot.offsetWidth / 2;
+            if (indicators.contains(document.activeElement)) selectedDot.focus({preventScroll:true});
+        }
+        if (first) {
+            background.src = thumbnailFor(source);
+            background.alt = alt;
+            background.onerror = () => {
+                if (request === imageRequest) { background.onerror = null; background.src = source; }
+            };
+        }
+        // Decode off-screen so slow image requests never replace the current
+        // photograph with a blank frame. Ignore late responses after navigation.
+        const candidate = new Image();
+        candidate.decoding = 'async';
+        candidate.src = source;
+        candidate.decode().then(() => {
+            if (request !== imageRequest || activeNote !== note || viewer.hidden) return;
+            background.onerror = null;
+            background.src = source;
+            background.alt = alt;
+            background.dataset.imageIndex = String(imageIndex);
+            background.setAttribute('aria-busy', 'false');
+            if (note.images.length > 1) [-1, 1].forEach(offset => {
+                const preload = new Image();
+                preload.src = note.images[(imageIndex + offset + note.images.length) % note.images.length];
+            });
+        }).catch(() => {
+            if (request !== imageRequest || viewer.hidden) return;
+            background.setAttribute('aria-busy', 'false');
+            count.textContent = `${imageIndex + 1} / ${note.images.length} — image unavailable`;
         });
     };
-    const navigateLightbox = (direction) => showLightboxImage(lightboxIndex + direction);
-    const openLightbox = (index) => {
-        showLightboxImage(index);
-        lightbox.hidden = false;
-        lightbox.focus({ preventScroll: true });
+    const navigateImage = direction => {
+        if (activeNote?.images.length > 1) showImage(imageIndex + direction);
     };
     const closeViewer = () => {
         if (viewer.hidden) return;
         viewer.hidden = true;
-        writeLocation(["behind-the-scenes"]);
-        closeLightbox();
-        room.classList.remove("is-entry-open");
-        returnFocus?.focus({ preventScroll: true });
+        imageRequest++;
+        activeNote = null;
+        pointer = null;
+        if (archive) archive.inert = archiveWasInert;
+        writeLocation(['behind-the-scenes']);
+        room.classList.remove('is-entry-open');
+        returnFocus?.focus({preventScroll:true});
     };
     const animateReturn = () => {
         window.clearTimeout(returnAnimationTimer);
-        close.classList.add("is-emblem-pressed");
-        returnAnimationTimer = window.setTimeout(() => close.classList.remove("is-emblem-pressed"), 260);
-    };
-    const returnToArchive = () => {
-        animateReturn();
-        // Give the emblem rotation one deliberate beat before the entry exits.
-        window.setTimeout(closeViewer, 180);
+        close.classList.add('is-emblem-pressed');
+        returnAnimationTimer = window.setTimeout(() => close.classList.remove('is-emblem-pressed'), 260);
     };
     const openViewer = (note, trigger) => {
+        if (viewer.hidden && archive) archiveWasInert = archive.inert;
         activeNote = note;
-        writeLocation(["behind-the-scenes", note.id]);
         returnFocus = trigger;
+        writeLocation(['behind-the-scenes', note.id]);
         entry.textContent = `OPEN ${note.entry}`;
+        entry.href = note.instagramUrl;
         date.dateTime = note.timestamp;
         date.textContent = formatDate(note.timestamp);
-        caption.textContent = note.caption || "UNTITLED ENTRY";
-        entry.href = note.instagramUrl;
-        gallery.replaceChildren(...note.images.map((src, index) => {
-            const imageButton = document.createElement("button");
-            imageButton.type = "button";
-            imageButton.className = "field-note-viewer-gallery-image";
-            imageButton.setAttribute("aria-label", `Enlarge image ${index + 1} of ${note.images.length}`);
-            const galleryImage = document.createElement("img");
-            galleryImage.src = src;
-            galleryImage.alt = `${note.entry}, image ${index + 1} of ${note.images.length}`;
-            galleryImage.loading = index > 2 ? "lazy" : "eager";
-            galleryImage.decoding = "async";
-            imageButton.append(galleryImage);
-            imageButton.addEventListener("click", () => openLightbox(index));
-            return imageButton;
+        caption.textContent = note.caption || 'UNTITLED ENTRY';
+        const multiple = note.images.length > 1;
+        controls.hidden = !multiple;
+        viewer.classList.toggle('has-multiple-images', multiple);
+        indicators.replaceChildren(...note.images.map((source, index) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'field-note-background-indicator';
+            dot.setAttribute('aria-label', `Show entry image ${index + 1} of ${note.images.length}`);
+            dot.addEventListener('click', () => showImage(index));
+            return dot;
         }));
         viewer.hidden = false;
-        room.classList.add("is-entry-open");
+        if (archive) archive.inert = true;
+        room.classList.add('is-entry-open');
         details.scrollTop = 0;
         viewer.scrollTop = 0;
-        gallery.scrollLeft = 0;
-        requestAnimationFrame(() => {
-            updateScrollHints();
-            // Mobile browsers can settle horizontal flex dimensions one paint later.
-            requestAnimationFrame(updateScrollHints);
-        });
-        close.focus({ preventScroll: true });
+        showImage(0, true);
+        requestAnimationFrame(updateScrollHints);
+        close.focus({preventScroll:true});
     };
-    details.addEventListener("scroll", updateScrollHints, { passive: true });
-    gallery.addEventListener("scroll", updateScrollHints, { passive: true });
-    window.addEventListener("resize", updateScrollHints);
-    new ResizeObserver(updateScrollHints).observe(gallery);
+    details.addEventListener('scroll', updateScrollHints, {passive:true});
     new ResizeObserver(updateScrollHints).observe(details);
-    close.addEventListener("pointerdown", animateReturn);
-    close.addEventListener("pointercancel", () => close.classList.remove("is-emblem-pressed"));
-    close.addEventListener("click", returnToArchive);
-    lightbox.addEventListener("pointerdown", (event) => {
-        if (!event.isPrimary || event.button > 0) return;
-        lightboxPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        lightbox.classList.add("is-dragging");
-        try { lightbox.setPointerCapture?.(event.pointerId); } catch { /* Synthetic pointers may not be capturable. */ }
+    previous.addEventListener('click', () => navigateImage(-1));
+    next.addEventListener('click', () => navigateImage(1));
+    close.addEventListener('pointerdown', animateReturn);
+    close.addEventListener('pointercancel', () => close.classList.remove('is-emblem-pressed'));
+    close.addEventListener('click', () => { animateReturn(); window.setTimeout(closeViewer, 180); });
+    viewer.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button > 0 || event.target.closest('button, a, input, textarea, select')) return;
+        pointer = {id:event.pointerId, x:event.clientX, y:event.clientY};
+    }, {passive:true});
+    viewer.addEventListener('pointerup', event => {
+        const start = pointer;
+        pointer = null;
+        if (!start || start.id !== event.pointerId || !window.getSelection()?.isCollapsed) return;
+        const dx = event.clientX - start.x, dy = event.clientY - start.y;
+        if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.2) navigateImage(dx < 0 ? 1 : -1);
     });
-    lightbox.addEventListener("pointerup", (event) => {
-        if (!lightboxPointer || lightboxPointer.id !== event.pointerId) return;
-        const deltaX = event.clientX - lightboxPointer.x;
-        const deltaY = event.clientY - lightboxPointer.y;
-        const horizontalSwipe = Math.abs(deltaX) >= 45 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15;
-        const tap = Math.hypot(deltaX, deltaY) < 10;
-        try { lightbox.releasePointerCapture?.(event.pointerId); } catch { /* The pointer may already be released. */ }
-        lightbox.classList.remove("is-dragging");
-        lightboxPointer = null;
-        if (horizontalSwipe) navigateLightbox(deltaX < 0 ? 1 : -1);
-        else if (tap) closeLightbox();
-    });
-    lightbox.addEventListener("pointercancel", () => {
-        lightbox.classList.remove("is-dragging");
-        lightboxPointer = null;
-    });
-    viewer.addEventListener("pointerdown", (event) => {
-        if (event.target === viewer) closeViewer();
-    });
-    viewer.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
+    viewer.addEventListener('pointercancel', () => { pointer = null; });
+    viewer.addEventListener('keydown', event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'Escape') {
             event.preventDefault();
             closeViewer();
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+            event.preventDefault();
+            navigateImage(event.key === 'ArrowRight' ? 1 : -1);
         }
     });
-    lightbox.addEventListener("keydown", (event) => {
-        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-            event.preventDefault();
-            navigateLightbox(event.key === "ArrowRight" ? 1 : -1);
-        } else if (event.key === "Escape" || event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            closeLightbox();
-        }
+    window.addEventListener('pog:room-closing', event => {
+        if (event.detail?.roomId === 'field-notes-room') closeViewer();
     });
-    window.addEventListener("pog:room-closing", (event) => {
-        if (event.detail?.roomId === "field-notes-room") closeViewer();
-    });
-    return { open: openViewer, close: closeViewer };
+    return {open:openViewer, close:closeViewer};
 }
 
 export async function initFieldNotes() {
