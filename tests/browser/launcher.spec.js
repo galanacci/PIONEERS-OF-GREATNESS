@@ -78,7 +78,7 @@ test("double clicking PoG.EXE starts the returning entry path", async ({ page })
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.reload();
     const progress = page.locator("#pog-launch-progress");
-    await expect(progress).toHaveAttribute("aria-valuenow", "0");
+    await expect(progress).toHaveAttribute("aria-valuenow", "1");
     const progressAtStart = page.evaluate(() => new Promise((resolve) => {
         window.addEventListener("pog:start-requested", () => {
             resolve(document.getElementById("pog-launch-progress")?.getAttribute("aria-valuenow"));

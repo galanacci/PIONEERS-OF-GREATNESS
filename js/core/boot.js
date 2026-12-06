@@ -20,7 +20,7 @@ function getLoadingElements() {
 }
 
 function setLoadingProgress(elements, value) {
-    const progress = clamp(value, 0, 100);
+    const progress = clamp(value, 1, 100);
     const rounded = Math.round(progress);
 
     elements.loadingProgress?.setAttribute("aria-valuenow", String(rounded));
@@ -28,7 +28,7 @@ function setLoadingProgress(elements, value) {
         elements.loadingProgressFill.style.transform = `scaleX(${progress / 100})`;
     }
     if (elements.loadingProgressValue) {
-        elements.loadingProgressValue.textContent = `${String(rounded).padStart(3, "0")}%`;
+        elements.loadingProgressValue.textContent = `${rounded}%`;
     }
 }
 
