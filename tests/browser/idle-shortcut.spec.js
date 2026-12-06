@@ -93,3 +93,46 @@ test('suspends inside PoG and starts a new ten-second idle period after Exit', a
     await page.clock.runFor(510);
     await expect(shortcut).toHaveClass(/is-idle-drifting/);
 });
+
+test('a single mouse click does not leave the shortcut permanently stuck', async ({page,isMobile}) => {
+    test.skip(isMobile, 'Desktop pointer-focus regression');
+    const shortcut = await idleDesktop(page);
+    await shortcut.click();
+    await page.mouse.move(5,5);
+    expect(await shortcut.evaluate(node => document.activeElement === node)).toBe(true);
+    expect(await shortcut.evaluate(node => node.matches(':focus-visible'))).toBe(false);
+    const start = await shortcut.boundingBox();
+    await page.clock.runFor(10500);
+    await expect(shortcut).toHaveClass(/is-idle-drifting/);
+    expect(await shortcut.boundingBox()).not.toEqual(start);
+});
+
+test('a parked mouse over the icon resumes after ten idle seconds', async ({page,isMobile}) => {
+    test.skip(isMobile, 'Desktop hover regression');
+    const shortcut = await idleDesktop(page);
+    await shortcut.hover();
+    const start = await shortcut.boundingBox();
+    await page.clock.runFor(9990);
+    await expect(shortcut).not.toHaveClass(/is-idle-drifting/);
+    await page.clock.runFor(4010);
+    await expect(shortcut).toHaveClass(/is-idle-drifting/);
+    expect(await shortcut.boundingBox()).not.toEqual(start);
+});
+
+test('real desktop activity restarts the idle timer while keyboard focus stays still', async ({page,isMobile}) => {
+    test.skip(isMobile, 'Desktop activity and keyboard regression');
+    const shortcut = await idleDesktop(page);
+    await page.clock.runFor(9000);
+    await page.mouse.move(8,8);
+    await page.clock.runFor(9000);
+    await expect(shortcut).not.toHaveClass(/is-idle-drifting/);
+    await page.clock.runFor(1500);
+    await expect(shortcut).toHaveClass(/is-idle-drifting/);
+    await page.keyboard.press('Tab');
+    await expect(shortcut).toBeFocused();
+    expect(await shortcut.evaluate(node => node.matches(':focus-visible'))).toBe(true);
+    const focused = await shortcut.boundingBox();
+    await page.clock.runFor(15000);
+    await expect(shortcut).not.toHaveClass(/is-idle-drifting/);
+    expect(await shortcut.boundingBox()).toEqual(focused);
+});
