@@ -807,7 +807,18 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
     await expect(viewer).toBeVisible();
     await expect(viewer.locator(".field-note-viewer-caption")).not.toBeEmpty();
     await expect(viewer.locator(".field-note-viewer-meta")).toContainText("ENTRY");
-    await expect(viewer.getByRole("link", { name: "OPEN ENTRY" })).toHaveAttribute("href", /instagram\.com/);
+    const entryLink = viewer.getByRole("link", { name: /^OPEN ENTRY \d+$/ });
+    await expect(entryLink).toHaveAttribute("href", /instagram\.com/);
+    await expect(entryLink).toHaveAttribute("target", "_blank");
+    await expect(viewer.locator('.field-note-viewer-header a')).toHaveCount(1);
+    await expect(viewer.locator('.field-note-viewer-details a')).toHaveCount(0);
+    const linkBox = await entryLink.boundingBox();
+    const dateBox = await viewer.locator('.field-note-viewer-meta time').boundingBox();
+    expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(dateBox.y);
+    expect(linkBox.x + linkBox.width).toBeCloseTo(dateBox.x + dateBox.width, 0);
+    expect(await entryLink.evaluate(node => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThan(
+        await viewer.locator('.field-note-viewer-meta time').evaluate(node => parseFloat(getComputedStyle(node).fontSize))
+    );
     if ((await page.viewportSize()).width <= 680) {
         const headerBox = await viewer.locator(".field-note-viewer-header").boundingBox();
         const detailsBox = await viewer.locator(".field-note-viewer-details").boundingBox();
@@ -820,7 +831,11 @@ test("Behind the Scenes opens a diary viewer with expandable entry images", asyn
     expect(await galleryImages.count()).toBeGreaterThan(0);
     if ((await page.viewportSize()).width <= 680) {
         await expect(viewer.locator(".field-note-viewer-details")).toHaveCSS('overflow-y', 'auto');
-        await expect(viewer.locator(".field-note-viewer-gallery-wrap")).toHaveAttribute("data-scroll-direction", /left|right/);
+        if (await gallery.evaluate(node => node.scrollWidth > node.clientWidth + 2)) {
+            await expect(viewer.locator(".field-note-viewer-gallery-wrap")).toHaveAttribute("data-scroll-direction", /left|right/);
+        } else {
+            await expect(viewer.locator(".field-note-viewer-gallery-wrap")).not.toHaveAttribute("data-scroll-direction");
+        }
     }
     await galleryImages.first().click();
     const lightbox = page.locator(".field-note-image-lightbox");
