@@ -243,13 +243,13 @@ export function initLauncher() {
 
     if (shortcutHint) {
         shortcutHint.textContent =
-            isTouchLauncher ? "TAP TO OPEN" : "DOUBLE CLICK TO OPEN";
+            isTouchLauncher ? 'TAP “PoG.EXE” TO OPEN' : 'DOUBLE CLICK “PoG.EXE” TO OPEN';
     }
 
     if (shortcutInstruction) {
         shortcutInstruction.textContent = isTouchLauncher
-            ? "Tap the shortcut to enter PIONEERS OF GREATNESS."
-            : "Select the shortcut, then double click or press Enter to enter PIONEERS OF GREATNESS.";
+            ? "Tap PoG.EXE to enter PIONEERS OF GREATNESS."
+            : "Double click PoG.EXE or press Enter to enter PIONEERS OF GREATNESS.";
     }
 
     shortcut.setAttribute(

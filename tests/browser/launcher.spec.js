@@ -27,7 +27,7 @@ test("the launch instruction matches the input mode and is remembered after use"
     const isTouch = page.viewportSize()?.width <= 680;
     const hint = page.locator("#pog-exe-hint");
     const shortcut = page.locator("#pog-exe-shortcut");
-    await expect(hint).toHaveText(isTouch ? "TAP TO OPEN" : "DOUBLE CLICK TO OPEN");
+    await expect(hint).toHaveText(isTouch ? 'TAP “PoG.EXE” TO OPEN' : 'DOUBLE CLICK “PoG.EXE” TO OPEN');
     await expect(hint).toBeVisible();
     const hintBox = await hint.boundingBox();
     const footerBox = await page.locator('.copyright').boundingBox();
