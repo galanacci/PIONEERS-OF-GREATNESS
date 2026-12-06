@@ -36,9 +36,10 @@ test("EXIT returns a GALANACCI-launched PoG session to galanacci.com", async ({ 
 });
 
 test("direct PoG sessions still EXIT back to the PoG desktop", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.goto("/");
-    await expect(page.locator("#pog-launch-loading")).toBeHidden({timeout:7000});
+    await page.evaluate(() => {
+        window.dispatchEvent(new CustomEvent("pog:opening-complete"));
+    });
 
     await expect(page.locator("#menu-overlay")).toHaveClass(/is-open/);
     await page.getByRole("menuitem", { name: "EXIT" }).click();

@@ -2,6 +2,8 @@
 
 ## Visitor experience
 
+Ordinary homepage visits start at the original PoG.EXE desktop. The shortcut interaction supplies the user gesture needed to initiate audio; preserve this launch step. Existing direct content links and GALANACCI entry routes retain their own behaviour.
+
 - `index.html` contains the semantic shell and room markup.
 - `style.css` is the stylesheet entry point.
 - `styles/tokens.css` owns visual constants.
@@ -10,11 +12,11 @@
 - `js/app.js` starts independent modules.
 - `js/core/` owns navigation, audio and room lifecycle.
 - `js/rooms/` owns room-specific rendering.
-- `js/rooms/founder.js` currently owns the preserved GREATNESS POEM first-visit opening ritual; `js/rooms/founder-hub.js` separately owns the interactive Founder story state.
+- `js/rooms/founder.js` currently owns the preserved GREATNESS POEM opening ritual triggered by BEGIN; `js/rooms/founder-hub.js` separately owns the interactive Founder story state.
 - `js/services/` owns the waitlist integration.
 - `js/room-registry.js` is the central list of available rooms.
 
-Normal first visits emit `pog:start-requested` automatically and show the preserved poem, with its existing delayed SKIP and menu entry. Once completed, the existing persisted introduction state sends subsequent visits through loading straight to the menu. The Origin frame `THE FIRST PHYSICAL EXPRESSION` becomes the only poem replay easter egg and returns visitors to that frame after completion or SKIP. Rooms communicate through separate `pog:*` browser events. A room controller emits `pog:room-opened`, `pog:room-closing` and `pog:room-closed`; media modules use these lifecycle events to clean up playback.
+BEGIN emits `pog:start-requested`; first-time visitors receive the full unskippable poem followed by the Greatness Tee image-and-ENTER reveal. Once completed, the persisted CONTINUE state opens the menu directly behind the loading veil. The Origin frame `THE FIRST PHYSICAL EXPRESSION` becomes the only poem replay easter egg and returns visitors to that frame after completion or SKIP. Rooms communicate through separate `pog:*` browser events. A room controller emits `pog:room-opened`, `pog:room-closing` and `pog:room-closed`; media modules use these lifecycle events to clean up playback.
 
 Founder Hub labels, availability, Origin frames and the eight Journey memories live in `data/founder-room.json`. Later Founder stages extend this single content source with principles, notes and the current mission.
 
@@ -42,7 +44,7 @@ This resynchronisation step is mandatory after every production release.
 
 ### Content links
 
-Copy the address bar while viewing a room, Journey chapter, Behind the Scenes entry, Video Journal episode or FORGE colourway. Fragment routes work on the static host and survive refresh and browser Back/Forward. They open content directly without requiring the desktop launch or intro playback; normal unlinked visits follow the launch flow below.
+Copy the address bar while viewing a room, Journey chapter, Behind the Scenes entry, Video Journal episode or FORGE colourway. Fragment routes work on the static host and survive refresh and browser Back/Forward. They open content directly without requiring the desktop launch or intro playback; the normal unlinked first visit is unchanged.
 
 - `/#/founder/journey/greatness` — exact Journey chapter (content ID).
 - `/#/behind-the-scenes/18122434631318616` — exact archive entry (stable Instagram ID).
@@ -51,7 +53,3 @@ Copy the address bar while viewing a room, Journey chapter, Behind the Scenes en
 - `/#/collections/forge-denim-jacket/camo` — exact product and colourway. The vest slug is `forge-denim-vest`.
 
 Collections and product routes are public. Existing `preview=collections` links remain compatible, but no preview parameter is required. No enquiry, address or payment details are stored in routes. Existing external-entry query parameters are preserved. Journey Back and Escape return straight to Founder; no group scenery is mounted.
-
-### Site launch and desktop return
-
-Ordinary visits launch PoG directly: new visitors enter the existing first-visit poem, while visitors with the existing completed-introduction marker see the loading screen and then the menu. EXIT (or Escape from the menu) returns to the original PoG desktop, with the shortcut ready to launch again; it does not automatically boot a second time. Reloading the root URL starts the normal visit flow again. Direct room/product/entry fragment links keep their exact destination. GALANACCI-launched sessions preserve their existing return to GALANACCI, and the loading-preview route remains available.

@@ -1,6 +1,4 @@
 .menu-infrastructure { display: none; }
-.site-entry-pending .pog-desktop { visibility: hidden; pointer-events: none; }
-body.founder-introduction-active .pog-desktop { visibility: hidden; pointer-events: none; }
 
 .pog-desktop {
     position: fixed;
