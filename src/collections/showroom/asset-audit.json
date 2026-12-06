@@ -1,0 +1,54 @@
+[
+  {
+    "garment": "FORGE DENIM JACKET",
+    "geometry": "preview-piece-01-geometry.glb",
+    "colourways": [
+      {
+        "colour": "indigo-blue",
+        "sourceBytes": 3230064,
+        "geometryFingerprint": "719b32f8a9d458c8453d6877ee61c0965e9debc7887c172130b54df12dd14421"
+      },
+      {
+        "colour": "all-black",
+        "sourceBytes": 1550052,
+        "geometryFingerprint": "719b32f8a9d458c8453d6877ee61c0965e9debc7887c172130b54df12dd14421"
+      },
+      {
+        "colour": "vintage-blue",
+        "sourceBytes": 1897972,
+        "geometryFingerprint": "719b32f8a9d458c8453d6877ee61c0965e9debc7887c172130b54df12dd14421"
+      },
+      {
+        "colour": "camo",
+        "sourceBytes": 2132320,
+        "geometryFingerprint": "719b32f8a9d458c8453d6877ee61c0965e9debc7887c172130b54df12dd14421"
+      }
+    ]
+  },
+  {
+    "garment": "FORGE DENIM VEST",
+    "geometry": "forge-denim-vest-geometry.glb",
+    "colourways": [
+      {
+        "colour": "indigo-blue",
+        "sourceBytes": 5044616,
+        "geometryFingerprint": "d784d5baf625b06259796387789283b4ab1e5c14759090e0ed64e401aebb3942"
+      },
+      {
+        "colour": "all-black",
+        "sourceBytes": 2649676,
+        "geometryFingerprint": "d784d5baf625b06259796387789283b4ab1e5c14759090e0ed64e401aebb3942"
+      },
+      {
+        "colour": "vintage-blue",
+        "sourceBytes": 2922868,
+        "geometryFingerprint": "d784d5baf625b06259796387789283b4ab1e5c14759090e0ed64e401aebb3942"
+      },
+      {
+        "colour": "camo",
+        "sourceBytes": 3152052,
+        "geometryFingerprint": "d784d5baf625b06259796387789283b4ab1e5c14759090e0ed64e401aebb3942"
+      }
+    ]
+  }
+]

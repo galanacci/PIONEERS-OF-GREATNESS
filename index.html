@@ -25,7 +25,7 @@
     <meta name="twitter:image:alt" content="PIONEERS OF GREATNESS — This ripple will be a tsunami">
     <meta name="theme-color" content="#000000">
     <link rel="canonical" href="https://pioneersofgreatness.com/">
-    <link rel="stylesheet" href="style.css?v=20261206-collections-video">
+    <link rel="stylesheet" href="style.css?v=20261206-still-first">
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
     <style id="collections-model-highlight">
         /* Keep model boxes off even when an older imported stylesheet is cached. */
@@ -202,7 +202,10 @@
                 <h1 id="collections-title">COLLECTIONS</h1>
             </header>
             <div id="collections-stage" class="collections-stage" aria-label="Interactive Collections showroom" aria-busy="true">
-                <video class="collections-background-video" muted loop playsinline preload="none" aria-hidden="true" src="src/BACKGROUND_VIDEO1.mp4"></video>
+                <div class="collections-background" aria-hidden="true">
+                    <img src="src/collections/showroom/background-poster.webp" alt="" class="collections-background-poster" width="720" height="1280">
+                    <video class="collections-background-video" muted loop playsinline preload="none" data-src="src/BACKGROUND_VIDEO1.mp4"></video>
+                </div>
                 <div id="collections-canvas" class="collections-canvas" aria-hidden="true"></div>
                 <p id="collections-status" class="collections-status" role="status" aria-live="polite">PREPARING COLLECTION…</p>
                 <div class="collections-rail">
@@ -289,6 +292,6 @@
         <span>PORTRAIT MODE REQUIRED</span>
     </section>
 
-    <script type="module" src="js/app.js?v=20261206-collections-video"></script>
+    <script type="module" src="js/app.js?v=20261206-still-first"></script>
 </body>
 </html>

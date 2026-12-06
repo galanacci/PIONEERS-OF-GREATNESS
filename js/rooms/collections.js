@@ -14,13 +14,18 @@ export function initCollections() {
     const back = room?.querySelector(".room-return");
     const backgroundVideo = room?.querySelector(".collections-background-video");
     let roomActive = false;
+    let cardsReady = false;
+    let showroomVisible = false;
     const syncBackgroundVideo = () => {
         if (!backgroundVideo) return;
-        if (roomActive && !document.hidden && !room.classList.contains("is-product-open")) {
+        if (roomActive && cardsReady && showroomVisible && !document.hidden && !room.classList.contains("is-product-open")) {
+            if (!backgroundVideo.getAttribute("src")) backgroundVideo.src = backgroundVideo.dataset.src;
             backgroundVideo.play().catch(() => {});
         } else backgroundVideo.pause();
     };
     document.addEventListener("visibilitychange", syncBackgroundVideo);
+    backgroundVideo?.addEventListener('playing', () => backgroundVideo.classList.add('is-playing'));
+    backgroundVideo?.addEventListener('error', () => backgroundVideo.classList.remove('is-playing'));
     const imagePrevious = page?.querySelector(".collections-image-previous");
     const imageNext = page?.querySelector(".collections-image-next");
     if (!room || !stage || !canvas || !status || !page || !back || !imagePrevious || !imageNext) return;
@@ -43,9 +48,6 @@ export function initCollections() {
     if (!type || !title || !price || !description || !drawer || !sizeOptions || !sizeFeedback || !imageContainer || !indicatorContainer || !imageStatus) return;
 
     const order = initMadeToOrder(page, { onColourwayChange: value => applyColourway(value) });
-    const fallback = document.createElement('div');
-    fallback.className = 'collections-fallback'; fallback.hidden = true;
-    stage.append(fallback);
     const modelGroups = document.createElement('div');
     modelGroups.className = 'collections-model-groups';
     stage.append(modelGroups);
@@ -56,7 +58,7 @@ export function initCollections() {
     let loading;
     let navigation = 0;
     let showroomUnavailable = false;
-    let showroomTimeout;
+    let sceneLoading;
     let focused = 0;
     let selected = -1;
     let hovered = -1;
@@ -259,7 +261,6 @@ export function initCollections() {
     };
 
     const revealProduct = (colourway) => {
-        fallback.inert = true;
         modelGroups.inert = true;
         fillProduct(focused, colourway);
         closePanels();
@@ -273,7 +274,6 @@ export function initCollections() {
     };
 
     const hideProduct = () => {
-        fallback.inert = false;
         modelGroups.inert = false;
         imageSwipe = null;
         closePanels();
@@ -302,10 +302,11 @@ export function initCollections() {
         hideProduct();
         scene?.setSuspended(false);
         scene?.clearSelected();
+        if (cardsReady) enhanceShowroom();
         back.setAttribute("aria-label", "Back");
     };
 
-    const buildModelGroups = (container, usePhotos = false) => {
+    const buildModelGroups = (container) => {
         container.replaceChildren(...products.map((product, productIndex) => {
             const group = document.createElement('section');
             group.className = 'collections-model-group';
@@ -326,11 +327,17 @@ export function initCollections() {
                 card.setAttribute('aria-description', `${entry.colourway.label} colourway`);
                 const frame = document.createElement('span');
                 frame.className = 'collections-model-frame';
-                if (usePhotos) {
-                    const image = document.createElement('img');
-                    image.src = entry.colourway.images?.[0]?.src || product.images[0].src;
-                    image.alt = ''; image.draggable = false; frame.append(image);
-                }
+                const image = document.createElement('img');
+                image.src = entry.colourway.showroom?.still || `src/collections/showroom/${product.id}-${entry.colourway.id}.webp`;
+                image.width = image.height = 768;
+                image.alt = ''; image.draggable = false;
+                image.decoding = 'async'; image.fetchPriority = 'high';
+                const picture = document.createElement('picture');
+                const mobileSource = document.createElement('source');
+                mobileSource.media = '(max-width:760px)';
+                mobileSource.srcset = image.src.replace(/\.webp$/, '-mobile.webp');
+                picture.append(mobileSource,image);
+                frame.append(picture);
                 const label = document.createElement('span');
                 label.className = 'collections-model-colour';
                 label.textContent = entry.colourway.label.toUpperCase();
@@ -374,19 +381,52 @@ export function initCollections() {
     };
 
     const showFallback = () => {
-        clearTimeout(showroomTimeout);
         showroomUnavailable = true;
         scene?.detach(); canvas.hidden = true;
-        modelGroups.hidden = true;
-        buildModelGroups(fallback,true);
-        fallback.hidden = false;
-        stage.classList.add('is-ready'); stage.setAttribute('aria-busy', 'false');
-        status.textContent = ''; sendReady();
+        modelGroups.querySelectorAll('.is-live').forEach(frame => frame.classList.remove('is-live'));
+    };
+
+    // Start enhancement only after the lightweight room has been painted and is usable.
+    const enhanceShowroom = async () => {
+        if (!roomActive || !showroomVisible || selected >= 0 || !cardsReady || showroomUnavailable || sceneLoading) return;
+        if (scene) { scene.setSuspended(false); return; }
+        sceneLoading = true;
+        try {
+            const module = await import('./collections-scene.js?v=20261206-still-first');
+            if (!roomActive || !showroomVisible || selected >= 0) return;
+            scene = module.mountCollectionsScene(canvas, products, {
+                getItemFrames() {
+                    const hostBox = canvas.getBoundingClientRect();
+                    return [...modelGroups.querySelectorAll('.collections-model-frame')].map(node => {
+                        const box = node.getBoundingClientRect();
+                        return {x:box.x-hostBox.x,y:box.y-hostBox.y,width:box.width,height:box.height};
+                    });
+                },
+                onLoaded(index, failed) {
+                    if (!failed) modelGroups.querySelectorAll('.collections-model-frame')[index]?.classList.add('is-live');
+                },
+                onUnavailable: showFallback,
+                onHover(index) {
+                    const nextHover = Number.isInteger(index) ? index : -1;
+                    if (nextHover >= 0 && nextHover !== hovered) sound('select');
+                    hovered = nextHover;
+                },
+                onActivate(index) {
+                    const entry = entries[index];
+                    if (entry) { sound('confirm'); selectProduct(entry.productIndex,entry.colourway.id); }
+                }
+            });
+            scene.setFocus(focused, null);
+            scene.setSuspended(selected >= 0);
+        } catch (error) {
+            console.warn('Collections 3D unavailable; keeping showroom stills:', error);
+            showFallback();
+        } finally { sceneLoading = false; }
     };
 
     const mount = async (route) => {
         const request = ++navigation;
-        loading ||= fetch('data/collections.json?v=20261205-editorial-stage-centre').then((response) => {
+        loading ||= fetch('data/collections.json?v=20261206-still-first').then((response) => {
             if (!response.ok) throw new Error('Collections data unavailable');
             return response.json();
         });
@@ -396,6 +436,9 @@ export function initCollections() {
             if (!Array.isArray(data.products) || !data.products.length) throw new Error('No collection products available');
             products = data.products;
             entries = collectionEntries(products);
+            scene?.detach();
+            scene = null;
+            canvas.hidden = showroomUnavailable;
             buildModelGroups(modelGroups);
             orderSettings = data.madeToOrder || {};
             if (!room.classList.contains('is-open')) return;
@@ -406,51 +449,31 @@ export function initCollections() {
                     else closeProduct();
                 } else closeProduct();
             }
-            if (showroomUnavailable) {
-                showFallback();
-                if (!route && selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
-                return;
-            }
-            clearTimeout(showroomTimeout);
-            showroomTimeout = setTimeout(showFallback, 12000);
-            const module = await import('./collections-scene.js?v=20261205-floating-models');
-            if (request !== navigation || !room.classList.contains('is-open') || showroomUnavailable) return;
-            scene = module.mountCollectionsScene(canvas, products, {
-                getItemFrames() {
-                    const hostBox = canvas.getBoundingClientRect();
-                    return [...modelGroups.querySelectorAll('.collections-model-frame')].map(node => {
-                        const box = node.getBoundingClientRect();
-                        return {x:box.x-hostBox.x,y:box.y-hostBox.y,width:box.width,height:box.height};
-                    });
-                },
-                onLoaded(index, failed) {
-                    if (failed) showFallback();
-                },
-                onUnavailable: showFallback,
-                onReady() {
-                    clearTimeout(showroomTimeout);
-                    stage.classList.add("is-ready");
-                    stage.setAttribute("aria-busy", "false");
-                    status.textContent = "";
-                    sendReady();
-                },
-                onHover(index) {
-                    const nextHover = Number.isInteger(index) ? index : -1;
-                    if (nextHover >= 0 && nextHover !== hovered) sound("select");
-                    hovered = nextHover;
-                },
-                onActivate(index) {
-                    if (!Number.isInteger(index)) return;
-                    sound("confirm");
-                    const entry = entries[index];
-                    if (entry) selectProduct(entry.productIndex,entry.colourway.id);
-                }
+            stage.classList.add('is-ready');
+            stage.setAttribute('aria-busy', 'false');
+            status.textContent = '';
+            if (selected >= 0) sendReady();
+            const images = [...modelGroups.querySelectorAll('img')];
+            await Promise.all(images.map(image => image.decode().catch(() => {})));
+            if (request !== navigation || !roomActive) return;
+            cardsReady = true;
+            stage.dataset.cardsReady = 'true';
+            sendReady();
+            const veil = document.getElementById('room-transition');
+            if (veil?.classList.contains('is-active')) await new Promise(resolve => {
+                const observer = new MutationObserver(() => {
+                    if (!veil.classList.contains('is-active')) { observer.disconnect(); resolve(); }
+                });
+                observer.observe(veil, {attributes:true, attributeFilter:['class']});
             });
-            scene.setFocus(focused, null);
-            scene.setSuspended(selected >= 0);
-            if (!route && selected < 0 && new URLSearchParams(window.location.search).get("payment-test") === "forge") selectProduct(0);
+            if (veil) await Promise.all(veil.getAnimations().map(animation => animation.finished.catch(() => {})));
+            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+            if (request !== navigation || !roomActive) return;
+            showroomVisible = true;
+            syncBackgroundVideo();
+            enhanceShowroom();
+            if (!route && selected < 0 && new URLSearchParams(window.location.search).get('payment-test') === 'forge') selectProduct(0);
         } catch (error) {
-            clearTimeout(showroomTimeout);
             console.warn('Collections showroom unavailable:', error);
             if (products.length) {
                 showFallback();
@@ -530,17 +553,20 @@ export function initCollections() {
     window.addEventListener("pog:room-opened", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
         roomActive = true;
+        cardsReady = false;
+        showroomVisible = false;
+        delete stage.dataset.cardsReady;
         syncBackgroundVideo();
         readySent = false;
-        sendReady();
         mount(event.detail.route);
     });
     window.addEventListener("pog:room-closing", (event) => {
         if (event.detail?.roomId !== ROOM_ID) return;
         roomActive = false;
+        showroomVisible = false;
         syncBackgroundVideo();
-        clearTimeout(showroomTimeout);
         scene?.detach();
+        scene = null;
         closeProduct();
     });
 }

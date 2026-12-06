@@ -9,7 +9,10 @@
 .collections-header .room-kicker { color: rgba(255,255,255,.46); }
 .collections-stage { position: absolute; inset: 0; min-height: 0; overflow: hidden; background: #000; color: #fff; isolation: isolate; }
 .collections-canvas, .collections-canvas canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.collections-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .27; z-index: 0; pointer-events: none; }
+.collections-background { position: absolute; inset: 0; opacity: .27; z-index: 0; pointer-events: none; }
+.collections-background-poster, .collections-background-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.collections-background-video { opacity: 0; }
+.collections-background-video.is-playing { opacity: 1; }
 .collections-canvas { z-index: 1; opacity: 0; transition: opacity 650ms ease; }
 .collections-stage.is-ready .collections-canvas { opacity: 1; }
 .collections-model-groups, .collections-fallback {
@@ -34,7 +37,7 @@
 .collections-model-frame img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 180ms ease; }
 .collections-model-card:focus-visible .collections-model-frame img { transform: scale(1.15); }
 @media (hover:hover) and (pointer:fine) { .collections-model-card:hover .collections-model-frame img { transform: scale(1.15); } }
-.collections-stage:not(.is-ready) .collections-model-groups { visibility: hidden; }
+
 .collections-model-groups[hidden] { display: none; }
 .collections-stage .collections-fallback {
     inset: max(106px,calc(env(safe-area-inset-top) + 90px)) var(--room-edge,24px) max(58px,calc(env(safe-area-inset-bottom) + 44px));
@@ -241,4 +244,15 @@
 @media (max-width:760px) {
     #collections-room.is-product-open.is-enquiry-open .collections-product-gallery { visibility: visible; pointer-events: none; }
     #collections-room.is-enquiry-open .collections-product-gallery :is(.collections-image-step,.collections-image-indicators,.collections-product-identity) { visibility: hidden; }
+}
+
+/* The approved-model stills share the live models' existing card framing. */
+.collections-model-frame { position: relative; }
+.collections-model-frame img { position: absolute; left: 50%; top: 50%; width: calc(min(88cqw,92cqh) * 2.8 / 2.35); height: calc(min(88cqw,92cqh) * 2.8 / 2.35); transform: translate(-50%,-50%); max-width: none; }
+.collections-model-frame { container-type: size; }
+.collections-model-frame.is-live img { visibility: hidden; }
+.collections-model-card:focus-visible .collections-model-frame img { transform: translate(-50%,-50%) scale(1.15); }
+@media (hover:hover) and (pointer:fine) { .collections-model-card:hover .collections-model-frame img { transform: translate(-50%,-50%) scale(1.15); } }
+@media(max-width:760px) {
+ .collections-model-frame img { width: calc(min(88cqw,92cqh) * 2.8 / 2.35 * 1.05); height: calc(min(88cqw,92cqh) * 2.8 / 2.35 * 1.05); }
 }

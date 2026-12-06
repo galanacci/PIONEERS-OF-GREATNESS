@@ -27,6 +27,8 @@ class CollectionsScene {
         this.renderer.domElement.style.touchAction = "none";
         this.renderer.domElement.setAttribute("aria-hidden", "true");
         this.loader = new GLTFLoader();
+        this.geometryLoads = new Map();
+        this.materialLoads = new Map();
         this.raycaster = new THREE.Raycaster();
         this.pointer = new THREE.Vector2();
         this.target = new THREE.Vector3();
@@ -48,19 +50,20 @@ class CollectionsScene {
         rim.position.set(5, 1, -4);
         this.scene.add(rim);
 
-        this.entries.forEach((entry, index) => this.loadProduct(entry, index));
+        this.entries.forEach((entry, index) => this.createItem(entry, index));
+        this.inFlight = 0;
         this.tick = this.tick.bind(this);
         this.onPointerMove = this.onPointerMove.bind(this);
         this.onPointerDown = this.onPointerDown.bind(this);
         this.onPointerUp = this.onPointerUp.bind(this);
         this.onPointerLeave = this.onPointerLeave.bind(this);
-        this.onVisibility = () => document.hidden ? this.stop() : this.start();
+        this.onVisibility = () => { if (document.hidden) this.stop(); else { this.pump(); this.start(); } };
         this.onContextLost = (event) => {
             event.preventDefault(); this.stop(); this.hooks?.onUnavailable?.();
         };
     }
 
-    loadProduct(entry, index) {
+    createItem(entry, index) {
         const {product} = entry;
         const group = new THREE.Group();
         group.userData.collectionIndex = index;
@@ -75,7 +78,66 @@ class CollectionsScene {
         };
         this.items.push(item);
         orientation.rotation.y = item.baseYaw;
-        this.loader.load(entry.model, ({ scene }) => {
+    }
+
+    pump() {
+        if (!this.host || this.suspended || document.hidden) return;
+        while (this.inFlight < 2) {
+            const pending = this.items.filter(item => !item.requested);
+            const visible = item => {
+                const frame = this.itemFrames?.[this.items.indexOf(item)];
+                return frame && frame.y < this.height && frame.y + frame.height > 0 && frame.x < this.width && frame.x + frame.width > 0;
+            };
+            pending.sort((a,b) => Number(visible(b)) - Number(visible(a)) || Number(b.colourIndex === 0) - Number(a.colourIndex === 0));
+            const item = pending.find(item => this.items.indexOf(item) === this.hovered) || pending[0];
+            if (!item) break;
+            item.requested = true;
+            this.inFlight++;
+            this.loadProduct(item);
+        }
+    }
+
+    cachedLoad(cache, url, read) {
+        if (!cache.has(url)) cache.set(url, read().catch(error => { cache.delete(url); throw error; }));
+        return cache.get(url);
+    }
+
+    async loadModel(item) {
+        const assets = item.colourway.showroom;
+        if (!assets) return this.loader.loadAsync(item.model);
+        const [base, materials] = await Promise.all([
+            this.cachedLoad(this.geometryLoads, assets.geometry, async () => {
+                const gltf = await this.loader.loadAsync(assets.geometry);
+                gltf.scene.traverse(node => {
+                    if (!node.isMesh) return;
+                    node.userData.showroomMaterialSlots = [].concat(node.material).map(material => {
+                        const slot = gltf.parser.associations.get(material)?.materials;
+                        if (!Number.isInteger(slot)) throw new Error('Unmapped showroom material');
+                        return slot;
+                    });
+                });
+                return gltf.scene;
+            }),
+            this.cachedLoad(this.materialLoads, assets.materials, async () => {
+                const gltf = await this.loader.loadAsync(assets.materials);
+                return gltf.parser.getDependencies('material');
+            })
+        ]);
+        // clone shares immutable BufferGeometry; each colourway keeps its own materials.
+        const scene = base.clone(true);
+        scene.traverse(node => {
+            if (!node.isMesh) return;
+            const assigned = node.userData.showroomMaterialSlots.map(index => materials[index]);
+            if (assigned.some(material => !material)) throw new Error('Missing showroom material');
+            node.material = Array.isArray(node.material) ? assigned : assigned[0];
+        });
+        return {scene};
+    }
+
+    async loadProduct(item) {
+        const {product, orientation} = item;
+        try {
+            const {scene} = await this.loadModel(item);
             scene.updateMatrixWorld(true);
             const box = new THREE.Box3().setFromObject(scene);
             const size = box.getSize(new THREE.Vector3());
@@ -105,28 +167,18 @@ class CollectionsScene {
                 }
             });
             item.loaded = true;
-            this.hooks?.onLoaded(index, false);
-            this.checkReady();
+            item.liveStart = this.elapsed;
+            this.inFlight--;
+            this.pump();
             this.start();
-        }, undefined, () => this.fail(item));
+        } catch (error) { this.fail(item); }
     }
 
     fail(item) {
-        const fallback = new THREE.Mesh(
-            new THREE.IcosahedronGeometry(0.7, 1),
-            new THREE.MeshStandardMaterial({ color: 0x555555, wireframe: true })
-        );
-        item.orientation.add(fallback);
-        item.loaded = true;
+        item.failed = true;
+        this.inFlight--;
         this.hooks?.onLoaded(this.items.indexOf(item), true);
-        this.checkReady();
-        this.start();
-    }
-
-    checkReady() {
-        if (this.items.length === this.entries.length && this.items.every((item) => item.loaded)) {
-            this.hooks?.onReady();
-        }
+        this.pump();
     }
 
     attach(host, hooks) {
@@ -145,8 +197,12 @@ class CollectionsScene {
         canvas.addEventListener('webglcontextlost', this.onContextLost);
         document.addEventListener("visibilitychange", this.onVisibility);
         this.resize();
-        this.items.forEach((item, index) => item.loaded && hooks.onLoaded(index, false));
-        this.checkReady();
+        this.items.forEach(item => {
+            item.displayed = false;
+            item.liveStart = this.elapsed;
+            item.orientation.rotation.y = item.baseYaw;
+        });
+        this.pump();
         this.start();
     }
 
@@ -192,6 +248,7 @@ class CollectionsScene {
 
     setHovered(index) {
         this.hovered = Number.isInteger(index) ? index : null;
+        this.pump();
         this.start();
     }
 
@@ -202,7 +259,7 @@ class CollectionsScene {
 
     setSuspended(value) {
         this.suspended = value;
-        if (value) this.stop(); else this.start();
+        if (value) this.stop(); else { this.pump(); this.start(); }
     }
 
     start() {
@@ -254,18 +311,21 @@ class CollectionsScene {
                 layoutY = mobile ? 1.58 : 0.04;
             }
             // Independent gentle bobbing, scaled with each card so it stays in frame.
-            const floatY = active ? 0 : Math.sin(this.elapsed * item.floatSpeed + item.floatPhase) * cardScale * .085;
+            const motionWeight = item.loaded ? Math.min(1, Math.max(0, this.elapsed - item.liveStart)) : 0;
+            const floatY = active ? 0 : Math.sin(this.elapsed * item.floatSpeed + item.floatPhase) * cardScale * .085 * motionWeight;
             const y = layoutY + floatY;
             const z = active ? 0.5 : 0;
             this.target.set(x, y, z);
-            item.group.position.lerp(this.target, 1 - Math.exp(-dt * 5.5));
+            if (!item.displayed) item.group.position.copy(this.target);
+            else item.group.position.lerp(this.target, 1 - Math.exp(-dt * 5.5));
             const baseScale = active
                 ? (mobile ? 0.55 : 1.55)
                 : cardScale;
             const scale = baseScale * (mobile ? 1.05 : 1) * (!active && index === this.hovered ? 1.15 : 1);
-            item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
+            if (!item.displayed) item.group.scale.setScalar(scale);
+            else item.group.scale.lerp(this.target.setScalar(scale), 1 - Math.exp(-dt * 5.5));
             if (!active && this.pointerDown?.index !== index) {
-                const swivel = item.baseYaw + Math.sin(this.elapsed * item.swivelSpeed + item.phase) * 0.12;
+                const swivel = item.baseYaw + Math.sin(this.elapsed * item.swivelSpeed + item.phase) * 0.12 * motionWeight;
                 item.orientation.rotation.y = THREE.MathUtils.lerp(
                     item.orientation.rotation.y, swivel, 1 - Math.exp(-dt * 3)
                 );
@@ -281,6 +341,12 @@ class CollectionsScene {
         });
 
         this.renderer.render(this.scene, this.camera);
+        this.items.forEach((item, index) => {
+            if (item.loaded && !item.displayed) {
+                item.displayed = true;
+                this.hooks?.onLoaded(index, false);
+            }
+        });
         this.frame = requestAnimationFrame(this.tick);
     }
 
