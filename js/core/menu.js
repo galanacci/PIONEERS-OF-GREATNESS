@@ -1,5 +1,6 @@
 import { isKnownRoom } from "../room-registry.js?v=20261203-collections-launch";
 import { ENTRY_CONTEXT, exitToEntrySource } from "./entry-context.js";
+import { initMenuInfo } from "./menu-info.js?v=20261207-menu-info";
 
 export function initMenu() {
     const toggle = document.querySelector(".menu-toggle");
@@ -15,6 +16,7 @@ export function initMenu() {
     const waitlistHome = form?.parentElement;
     const regions = document.querySelectorAll(".menu-infrastructure, .copyright, #pog-desktop");
     if (!toggle || !overlay || !panel || !list || !waitlist || !form || !status || !waitlistHome || !items.length) return;
+    const info = initMenuInfo(overlay);
     let selected = Math.max(0, items.findIndex((item) => item.classList.contains("is-selected")));
     let waitlistOpen = false;
     let pageWaitlist = null;
@@ -52,6 +54,7 @@ export function initMenu() {
         }, 220);
     };
     const hideOverlay = () => {
+        info?.close(false);
         pendingVideoStart = false;
         window.clearTimeout(openingTimer);
         openingTimer = null;
@@ -90,6 +93,7 @@ export function initMenu() {
         if (focusMenu) items[selected].focus();
     };
     const showWaitlist = () => {
+        info?.close(false);
         waitlistOpen = true;
         overlay.classList.add("is-waitlist-open");
         waitlist.hidden = false;
@@ -181,6 +185,7 @@ export function initMenu() {
     });
     document.addEventListener("keydown", (event) => {
         if (!overlay.classList.contains("is-open")) return;
+        if (info?.isOpen()) return;
         if (waitlistOpen) {
             if (event.key === "Escape") {
                 event.preventDefault();
@@ -191,11 +196,17 @@ export function initMenu() {
         if (["ArrowUp", "ArrowDown"].includes(event.key)) list.classList.add("is-keyboard-nav");
         if (event.key === "Tab") {
             event.preventDefault();
-            if (document.activeElement === audio) { list.classList.add("is-keyboard-nav"); items[selected].focus(); }
-            else { list.classList.remove("is-keyboard-nav"); audio?.focus(); }
+            const controls = [items[selected], audio, info?.button].filter(Boolean);
+            const index = controls.indexOf(document.activeElement);
+            const next = controls[(index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length];
+            list.classList.toggle("is-keyboard-nav", next === items[selected]);
+            next.focus();
         } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
             event.preventDefault(); select(selected + (event.key === "ArrowDown" ? 1 : -1), true); items[selected].focus();
-        } else if (event.key === "Enter") { event.preventDefault(); activate(items[selected]); }
+        } else if (event.key === "Enter") {
+            if (document.activeElement === info?.button || document.activeElement === audio) return;
+            event.preventDefault(); activate(items[selected]);
+        }
         else if (event.key === "Escape") {
             event.preventDefault();
             if (ENTRY_CONTEXT.returnUrl) exitExperience();
