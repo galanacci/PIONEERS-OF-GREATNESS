@@ -211,7 +211,7 @@
     position: fixed;
     top: 40px;
     right: 40px;
-    left: 20px;
+    left: 96px;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -229,7 +229,7 @@
 }
 .audio-track span { margin-right: 6px; }
 @media (max-width: 600px) {
-    .menu-audio { top: 20px; right: 20px; gap: 8px; }
+    .menu-audio { top: 20px; right: 20px; left: 76px; gap: 8px; }
     .audio-track { font-size: 9px; }
 }
 .menu-version {
@@ -241,17 +241,16 @@
 
 /* Information/contact window: the PoG counterpart of GALANACCI's desktop window. */
 .menu-info-trigger {
-    position: fixed; right: 40px; bottom: calc(max(16px,env(safe-area-inset-bottom)) - 16px); z-index: 1000;
+    position: fixed; left: 40px; top: 36px; z-index: 1001;
     display: flex; align-items: center; justify-content: center; gap: 8px;
-    min-width: 72px; height: 44px; padding: 0 4px; border: 0; background: transparent;
+    width: 44px; height: 44px; padding: 0; border: 0; background: transparent;
     color: rgba(255,255,255,.7); font: 11px/1.4 var(--font-brand); letter-spacing: .1em; cursor: pointer;
 }
 .menu-info-symbol {
-    display: grid; place-items: center; width: 22px; height: 22px; box-sizing: border-box;
-    border: 1px solid currentColor; border-radius: 50%; font: 600 16px/1 var(--font-brand);
+    display: block; width: 22px; height: 22px; flex-shrink: 0;
 }
 .menu-info-trigger:is(:hover,:focus-visible) { color: #9b70df; outline: 0; }
-.menu-info-trigger:focus-visible > :first-child { text-decoration: underline; text-underline-offset: 4px; }
+.menu-info-trigger:focus-visible .menu-info-symbol { filter: drop-shadow(0 0 4px #9b70df); }
 .menu-overlay.is-waitlist-open .menu-info-trigger { display: none; }
 .menu-info-dialog {
     position: fixed; inset: 0; box-sizing: border-box; width: min(500px,calc(100vw - 36px));
@@ -282,6 +281,4 @@
 }
 .menu-info-links svg { width: 23px; height: 23px; }
 .menu-info-links a:is(:hover,:focus-visible) { color: #9b70df; border-color: #9b70df; outline: 0; }
-.menu-info-email { color: rgba(255,255,255,.7); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; text-underline-offset: 4px; }
-.menu-info-email:is(:hover,:focus-visible) { color: #9b70df; outline: 0; }
-@media(max-width:600px) { .menu-info-trigger { right: 20px; } }
+@media(max-width:600px) { .menu-info-trigger { left: 20px; top: 16px; } }
