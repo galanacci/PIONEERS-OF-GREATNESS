@@ -1,0 +1,65 @@
+import { test, expect } from '@playwright/test';
+
+test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.menu-info-trigger')).toBeHidden();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('pog:opening-complete')));
+    await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+});
+
+test('information opens without shifting the menu and closes by cross, Escape and backdrop', async ({ page }) => {
+    const trigger = page.locator('.menu-info-trigger');
+    const dialog = page.locator('#menu-info-dialog');
+    const menuBox = await page.locator('.menu-list').boundingBox();
+    const triggerBox = await trigger.boundingBox();
+    expect(triggerBox.x).toBeGreaterThan(page.viewportSize().width / 2);
+    expect(triggerBox.y).toBeGreaterThan(page.viewportSize().height - 70);
+    await trigger.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('Humanwear shaped by boxing philosophy. Built on discipline, resilience and the pursuit of greatness.');
+    await expect(dialog.locator('a[href="https://www.instagram.com/pioneersofgreatness/"]')).toHaveCount(1);
+    await expect(dialog.locator('a[href^="https://www.youtube.com/playlist?list=PL_UEBZlt-mUL5Hc2zGP4_Xsr6ayZAtWs3"]')).toHaveCount(1);
+    await expect(dialog.locator('a[href="mailto:service@pioneersofgreatness.com"]')).toHaveCount(2);
+    expect(await page.locator('.menu-list').boundingBox()).toEqual(menuBox);
+    const box = await dialog.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize().height);
+    await page.getByRole('button', { name:'Close information' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+    await trigger.click();
+    await page.mouse.click(4, 4);
+    await expect(dialog).toBeHidden();
+});
+
+test('keyboard reaches INFO, opens only information and traps focus', async ({ page }) => {
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.audio-toggle')).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.menu-info-trigger')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#menu-info-dialog')).toBeVisible();
+    await expect(page.locator('.menu-waitlist')).toBeHidden();
+    for(let i=0;i<8;i++) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => !!document.activeElement.closest('#menu-info-dialog'))).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Shift+Tab');
+    await expect(page.locator('.audio-toggle')).toBeFocused();
+});
+
+test('information stays out of signup and closes when entering a room', async ({ page }) => {
+    await page.getByRole('menuitem', { name:'JOIN THE MOVEMENT' }).click();
+    await expect(page.locator('.menu-info-trigger')).toBeHidden();
+    await page.keyboard.press('Escape');
+    await page.locator('.menu-info-trigger').click();
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('pog:open-room', {detail:{roomId:'founder-room'}})));
+    await expect(page.locator('#menu-info-dialog')).toBeHidden();
+    await expect(page.locator('.menu-info-trigger')).toBeHidden();
+});
