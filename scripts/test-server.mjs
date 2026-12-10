@@ -6,6 +6,8 @@ import { extname, resolve, sep } from "node:path";
 const ROOT = process.cwd();
 const PORT = 4173;
 const TYPES = {
+    ".xml": "application/xml; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -24,13 +26,20 @@ const TYPES = {
 createServer(async (request, response) => {
     const pathname = decodeURIComponent(new URL(request.url, `http://${request.headers.host}`).pathname);
     const requested = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
-    const file = resolve(ROOT, requested);
+    let file = resolve(ROOT, requested);
     if (file !== ROOT && !file.startsWith(`${ROOT}${sep}`)) {
         response.writeHead(403).end("Forbidden");
         return;
     }
     try {
-        const info = await stat(file);
+        let info = await stat(file);
+        if (info.isDirectory()) {
+            if (!pathname.endsWith('/')) {
+                const url = new URL(request.url, `http://${request.headers.host}`);
+                response.writeHead(301, {Location: url.pathname + '/' + url.search}).end(); return;
+            }
+            file = resolve(file, 'index.html'); info = await stat(file);
+        }
         if (!info.isFile()) throw new Error("Not a file");
         const type = TYPES[extname(file).toLowerCase()] || "application/octet-stream";
         const range = request.headers.range?.match(/^bytes=(\d+)-(\d*)$/);

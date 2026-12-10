@@ -50,7 +50,7 @@ test("all eight approved stills are selectable before any 3D request succeeds", 
     }
     await expect(page).toHaveURL(
       new RegExp(
-        `/${garment === "forge-denim-vest" ? "forge-denim-vest" : "forge-denim-jacket"}/${colour}$`,
+        `/${garment === "forge-denim-vest" ? "forge-denim-vest" : "forge-denim-jacket"}/\\?colourway=${colour}$`,
       ),
     );
     await expect(page.locator("#collections-product-title")).toHaveText(

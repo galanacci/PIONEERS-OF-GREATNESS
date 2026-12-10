@@ -22,7 +22,7 @@
 .collections-model-group { min-height: 0; display: grid; grid-template-rows: auto minmax(0,1fr); gap: 6px; }
 .collections-model-group h2 { margin: 0; color: #aaa; font: 600 14px/1.4 var(--font-brand); letter-spacing: .1em; text-align: center; }
 .collections-model-cards { min-height: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
-.collections-model-card { display: flex; flex-direction: column; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; touch-action: manipulation; }
+.collections-model-card { text-decoration: none; display: flex; flex-direction: column; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; color: #fff; cursor: pointer; touch-action: manipulation; }
 .collections-model-frame { display: block; flex: 1; min-height: 0; width: 100%; }
 .collections-model-colour { display: block; flex: 0 0 auto; width: 100%; padding: 6px 0; font: 500 14px/1.4 var(--font-brand); letter-spacing: .06em; text-align: center; }
 /* Keep the model framing and accessible card names, without visible labels. */
@@ -222,7 +222,7 @@
 }
 .collections-order-timeline { padding-left: 22px; color: #dedede; }
 .collections-order-timeline li { padding: 0 0 12px 6px; }
-.collections-order-draft + button { width: 100%; margin: 10px 0 28px; }
+.collections-order-email + .collections-order-secondary { display: block; width: 100%; margin: 10px 0 0; }
 @media (max-width: 480px) {
     .collections-order-fields { grid-template-columns: minmax(0, 1fr); }
     .collections-order-progress { gap: 8px; }

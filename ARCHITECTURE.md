@@ -53,3 +53,12 @@ Copy the address bar while viewing a room, Journey chapter, Behind the Scenes en
 - `/#/collections/forge-denim-jacket/camo` — exact product and colourway. The vest slug is `forge-denim-vest`.
 
 Collections and product routes are public. Existing `preview=collections` links remain compatible, but no preview parameter is required. No enquiry, address or payment details are stored in routes. Existing external-entry query parameters are preserved. Journey Back and Escape return straight to Founder; no group scenery is mounted.
+
+
+### FORGE product pages and sharing
+
+- `/products/forge-denim-jacket/` and `/products/forge-denim-vest/` serve the existing app with product-specific HTML titles, descriptions, canonical URLs and Open Graph/Twitter images. `?colourway=camo` (or another colourway ID) selects the exact colourway. Existing `/#/collections/...` links remain supported.
+- Product navigation uses the History API. Other rooms keep their existing fragment routes. A root base URL keeps assets and data resolving correctly after navigation.
+- `npm run build:product-pages` generates both entry pages, the sitemap and 1200×630 share cards from the approved Indigo Blue front/back product images. Run it when product images change. `npm run validate` regenerates the HTML shell; the version-update workflow also regenerates and commits product pages so their shell/version cannot fall behind the homepage.
+- Product definitions live in `js/core/product-pages.js`; garment data and imagery remain in `data/collections.json`. The showroom cards expose the public URLs while keeping their current appearance, touch and keyboard behavior.
+- These remain enquiries, not on-site checkout. OPEN EMAIL and COPY ENQUIRY are adjacent alternatives; merchant review and manual single-use payment links are unchanged.

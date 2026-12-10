@@ -1,4 +1,4 @@
-import { writeLocation } from "../core/location.js?v=20261203-collections-launch";
+import { writeLocation } from "../core/location.js?v=20261210-product-pages";
 const formatDate = (timestamp) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(timestamp)).toUpperCase();
 const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
 const crtAudio = (action, detail = {}) => window.dispatchEvent(new CustomEvent("pog:crt-audio", { detail: { action, ...detail } }));

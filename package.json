@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "validate": "node scripts/validate-content.mjs",
+    "validate": "node scripts/generate-product-pages.mjs && node scripts/validate-content.mjs",
+    "build:product-pages": "node scripts/generate-product-pages.mjs --images",
     "test:browser": "playwright test",
     "sync:field-notes": "node scripts/sync-instagram.mjs",
     "build:field-note-thumbnails": "node scripts/generate-field-note-thumbnails.mjs",

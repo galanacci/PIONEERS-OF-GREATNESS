@@ -13,3 +13,6 @@ if (!state.processedPushes.includes(sha)) {
     writeFileSync('index.html', html.replace(/(<p class="menu-version">)VERSION_\d+(<\/p>)/, `$1${label}$2`));
     writeFileSync(path, JSON.stringify(state, null, 2) + '\n');
 }
+
+// Product entry pages share the same application shell and version label.
+await import('./generate-product-pages.mjs');
