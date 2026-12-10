@@ -121,7 +121,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const copy = element("button", "collections-order-secondary", "COPY ENQUIRY");
     copy.type = "button";
     const after = element("h4", "collections-order-step-title", "WHAT HAPPENS NEXT");
-    steps[3].append(finalCopy, email, recipient, draft, copy, after, process);
+    steps[3].append(finalCopy, email, copy, recipient, draft, after, process);
     const feedback = element("p", "collections-order-feedback");
     feedback.setAttribute("role", "status");
     const navigation = element("div", "collections-order-navigation");

@@ -1,0 +1,74 @@
+import {test,expect} from '@playwright/test';
+import sharp from 'sharp';
+const slugs=['forge-denim-jacket','forge-denim-vest'];
+test.setTimeout(60000);
+for(const slug of slugs) {
+ const title=slug.replaceAll('-',' ').toUpperCase();
+ test(`${slug} serves its own HTML metadata and preview without JavaScript`,async({request})=>{
+  const response=await request.get(`/products/${slug}/`); expect(response.status()).toBe(200);
+  const html=await response.text();
+  expect(html).toContain(`<title>${title} | PIONEERS OF GREATNESS</title>`);
+  expect(html).toContain(`rel="canonical" href="https://pioneersofgreatness.com/products/${slug}/"`);
+  expect(html).toContain(`property="og:image" content="https://pioneersofgreatness.com/src/collections/social/${slug}.jpg"`);
+  expect(html).toContain(`<h1>${title}</h1>`);
+  expect((await request.get(`/src/collections/social/${slug}.jpg`)).status()).toBe(200);
+  expect(await sharp(`src/collections/social/${slug}.jpg`).metadata()).toMatchObject({width:1200,height:630});
+ });
+ test(`${slug} direct link refresh and legacy link keep the correct product and colour`,async({page})=>{
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(`/products/${slug}/?colourway=camo`);
+  await expect(page.locator('#collections-product-title')).toHaveText(title);
+  await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
+  await expect(page.getByLabel('COLOURWAY',{exact:true})).toHaveValue('camo');
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await expect(page.locator('#collections-product-title')).toHaveText(title);
+  await page.goto(`/#/collections/${slug}/vintage-blue`);
+  await expect(page.locator('#collections-product-title')).toHaveText(title);
+  await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
+  await expect(page.getByLabel('COLOURWAY',{exact:true})).toHaveValue('vintage-blue');
+  await expect(page).toHaveTitle(`${title} | PIONEERS OF GREATNESS`);
+  expect(errors).toEqual([]);
+ });
+ for(const country of ['GB','US'])test(`${slug} ${country} unsent enquiry has copy directly below email`,async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copiedEnquiry=value;}}}));
+  await page.goto(`/products/${slug}/?colourway=vintage-blue`);
+  await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
+  await page.getByRole('button',{name:'Select size M',exact:true}).click();
+  await page.getByRole('button',{name:'CONTINUE TO DELIVERY ADDRESS',exact:true}).click();
+  await page.getByLabel('DELIVERY COUNTRY',{exact:true}).selectOption(country);
+  await page.getByLabel('FULL NAME',{exact:true}).fill('Test Customer');
+  await page.getByLabel('ADDRESS LINE 1',{exact:true}).fill('10 Example Street');
+  await page.getByLabel('TOWN / CITY / LOCALITY',{exact:true}).fill(country==='GB'?'London':'New York');
+  await page.getByLabel('POSTCODE / ZIP',{exact:false}).fill(country==='GB'?'SW1A 1AA':'10001');
+  await page.getByRole('button',{name:'REVIEW YOUR ENQUIRY',exact:true}).click();
+  await expect(page.locator('.collections-order-review')).toContainText('Vintage Blue');
+  await page.getByRole('button',{name:'PREPARE EMAIL ENQUIRY',exact:true}).click();
+  const email=page.locator('.collections-order-email');
+  const copy=page.getByRole('button',{name:'COPY ENQUIRY',exact:true});
+  await expect(email).toHaveAttribute('href',/^mailto:service@pioneersofgreatness.com/);
+  expect(await email.evaluate(el=>el.nextElementSibling.textContent)).toBe('COPY ENQUIRY');
+  await email.scrollIntoViewIfNeeded();
+  const a=await email.boundingBox(),b=await copy.boundingBox();
+  expect(b.y).toBeGreaterThanOrEqual(a.y+a.height);
+  expect(b.y-a.y-a.height).toBeLessThanOrEqual(12);
+  expect(b.y+b.height).toBeLessThanOrEqual(page.viewportSize().height);
+  await copy.click();
+  expect(await page.evaluate(()=>window.copiedEnquiry)).toContain(title);
+  await expect(page.locator('.collections-order-final-copy')).toContainText('has not been sent');
+ });
+}
+test('showroom links use real URLs and keyboard opens and backs out correctly',async({page})=>{
+ await page.goto('/#/collections');
+ const card=page.locator('.collections-model-card').first();
+ await expect(card).toHaveAttribute('href','/products/forge-denim-jacket/?colourway=indigo-blue');
+ await card.focus(); await page.keyboard.press('Enter');
+ await expect(page).toHaveURL(/\/products\/forge-denim-jacket\/\?colourway=indigo-blue$/);
+ await page.goBack(); await expect(page.locator('#collections-room')).not.toHaveClass(/is-product-open/);
+ await page.goForward(); await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM JACKET');
+ await page.locator('#collections-room .room-return').click();
+ await expect(page).toHaveURL(/\/#\/collections$/);
+ await page.locator('#collections-room .room-return').click();
+ await expect(page).toHaveURL(/\/#\/menu$/);
+ await expect(page).toHaveTitle('PIONEERS OF GREATNESS');
+});

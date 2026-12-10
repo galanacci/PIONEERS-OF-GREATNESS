@@ -1,6 +1,6 @@
 import { createJourneyArtefact } from './journey-artefact.js';
 import { pageControls, openMenu, roomNavigationCredit } from './page-template.js';
-import { writeLocation } from '../core/location.js?v=20261203-collections-launch';
+import { writeLocation } from '../core/location.js?v=20261210-product-pages';
 import { createOriginArchive } from './origin-archive.js';
 const ROOM_ID = "founder-room";
 

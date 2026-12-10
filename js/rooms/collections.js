@@ -1,5 +1,6 @@
-import { writeLocation } from "../core/location.js?v=20261203-collections-launch";
-import { initMadeToOrder } from "./made-to-order.js";
+import { productPath } from "../core/product-pages.js?v=20261210-product-pages";
+import { writeLocation } from "../core/location.js?v=20261210-product-pages";
+import { initMadeToOrder } from "./made-to-order.js?v=20261210-copy-enquiry";
 import { collectionEntries } from './collection-entries.js';
 
 const ROOM_ID = "collections-room";
@@ -317,8 +318,9 @@ export function initCollections() {
             cards.className = 'collections-model-cards';
             entries.forEach((entry, entryIndex) => {
                 if (entry.productIndex !== productIndex) return;
-                const card = document.createElement('button');
-                card.type = 'button'; card.className = 'collections-model-card';
+                const card = document.createElement('a');
+                card.setAttribute('role', 'button'); card.className = 'collections-model-card';
+                card.href = `${productPath(productSlug(product))}?colourway=${encodeURIComponent(entry.colourway.id)}`;
                 card.dataset.touchFeedback = 'off';
                 card.dataset.collectionProduct = product.id;
                 card.dataset.colourway = entry.colourway.id;
@@ -356,7 +358,12 @@ export function initCollections() {
                     lastTouchActivation = performance.now();
                     activate();
                 });
+                card.addEventListener('keydown', event => {
+                    if (event.key === ' ') { event.preventDefault(); activate(); }
+                });
                 card.addEventListener('click', event => {
+                    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
                     // A compatibility click can follow the touch release; open only once.
                     if (event.detail > 0 && performance.now()-lastTouchActivation < 700) return;
                     activate();
