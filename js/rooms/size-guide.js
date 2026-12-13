@@ -10,7 +10,7 @@ export function renderSizeGuide(container, product) {
     summary.textContent = 'SIZE GUIDE';
     const image = document.createElement('img');
     image.src = guide.image;
-    image.alt = 'FORGE denim jacket diagram showing front length from shoulder to hem and chest width across the body';
+    image.alt = guide.imageAlt || `${product.title} diagram showing front length from shoulder to hem and chest width across the body`;
     image.width = 1000; image.height = 600;
     image.loading = 'lazy';
     const table = document.createElement('table');
@@ -32,6 +32,6 @@ export function renderSizeGuide(container, product) {
     }
     const note = document.createElement('p');
     note.className = 'collections-order-note';
-    note.textContent = 'Garment measurements in centimetres, calculated from the sewing pattern with the front closed. Chest width is half the chest circumference. Front length runs vertically from the shoulder–neck junction to the hem, excluding the collar. Compare with a jacket you own laid flat.';
+    note.textContent = 'Garment measurements in centimetres, calculated from the sewing pattern with the front closed. Chest width is half the chest circumference. Front length runs vertically from the shoulder–neck junction to the hem, excluding the collar. Compare with a similar garment you own laid flat.';
     container.append(summary, image, table, note);
 }
