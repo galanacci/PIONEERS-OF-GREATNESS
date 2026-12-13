@@ -23,7 +23,7 @@ The external video provider still requires network access and may apply its own 
 
 ## Review verification (13 December 2026)
 
-Ready locally on `feat/video-journal-still-first-20261213`; do not publish until Francis reviews it. Preview: `http://localhost:4173/#/video-journal/XZ4CM-SnohY` with the local server running.
+Reviewed on `feat/video-journal-still-first-20261213`; Francis approved publication on 13 December 2026. Preview: `http://localhost:4173/#/video-journal/XZ4CM-SnohY` with the local server running.
 
 Passed across focused runs:
 
@@ -45,4 +45,4 @@ Collections and Behind the Scenes modules/content were not edited. A later reque
 
 Working WebGL now retains the approved 3.4-second camera entrance/zoom. Its first rendered settled bounds are checked against the still before the entrance starts, and the same iframe follows the CRT throughout the animation. The still remains the loading/failure fallback. Re-entering resets any abandoned camera entrance safely.
 
-The follow-up checks passed: six desktop/Chromium-phone fallback/entrance/re-entry cases, the same entrance/playback check in WebKit, and two shared-header checks covering purple emblem plus BACK hover and white emblem at rest. Camera trajectory is sampled during rendering rather than relying on a single mobile screenshot, where the screen width can be clipped by the viewport. Changes remain local; no push or deployment.
+The follow-up checks passed: six desktop/Chromium-phone fallback/entrance/re-entry cases, the same entrance/playback check in WebKit, and two shared-header checks covering purple emblem plus BACK hover and white emblem at rest. Camera trajectory is sampled during rendering rather than relying on a single mobile screenshot, where the screen width can be clipped by the viewport. These checks were completed locally before publication approval.
