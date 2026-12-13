@@ -245,19 +245,23 @@ export async function initDocumentary() {
     };
 
     const powerOn = async () => {
-        if (booting || crtPlaying) return;
+        if (booting || crtPlaying || !room.classList.contains("is-open")) return;
+        const token = entranceSequence;
         booting = true;
         updateCrtMetadata();
         startCrtPlayback();
         try {
             await scene?.boot();
+            // Back may be pressed while the CRT startup animation is pending.
+            // A stale startup must never restore an invisible player over the menu.
+            if (token !== entranceSequence || !room.classList.contains("is-open")) return;
             scene?.beginPlayback();
             crtPlaying = true;
             crtPlayer.classList.add("is-playing");
             crtPlayer.setAttribute("aria-hidden", "false");
             updateCrtMetadata();
         } finally {
-            booting = false;
+            if (token === entranceSequence) booting = false;
         }
     };
 
@@ -278,6 +282,7 @@ export async function initDocumentary() {
             if (room.classList.contains("is-open")) beginVisibleCrtExperience();
         },
         onCrtPower() {
+            if (!room.classList.contains("is-open")) return;
             crtControls.hidden = false;
             crtAudio("power");
         },
@@ -340,6 +345,11 @@ export async function initDocumentary() {
     window.addEventListener("pog:room-closing", (event) => {
         if (event.detail?.roomId !== "documentary-room") return;
         entranceSequence += 1;
+        navigation += 1;
+        booting = false;
+        environment.inert = true;
+        crtControls.hidden = true;
+        closeCrtArchive();
         tuneSequence += 1;
         tuning = false;
         crtPlayer.classList.remove("is-tuning");
