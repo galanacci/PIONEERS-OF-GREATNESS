@@ -95,6 +95,13 @@ test('Room headers share title scale, spacing and accessible Back controls',asyn
         const back=page.locator('#founder-room .room-return');await back.focus();
         await expect(back).toHaveCSS('outline-style','none');
         expect(await back.evaluate(node=>getComputedStyle(node,'::after').fontSize)).toBe('12px');
+        if(info.project.name==='desktop') {
+            await back.hover();
+            await expect.poll(()=>back.evaluate(n=>getComputedStyle(n,'::before').backgroundColor)).toBe('rgb(155, 112, 223)');
+            await expect.poll(()=>back.evaluate(n=>getComputedStyle(n,'::after').color)).toBe('rgb(155, 112, 223)');
+            await page.mouse.move(0,0);
+            await expect.poll(()=>back.evaluate(n=>getComputedStyle(n,'::before').backgroundColor)).toBe('rgb(255, 255, 255)');
+        }
         expect(await page.locator('.documentary-crt-previous, #documentary-crt-previous').evaluate(node=>getComputedStyle(node).fontSize)).toBe('14px');
         expect(await page.locator('.documentary-environment-header').evaluate(node=>getComputedStyle(node,'::before').content)).toBe('none');
     }

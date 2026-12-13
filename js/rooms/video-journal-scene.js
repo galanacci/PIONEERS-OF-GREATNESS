@@ -45,6 +45,13 @@ class VideoJournalScene {
         this.renderer.toneMappingExposure = 0.79;
         this.renderer.domElement.className = "documentary-renderer";
         this.renderer.domElement.dataset.cameraMode = "entrance-pan";
+        this.renderer.domElement.addEventListener("webglcontextlost", (event) => {
+            event.preventDefault();
+            this.failed = true;
+            this.loaded = false;
+            this.stop();
+            this.hooks?.onError?.(new Error("Video Journal WebGL context lost"));
+        });
         this.renderer.domElement.tabIndex = -1;
         this.renderer.domElement.setAttribute("aria-hidden", "true");
         this.loader = new GLTFLoader();
@@ -314,6 +321,7 @@ class VideoJournalScene {
 
     attach(host, hooks) {
         this.detach();
+        this.cameraEntranceStart = null;
         this.host = host;
         this.hooks = hooks;
         host.prepend(this.renderer.domElement);
@@ -574,6 +582,7 @@ class VideoJournalScene {
         const entrance = cameraConfig.entrance;
         const mobile = innerWidth < 760;
         const baseZ = mobile ? 4.8 : cameraConfig.position[2];
+        const wasEntering = this.cameraEntranceStart !== null;
         const progress = this.cameraEntranceStart === null
             ? 1
             : Math.min(1, (performance.now() - this.cameraEntranceStart) / entrance.duration);
@@ -590,6 +599,7 @@ class VideoJournalScene {
             this.cameraTarget.z
         );
         this.camera.lookAt(this.entranceTarget);
+        this.renderer.domElement.dataset.cameraMode = progress < 1 ? "entrance-pan" : "settled";
         if (progress === 1) this.cameraEntranceStart = null;
         if (this.screenMode === "static" && elapsed - this.staticFrame > .055) {
             this.staticFrame = elapsed;
@@ -601,6 +611,7 @@ class VideoJournalScene {
         }
         this.renderer.render(this.scene, this.camera);
         this.emitScreenRect();
+        if (wasEntering && progress === 1) this.hooks?.onEntranceComplete?.();
         const needsContinuousFrames = this.cameraEntranceStart !== null
             || this.screenMode === "static"
             || this.screenMode === "tracking";

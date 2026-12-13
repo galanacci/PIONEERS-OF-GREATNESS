@@ -8,6 +8,11 @@
 }
 .world-room .room-return::after { font-size: 12px; }
 .world-room .room-return::before { background-color: #fff !important; }
+@media (hover: hover) and (pointer: fine) {
+    .world-room .room-return:hover { color: #9b70df; }
+    .world-room .room-return:hover::before { background-color: #9b70df !important; }
+    .world-room .room-return:hover::after { color: #9b70df; }
+}
 .world-room:focus { outline: none; }
 .world-room .room-return { outline: 0 !important; box-shadow: none !important; }
 .world-room :is(.founder-hub-header,.founder-origin-frame-header,.founder-journey-entry-header,.founder-code-header,.founder-mission-entry-header,.journey-selector-header,.collections-header) {
