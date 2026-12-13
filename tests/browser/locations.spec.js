@@ -66,7 +66,7 @@ for (const [slug, title] of [['forge-denim-jacket', 'FORGE DENIM JACKET'], ['for
 }
 
 test('Video Journal links select the requested episode before scene loading', async ({ page }) => {
-    await page.route('**/video-journal-scene.js', route => route.fulfill({
+    await page.route('**/video-journal-scene.js*', route => route.fulfill({
         contentType: 'text/javascript',
         body: `export function mountVideoJournalScene(host, hooks) {
             const scene = { loaded: true, attach() {}, detach() {}, reset() {}, async boot() {}, beginEntrance() {}, beginPlayback() {} };
