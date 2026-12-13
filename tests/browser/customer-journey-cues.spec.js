@@ -81,7 +81,7 @@ test('colour comparison stays outside enquiry and size guide stays inside',async
 
 test('menu subtitle, eight silhouettes, keyboard marker and page zoom stay quiet',async({page})=>{
  await page.goto('/#/menu');
- await expect(page.locator('#collections-menu-subtitle')).toHaveText('FORGE DENIM JACKET & VEST · MADE TO ORDER');
+ await expect(page.locator('#collections-menu-subtitle')).toHaveText('FORGE DENIM JACKET & VEST');
  await expect(page.getByRole('menuitem',{name:'COLLECTIONS',exact:true})).toBeVisible();
  expect(await page.locator('meta[name="viewport"]').getAttribute('content')).toContain('maximum-scale=1, user-scalable=no');
  await expect(page.getByRole('menuitem',{name:'COLLECTIONS',exact:true}).locator('#collections-menu-subtitle')).toBeVisible();
