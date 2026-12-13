@@ -35,7 +35,6 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const panel = page.querySelector('[data-collections-panel="enquiry"]');
     const price = page.querySelector("#collections-product-price");
     const action = page.querySelector('[data-collections-action="enquiry"]');
-    const drawer = page.querySelector("#collections-product-drawer");
     const sizeFields = panel.querySelector(".collections-order-size");
     const heading = element("h3", "collections-panel-label", "MADE TO ORDER");
     heading.id = "collections-order-heading";
@@ -123,14 +122,19 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const copy = element("button", "collections-order-secondary", "COPY ENQUIRY");
     copy.type = "button";
     const after = element("h4", "collections-order-step-title", "WHAT HAPPENS NEXT");
-    steps[3].append(finalCopy, email, copy, recipient, draft, after, process);
+    steps[3].append(finalCopy, recipient, draft, after, process);
     const feedback = element("p", "collections-order-feedback");
     feedback.setAttribute("role", "status");
     const navigation = element("div", "collections-order-navigation");
     const previous = element("button", "collections-order-secondary", "BACK"); previous.type = "button";
     const next = element("button", "collections-order-primary", "CONTINUE TO DELIVERY ADDRESS"); next.type = "submit";
-    navigation.append(previous, next); form.append(feedback, navigation);
-    panel.replaceChildren(identity, testBanner, intro, progress, form);
+    const sendActions = element('div', 'collections-order-send-actions');
+    sendActions.append(email, copy);
+    navigation.append(sendActions, previous, next);
+    const scroll = element('div', 'collections-order-scroll');
+    scroll.append(identity, testBanner, intro, progress, ...steps, feedback);
+    form.replaceChildren(scroll, navigation);
+    panel.replaceChildren(form);
     const fitDraft = () => {
         if (draft.closest('[hidden]')) return;
         draft.style.height = 'auto';
@@ -154,7 +158,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const personRows = () => [["Name", customer.name.value.trim()], ["Delivery address", deliveryAddress()],
         ...(customer.notes.value.trim() ? [["Notes", customer.notes.value.trim()]] : [])];
     const moveTo = (value) => {
-        step = value; render(); drawer.scrollTop = 0; titles[step].focus({ preventScroll: true });
+        step = value; render(); scroll.scrollTop = 0; titles[step].focus({ preventScroll: true });
     };
     const render = () => {
         heading.textContent = product.title;
@@ -187,6 +191,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
         });
         previous.hidden = step === 0; previous.textContent = step === 3 ? "EDIT ENQUIRY" : "BACK";
         next.hidden = step === 3; next.disabled = !enabled || (!testMode && !contactReady);
+        sendActions.hidden = step !== 3;
         next.textContent = ["CONTINUE TO DELIVERY ADDRESS", "REVIEW YOUR ENQUIRY", testMode ? "PREVIEW TEST ENQUIRY" : "PREPARE EMAIL ENQUIRY"][step] || "";
         feedback.textContent = enabled && !testMode && !contactReady ? "Enquiries are temporarily unavailable. Please try again later." : "";
         if (step !== 3 || !cost) return;
@@ -277,6 +282,6 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
             }
             return colourway;
         },
-        focus() { fitDraft(); titles[step].focus({ preventScroll: true }); }
+        focus() { scroll.scrollTop = 0; fitDraft(); titles[step].focus({ preventScroll: true }); }
     };
 }

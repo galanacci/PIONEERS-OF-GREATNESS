@@ -1,4 +1,5 @@
 import { writeLocation } from "../core/location.js?v=20261210-product-pages";
+import { diaryProduct } from './diary-product.js';
 function formatDate(timestamp) {
     return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(timestamp)).toUpperCase();
 }
@@ -62,7 +63,14 @@ function createEntryViewer(room) {
     entry.target = '_blank';
     entry.rel = 'noopener noreferrer';
     const date = document.createElement('time');
-    meta.append(entry, date);
+    const links = document.createElement('div');
+    links.className = 'field-note-viewer-entry-links';
+    const piece = document.createElement('a');
+    piece.className = 'field-note-viewer-piece';
+    piece.textContent = 'VIEW THE PIECE';
+    piece.hidden = true;
+    links.append(entry, piece);
+    meta.append(links, date);
     header.append(close, meta);
     const details = document.createElement('div');
     details.className = 'field-note-viewer-details';
@@ -185,6 +193,10 @@ function createEntryViewer(room) {
         writeLocation(['behind-the-scenes', note.id]);
         entry.textContent = `OPEN ${note.entry}`;
         entry.href = note.instagramUrl;
+        const product = diaryProduct(note);
+        piece.hidden = !product;
+        if (product) { piece.href = product.href; piece.setAttribute('aria-label', `View ${product.title}`); }
+        else { piece.removeAttribute('href'); piece.removeAttribute('aria-label'); }
         date.dateTime = note.timestamp;
         date.textContent = formatDate(note.timestamp);
         caption.textContent = note.caption || 'UNTITLED ENTRY';

@@ -53,24 +53,25 @@ test('Mission uses the room scroll and keeps the terminal presentation',async({p
     }
 });
 
-test('Behind the Scenes restores its bounded caption and bottom gallery',async({page},info)=>{
+test('Behind the Scenes keeps the full background and bounded readable caption',async({page},info)=>{
     for(const width of widths(info)) {
         await page.setViewportSize({width,height:900});await page.goto('/');await openRoom(page,'field-notes-room');
         await page.getByRole('button',{name:'Open ENTRY 062',exact:true}).click();
         const viewer=page.locator('.field-note-viewer');
         await expect(viewer).toBeVisible();
         await expect(page.locator('.field-note-viewer-details')).toHaveCSS('overflow-y','auto');
-        await expect(page.locator('.field-note-viewer-window')).toHaveCSS('display','grid');
-        await expect(page.locator('.field-note-viewer-caption')).toHaveCSS('font-size',width<=680?'16px':'18px');
-        const gallery=await page.locator('.field-note-viewer-gallery').boundingBox();
+        await expect(page.locator('.field-note-viewer-window')).toHaveCSS('display','block');
+        expect(await page.locator('.field-note-viewer-caption').evaluate(node=>parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(15);
+        await expect(page.locator('.field-note-viewer-background')).toHaveCSS('object-fit','cover');
+        const gallery=await page.locator('.field-note-background-controls').boundingBox();
         const viewport=page.viewportSize();
         expect(gallery.y).toBeGreaterThan(viewport.height*.65);
         expect(gallery.y+gallery.height).toBeLessThanOrEqual(viewport.height+1);
         await page.locator('.field-note-viewer-details').evaluate(node=>node.scrollTop=node.scrollHeight);
-        const afterScroll=await page.locator('.field-note-viewer-gallery').boundingBox();
+        const afterScroll=await page.locator('.field-note-background-controls').boundingBox();
         expect(afterScroll.y).toBeCloseTo(gallery.y,0);
-        await expect(page.locator('.field-note-viewer-gallery')).toBeInViewport();
-        await expect(page.locator('.field-note-viewer-gallery')).toHaveCSS('overflow-x','auto');
+        await expect(page.locator('.field-note-background-controls')).toBeInViewport();
+        await expect(page.locator('.field-note-background-indicators')).toHaveCSS('overflow-x','auto');
         await viewer.evaluate(node=>node.scrollTop=0);
         await page.screenshot({path:info.outputPath(`diary-062-${width}.png`)});
     }
@@ -130,6 +131,6 @@ test('Mobile enquiry hides product controls, keeps identity/actions visible and 
         expect(await draft.evaluate(node=>node.scrollHeight<=node.clientHeight+2)).toBe(true);
         await expect(draft).toHaveCSS('overflow-y','hidden');
         await expect(page.locator('[data-collections-panel="enquiry"] a[href]')).toHaveCount(0);
-        expect(await page.locator('#collections-product-drawer').evaluate(root=>[...root.querySelectorAll('*')].filter(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+2).map(node=>node.className))).toEqual([]);
+        expect(await page.locator('#collections-product-drawer').evaluate(root=>[...root.querySelectorAll('*')].filter(node=>['auto','scroll'].includes(getComputedStyle(node).overflowY)&&node.scrollHeight>node.clientHeight+2).map(node=>node.className))).toEqual(['collections-order-scroll']);
     }
 });

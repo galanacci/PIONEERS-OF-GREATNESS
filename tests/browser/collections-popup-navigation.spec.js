@@ -16,7 +16,7 @@ async function openForge(page) {
 test('Back closes the enquiry before leaving the product and preserves the draft', async({page},info) => {
     await openForge(page);
     const room = page.locator('#collections-room');
-    await expect(page.locator('.collections-product-gallery select')).toHaveCount(0);
+    await expect(page.getByLabel('Product colourway',{exact:true})).toBeVisible();
     await page.getByRole('button',{name:'DETAILS',exact:true}).click();
     await expect(page.locator('[data-collections-panel=details] select')).toHaveCount(0);
     await page.getByRole('button',{name:'Back to product',exact:true}).click();
@@ -84,7 +84,7 @@ test('Both popups dismiss by outside click, Back, Escape or their active tab',as
 test('enquiry footer stays above scrolling size controls and every size remains reachable', async ({page}, info) => {
     await openForge(page);
     await page.getByRole('button', {name:'Made-to-order enquiry', exact:true}).click();
-    const drawer = page.locator('#collections-product-drawer');
+    const drawer = page.locator('.collections-order-scroll');
     const footer = page.locator('.collections-order-navigation');
     const maximum = await drawer.evaluate(node => node.scrollHeight - node.clientHeight);
     for (const fraction of info.project.name === 'mobile' ? [0,.25,.5,.75,1] : [1]) {

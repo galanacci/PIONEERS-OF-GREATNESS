@@ -5,7 +5,7 @@ test('jacket guide opens in enquiry without losing size or colour, with one scro
     if (info.project.name === 'mobile') await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/products/forge-denim-jacket/?colourway=camo&payment-test=forge');
     await page.getByRole('button', { name: 'Made-to-order enquiry', exact: true }).click();
-    const guide = page.locator('.collections-size-guide');
+    const guide = page.locator('[data-collections-panel="enquiry"] .collections-size-guide');
     const toggle = guide.locator('summary');
     await expect(guide).toBeVisible();
     await expect(guide).not.toHaveAttribute('open');
@@ -32,6 +32,6 @@ test('jacket guide opens in enquiry without losing size or colour, with one scro
 test('vest enquiry does not inherit unverified jacket measurements', async ({ page }) => {
     await page.goto('/products/forge-denim-vest/?payment-test=forge');
     await page.getByRole('button', { name: 'Made-to-order enquiry', exact: true }).click();
-    await expect(page.locator('.collections-size-guide')).toBeHidden();
+    await expect(page.locator('[data-collections-panel="enquiry"] .collections-size-guide')).toBeHidden();
     await expect(page.getByRole('button', { name: 'Help me choose a size', exact: true })).toBeVisible();
 });
