@@ -648,7 +648,7 @@
 }
 
 /* Entry photographs fill the room; the existing header and reading column stay above them. */
-#field-notes-room .field-note-viewer { isolation: isolate; touch-action: pan-y pinch-zoom; }
+#field-notes-room .field-note-viewer { isolation: isolate; touch-action: pan-y; }
 #field-notes-room .field-note-viewer-background,
 #field-notes-room .field-note-viewer-shade {
     position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
@@ -656,9 +656,10 @@
 #field-notes-room .field-note-viewer-entry-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0 14px; }
 #field-notes-room .field-note-viewer-entry-links .field-note-viewer-link { width: auto; margin: 0; }
 #field-notes-room .field-note-viewer-entry-links a { display: inline-flex; align-items: center; min-height: 44px; }
-#field-notes-room .field-note-viewer-piece { color: #ccc; font: 11px/1.4 var(--font-brand); letter-spacing: .08em; text-decoration: none; }
+#field-notes-room .field-note-viewer-piece { color: #fff; font: 11px/1.4 var(--font-brand); letter-spacing: .08em; text-decoration: none; }
 #field-notes-room .field-note-viewer-piece[hidden] { display: none; }
-#field-notes-room .field-note-viewer-piece:is(:hover,:focus-visible) { color: #9b70df; text-decoration: underline; text-underline-offset: 3px; }
+#field-notes-room .field-note-viewer-piece:hover { color: #9b70df; text-decoration: underline; text-underline-offset: 3px; }
+#field-notes-room .field-note-viewer-piece:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
 #field-notes-room .field-note-viewer-background { z-index: 0; object-fit: cover; object-position: center; }
 #field-notes-room .field-note-viewer-shade { z-index: 1; background: rgba(0,0,0,.56); }
 #field-notes-room .field-note-viewer-window { z-index: 2; display: block; padding: 0; background: transparent; }

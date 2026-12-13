@@ -8,7 +8,7 @@ import { initPresentationLock } from "./core/presentation-lock.js";
 import { initRoomController } from "./core/room-controller.js?v=20261204-room-entry";
 import { initDocumentary } from "./rooms/documentary.js?v=20261210-product-pages";
 import { initFieldNotes } from "./rooms/field-notes.js?v=20261213-product-links";
-import { initCollections } from "./rooms/collections.js?v=20261213-customer-journey";
+import { initCollections } from "./rooms/collections.js?v=20261213-ui-refinements";
 import { initOpening } from "./rooms/founder.js?v=20260919-loading-preview";
 import { initFounderHub } from "./rooms/founder-hub.js?v=20261210-product-pages";
 import { initFounderMission } from "./rooms/founder-mission.js";

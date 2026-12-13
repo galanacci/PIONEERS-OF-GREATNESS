@@ -47,11 +47,17 @@ test('expanded guide and address keep the action visible without covering conten
  await expect(panel.locator('.collections-order-final-copy')).toContainText('Nothing has been sent');
 });
 
-test('colour comparison and Details guide do not require starting an enquiry',async({page},info)=>{
+test('colour comparison stays outside enquiry and size guide stays inside',async({page},info)=>{
  await page.goto('/products/forge-denim-jacket/?colourway=camo');
  const picker=page.getByLabel('Product colourway',{exact:true});
  await expect(picker).toHaveValue('camo');
  await expect(picker.locator('option:checked')).toHaveText('CAMO');
+ const label=page.locator('.collections-gallery-colourway-label');
+ await expect(label).toHaveText('CAMO');
+ const back=page.locator('#collections-room .room-return');
+ const labelBox=await label.boundingBox(),backBox=await back.boundingBox();
+ expect(Math.abs(labelBox.y+labelBox.height/2-backBox.y-backBox.height/2)).toBeLessThan(1);
+ expect(await back.evaluate(n=>getComputedStyle(n,'::after').fontSize)).toBe(await label.evaluate(n=>getComputedStyle(n).fontSize));
  await picker.selectOption('vintage-blue');
  await expect(page.locator('.collections-product-photo').first()).toHaveAttribute('src',/vintage-blue-front/);
  await expect(page).toHaveURL(/colourway=vintage-blue/);
@@ -59,14 +65,11 @@ test('colour comparison and Details guide do not require starting an enquiry',as
  await page.screenshot({path:info.outputPath('gallery-colourway.png')});
  await page.getByRole('button',{name:'DETAILS',exact:true}).click();
  const details=page.locator('[data-collections-panel="details"]');
- await details.locator('summary').click();
- await details.locator('table').scrollIntoViewIfNeeded();
- await expect(details.locator('table')).toBeVisible();
- await expect(details).toContainText('56.2');
- await page.screenshot({path:info.outputPath('details-guide.png')});
+ await expect(details.locator('.collections-size-guide')).toHaveCount(0);
  await page.keyboard.press('Escape');
  await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
  await expect(page.getByLabel('COLOURWAY',{exact:true})).toHaveValue('vintage-blue');
+ await expect(page.locator('[data-collections-panel="enquiry"] .collections-size-guide')).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(picker).toHaveValue('vintage-blue');
  await page.goto('/products/forge-denim-vest/?colourway=all-black');
@@ -80,7 +83,8 @@ test('menu subtitle, eight silhouettes, keyboard marker and page zoom stay quiet
  await page.goto('/#/menu');
  await expect(page.locator('#collections-menu-subtitle')).toHaveText('FORGE DENIM JACKET & VEST · MADE TO ORDER');
  await expect(page.getByRole('menuitem',{name:'COLLECTIONS',exact:true})).toBeVisible();
- expect(await page.locator('meta[name="viewport"]').getAttribute('content')).not.toMatch(/maximum-scale|user-scalable/);
+ expect(await page.locator('meta[name="viewport"]').getAttribute('content')).toContain('maximum-scale=1, user-scalable=no');
+ await expect(page.getByRole('menuitem',{name:'COLLECTIONS',exact:true}).locator('#collections-menu-subtitle')).toBeVisible();
  await page.getByRole('menuitem',{name:'COLLECTIONS',exact:true}).click();
  const cards=page.locator('.collections-model-card');
  await expect(cards).toHaveCount(8);
@@ -97,6 +101,15 @@ test('diary product links identify the garment and exclude jeans or general entr
   await page.goto(`/#/behind-the-scenes/${id}`);
   await expect(page.locator('#room-transition')).toHaveCSS('visibility','hidden');
   const piece=page.locator('.field-note-viewer-piece');
+  const entry=page.locator('.field-note-viewer-link');
+  await expect(entry).toHaveCSS('color','rgb(255, 255, 255)');
+  await expect(entry).toHaveCSS('text-decoration-line','underline');
+  await expect(page.locator('.field-note-viewer-meta time')).toHaveCSS('color','rgb(255, 255, 255)');
+  if(info.project.name==='desktop'){
+   await entry.hover();await expect(entry).toHaveCSS('color','rgb(155, 112, 223)');
+   await page.mouse.move(0,0);
+   await entry.focus();await expect(entry).toHaveCSS('color','rgb(255, 255, 255)');
+  }
   if(slug){
    await expect(piece).toBeVisible();
    await expect(piece).toHaveAttribute('href',`/products/${slug}/`);
