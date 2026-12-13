@@ -3,7 +3,7 @@
 <head>
     <base href="/">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Humanwear shaped by boxing philosophy. Built on discipline, resilience and the pursuit of greatness.">
     <title>PIONEERS OF GREATNESS</title>
     <link rel="icon" type="image/png" href="src/POG_FAVICON.png">
@@ -26,7 +26,7 @@
     <meta name="twitter:image:alt" content="PIONEERS OF GREATNESS — This ripple will be a tsunami">
     <meta name="theme-color" content="#000000">
     <link rel="canonical" href="https://pioneersofgreatness.com/">
-    <link rel="stylesheet" href="style.css?v=20261213-info-purple-only">
+    <link rel="stylesheet" href="style.css?v=20261213-customer-journey">
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
     <style id="collections-model-highlight">
         /* Keep model boxes off even when an older imported stylesheet is cached. */
@@ -101,7 +101,7 @@
                 <li><button type="button" class="menu-item" role="menuitem" data-menu-action="founder">FOUNDER</button></li>
                 <li><button type="button" class="menu-item" role="menuitem" data-menu-action="room" data-room-target="documentary-room">VIDEO JOURNAL</button></li>
                 <li><button type="button" class="menu-item" role="menuitem" data-menu-action="room" data-room-target="field-notes-room">BEHIND THE SCENES</button></li>
-                <li><button type="button" class="menu-item" role="menuitem" data-menu-action="room" data-room-target="collections-room">COLLECTIONS</button></li>
+                <li><button type="button" class="menu-item" role="menuitem" data-menu-action="room" data-room-target="collections-room" aria-describedby="collections-menu-subtitle">COLLECTIONS</button><span id="collections-menu-subtitle" class="menu-item-subtitle">FORGE DENIM JACKET &amp; VEST · MADE TO ORDER</span></li>
                 <li><button type="button" class="menu-item" role="menuitem" data-menu-action="exit">EXIT</button></li>
             </ul>
             <div class="menu-waitlist" aria-label="Join the movement" hidden>
@@ -277,6 +277,10 @@
                             <h2 id="collections-product-title">COLLECTION PIECE 01</h2>
                             <p id="collections-product-price" class="collections-product-price"></p>
                         </div>
+                        <div class="collections-gallery-colourway">
+                            <label class="visually-hidden" for="collections-gallery-colourway">Product colourway</label>
+                            <select id="collections-gallery-colourway" aria-label="Product colourway"></select>
+                        </div>
                     </div>
                     <div id="collections-product-drawer" class="collections-product-drawer" aria-hidden="true" inert>
                         <section class="collections-product-panel" data-collections-panel="details" hidden>
@@ -320,6 +324,6 @@
         <span>PORTRAIT MODE REQUIRED</span>
     </section>
 
-    <script type="module" src="js/app.js?v=20261210-product-pages"></script>
+    <script type="module" src="js/app.js?v=20261213-customer-journey"></script>
 </body>
 </html>

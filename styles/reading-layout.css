@@ -200,7 +200,7 @@
 #founder-room.is-reading-room .founder-mission-count,
 #founder-room.is-reading-room .founder-mission-state { grid-row: 2; }
 #founder-room.is-reading-room .founder-mission-phase { grid-row: 3; }
-#field-notes-room .field-note-viewer-header .field-note-viewer-meta > .field-note-viewer-link {
+#field-notes-room .field-note-viewer-header .field-note-viewer-meta .field-note-viewer-link {
     order: 0; width: auto; margin: 0; color: #9b70df;
     font-size: clamp(12px,1.2vw,16px); line-height: 1.4; letter-spacing: .14em;
 }
@@ -227,6 +227,14 @@
 .room-scroll-header-spacer { height: var(--scroll-header-height); min-height: var(--scroll-header-height); flex: 0 0 var(--scroll-header-height); pointer-events: none; }
 
 /* BTS retains the same header dimensions, with a translucent shadow over photographs. */
+#collections-room.is-enquiry-open .collections-product-drawer { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+#collections-room.is-enquiry-open [data-collections-panel="enquiry"] { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+#collections-room.is-enquiry-open .collections-order-form { display: flex; flex: 1; flex-direction: column; min-height: 0; margin: 0; }
+#collections-room.is-enquiry-open .collections-order-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 24px; scroll-padding-block: 112px 24px; scrollbar-width: thin; scrollbar-color: #737373 #080808; }
+#collections-room.is-enquiry-open .collections-order-navigation { position: relative; bottom: auto; flex: 0 0 auto; margin-top: 0; padding: 12px 0 max(12px,env(safe-area-inset-bottom)); background: #080808; }
+#collections-room.is-enquiry-open .collections-product-action[data-collections-action="enquiry"] { color: #aaa; border-color: #555; background: transparent; }
+#collections-room.is-enquiry-open .collections-product-action[data-collections-action="enquiry"]:is(:hover,:focus-visible) { color: var(--collections-purple); border-color: var(--collections-purple); }
+
 #field-notes-room {
     --room-header-gradient-background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, rgba(0,0,0,.38) 48%, rgba(0,0,0,.12) 76%, transparent 100%);
 }

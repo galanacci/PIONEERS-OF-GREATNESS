@@ -61,9 +61,10 @@ test('Indigo leads the carousel and each colourway replaces its front, back, col
     await page.getByRole('button',{name:'Back to product',exact:true}).click();
     await page.screenshot({path:info.outputPath('forge-camo.png')});
     await page.reload();
-    await page.evaluate(() => window.dispatchEvent(new CustomEvent('pog:opening-complete')));
-    await page.getByRole('menuitem',{name:'COLLECTIONS',exact:true}).click();
-    await expect(picker).toHaveValue('indigo-blue');
+    await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM JACKET');
+    await page.getByRole('button',{name:'Made-to-order enquiry',exact:true}).click();
+    await expect(picker).toHaveValue('camo');
+    await expect(photos.first()).toHaveAttribute('src',/camo-front/);
 });
 
 test('gallery and enquiry share the colourway through review, editing and safe email preview', async ({page},info) => {

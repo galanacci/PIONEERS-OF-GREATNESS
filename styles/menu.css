@@ -99,6 +99,7 @@
 .menu-list li + li {
     margin-top: clamp(16px, 3vh, 30px);
 }
+.menu-item-subtitle { display: block; padding: 0 12px 0 36px; color: #aaa; font: 11px/1.6 var(--font-brand); letter-spacing: .08em; }
 
 .menu-item {
     position: relative;

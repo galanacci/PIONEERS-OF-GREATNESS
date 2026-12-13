@@ -1,7 +1,8 @@
 import { productPath } from "../core/product-pages.js?v=20261210-product-pages";
 import { writeLocation } from "../core/location.js?v=20261210-product-pages";
-import { initMadeToOrder } from "./made-to-order.js?v=20261210-copy-enquiry";
+import { initMadeToOrder } from "./made-to-order.js?v=20261213-enquiry-action";
 import { collectionEntries } from './collection-entries.js';
+import { renderSizeGuide } from './size-guide.js';
 
 const ROOM_ID = "collections-room";
 const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
@@ -35,6 +36,10 @@ export function initCollections() {
     const title = document.getElementById("collections-product-title");
     const price = document.getElementById("collections-product-price");
     const description = document.getElementById("collections-product-description");
+    const galleryColourway = document.getElementById('collections-gallery-colourway');
+    const detailsGuide = document.createElement('details');
+    detailsGuide.className = 'collections-size-guide';
+    page.querySelector('[data-collections-panel="details"]').append(detailsGuide);
     const drawer = document.getElementById("collections-product-drawer");
     const sizeOptions = document.getElementById("collections-size-options");
     const sizeFeedback = document.getElementById("collections-size-feedback");
@@ -218,6 +223,7 @@ export function initCollections() {
     const applyColourway = (value) => {
         const colourway = products[selected]?.colourways?.find(item => item.id === value);
         if (!colourway) return;
+        galleryColourway.value = value;
         publishProduct();
         colourway.images.forEach((asset, index) => {
             const photo = productImages[index]?.querySelector('img');
@@ -231,6 +237,12 @@ export function initCollections() {
         title.textContent = product.title;
         const selectedSize = order.product(product, orderSettings);
         if (colourway) order.colourway(colourway);
+        galleryColourway.replaceChildren(...(product.colourways || []).map(item => {
+            const option = document.createElement('option');
+            option.value = item.id; option.textContent = item.label.toUpperCase(); return option;
+        }));
+        galleryColourway.parentElement.hidden = !product.colourways?.length;
+        renderSizeGuide(detailsGuide, product);
         description.textContent = (product.details || []).join(' · ');
         imageCount = product.images?.length || placeholderTemplates.length;
         ensureImageSlots(imageCount);
@@ -498,6 +510,10 @@ export function initCollections() {
         if (selected < 0 || openPanel || imageCount < 2) return;
         setProductImage(imageIndex + direction);
     };
+    galleryColourway.addEventListener('change', () => {
+        order.colourway(galleryColourway.value);
+        applyColourway(galleryColourway.value);
+    });
     imagePrevious.addEventListener("click", () => stepImage(-1));
     imageNext.addEventListener("click", () => stepImage(1));
     imageContainer.addEventListener("pointerdown", (event) => {
