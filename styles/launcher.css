@@ -171,13 +171,15 @@
 .menu-panel,
 .menu-audio,
 .menu-version { position: relative; z-index: 2; }
-body:has(.menu-overlay.is-open) .pog-desktop { visibility: hidden; pointer-events: none; }
-body:has(.pog-launch-loading.is-open) .pog-desktop { visibility: hidden; pointer-events: none; }
-.loading-preview .pog-desktop { visibility: hidden; pointer-events: none; }
-
-/* An externally launched PoG.EXE never exposes PoG's own desktop. Its EXIT
-   route returns to the desktop that launched it instead. */
-.external-entry .pog-desktop { visibility: hidden; pointer-events: none; }
+/* Hide descendants too: .is-ready/.is-visible explicitly restore visibility
+   on the shortcut and hint, overriding visibility inherited from the desktop. */
+body:has(:is(.menu-overlay.is-open,.world-room.is-open,.founder-introduction.is-open,.pog-launch-loading.is-open)) .pog-desktop,
+body:has(:is(.menu-overlay.is-open,.world-room.is-open,.founder-introduction.is-open,.pog-launch-loading.is-open)) .pog-desktop *,
+:is(.loading-preview,.external-entry) .pog-desktop,
+:is(.loading-preview,.external-entry) .pog-desktop * {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
 
 @media (max-width: 680px) {
     .pog-exe-shortcut { width: 90px; min-height: 98px; font-size: 11px; }
