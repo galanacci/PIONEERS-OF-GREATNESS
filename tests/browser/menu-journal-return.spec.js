@@ -1,11 +1,12 @@
 import {test,expect} from '@playwright/test';
 
-test('leaving during journal startup cannot restore a hidden player or swallow the next menu action',async({page},info)=>{
- await page.route('**/video-journal-scene.js',route=>route.fulfill({contentType:'application/javascript',body:`
+test('leaving during background scene loading cannot restore a hidden player or swallow the next menu action',async({page},info)=>{
+ await page.route('**/video-journal-scene.js*',route=>route.fulfill({contentType:'application/javascript',body:`
  export function mountVideoJournalScene(host,hooks){
-  const scene={loaded:true,reset(){},detach(){},beginEntrance(){},beginPlayback(){window.__journalPlayback=(window.__journalPlayback||0)+1;},boot(){return new Promise(resolve=>{window.__finishJournalBoot=resolve;});},attach(){}};
-  queueMicrotask(()=>hooks.onReady());return scene;
- }`}));
+  const scene={loaded:false,detach(){},beginPlayback(){window.__journalPlayback=(window.__journalPlayback||0)+1;},attach(){}};
+  window.__finishJournalBoot=()=>{scene.loaded=true;hooks.onReady();};return scene;
+ }
+ `}));
  await page.goto('/#/menu');
  const activate=async locator=>info.project.name==='mobile'?locator.tap():locator.click();
  await activate(page.getByRole('menuitem',{name:'VIDEO JOURNAL',exact:true}));

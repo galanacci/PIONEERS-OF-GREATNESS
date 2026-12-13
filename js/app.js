@@ -6,7 +6,7 @@ import { initMenu } from "./core/menu.js?v=20261207-menu-info";
 import { initMenuSound } from "./core/menu-sound.js";
 import { initPresentationLock } from "./core/presentation-lock.js";
 import { initRoomController } from "./core/room-controller.js?v=20261204-room-entry";
-import { initDocumentary } from "./rooms/documentary.js?v=20261213-journal-return";
+import { initDocumentary } from "./rooms/documentary.js?v=20261213-journal-still-first";
 import { initFieldNotes } from "./rooms/field-notes.js?v=20261213-product-links";
 import { initCollections } from "./rooms/collections.js?v=20261213-vest-guide";
 import { initOpening } from "./rooms/founder.js?v=20260919-loading-preview";

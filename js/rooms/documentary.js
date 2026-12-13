@@ -1,4 +1,5 @@
 import { writeLocation } from "../core/location.js?v=20261210-product-pages";
+import { insetJournalScreen, journalStillScreen } from "./journal-framing.js?v=20261213-still-first";
 const formatDate = (timestamp) => new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(timestamp)).toUpperCase();
 const sound = (name) => window.dispatchEvent(new CustomEvent("pog:menu-sound", { detail: { name } }));
 const crtAudio = (action, detail = {}) => window.dispatchEvent(new CustomEvent("pog:crt-audio", { detail: { action, ...detail } }));
@@ -21,14 +22,18 @@ export async function initDocumentary() {
     let initialized = false;
     let pendingLoad;
     let navigation = 0;
-    let booting = false;
     let crtPlaying = false;
     let scene;
-    let sceneLoading;
+    let sceneModule;
+    let upgradeTimeout;
+    let upgradeBlocked = false;
+    let liveScene = false;
+    let candidateScreen;
+    const stillImage = document.getElementById("documentary-workspace-still");
+    const sceneTimeout = 8000;
     let crtArchiveYear = "";
     let tuning = false;
     let tuneSequence = 0;
-    let entranceSequence = 0;
     const wait = (duration) => new Promise((resolve) => window.setTimeout(resolve, duration));
     const waitForRoomReveal = () => {
         if (!roomTransition?.classList.contains("is-active")) return Promise.resolve();
@@ -182,15 +187,15 @@ export async function initDocumentary() {
         updateCrtMetadata();
         crtAudio("tune");
         crtPlayer.classList.add("is-tuning");
-        scene?.beginChannelBlackout();
+        (liveScene ? scene : null)?.beginChannelBlackout();
         await wait(150);
         if (token !== tuneSequence) return;
-        scene?.beginChannelLine();
+        (liveScene ? scene : null)?.beginChannelLine();
         await wait(360);
         if (token !== tuneSequence) return;
         selected = index;
         writeLocation(["video-journal", episodes[selected].videoId]);
-        scene?.beginChannelStatic();
+        (liveScene ? scene : null)?.beginChannelStatic();
         crtAudio("static-start", { duration: 1200 });
         const iframe = startCrtPlayback(true);
         const loaded = iframe
@@ -202,10 +207,10 @@ export async function initDocumentary() {
         ]);
         if (token !== tuneSequence) return;
         crtAudio("static-stop");
-        scene?.beginChannelTracking();
+        (liveScene ? scene : null)?.beginChannelTracking();
         await wait(340);
         if (token !== tuneSequence) return;
-        scene?.beginPlayback();
+        (liveScene ? scene : null)?.beginPlayback();
         crtPlayer.classList.remove("is-tuning");
         tuning = false;
         updateCrtMetadata();
@@ -234,90 +239,100 @@ export async function initDocumentary() {
         }
     };
 
+    const setScreen = (rect) => {
+        for (const key of ["left", "top", "width", "height"]) {
+            environment.style.setProperty(`--crt-${key}`, `${rect[key]}px`);
+        }
+    };
+    const stillScreen = () => journalStillScreen(environment.clientWidth, environment.clientHeight);
+    const positionStillPlayer = () => {
+        if (!liveScene) setScreen(stillScreen());
+    };
+    new ResizeObserver(positionStillPlayer).observe(environment);
+
+    const isCurrentVisit = (request) => request === navigation && room.classList.contains("is-open");
+    const keepStill = (request, reason) => {
+        if (!isCurrentVisit(request)) return;
+        upgradeBlocked = true;
+        liveScene = false;
+        clearTimeout(upgradeTimeout);
+        sceneHost.classList.remove("is-ready");
+        environment.dataset.workspaceMode = "still";
+        environment.dataset.workspaceUpgrade = reason;
+        scene?.detach();
+        positionStillPlayer();
+    };
+    const upgradeWhenFramed = (request) => {
+        if (!isCurrentVisit(request) || upgradeBlocked || !scene?.loaded || !candidateScreen) return;
+        const fallback = stillScreen();
+        // Never move the live player into a different crop mid-video. A later
+        // visit can try again; its iframe is never replaced by a 3D upgrade.
+        if (["left", "top", "width", "height"].some(key => Math.abs(fallback[key] - candidateScreen[key]) > 2)) {
+            keepStill(request, "deferred");
+            return;
+        }
+        clearTimeout(upgradeTimeout);
+        liveScene = true;
+        setScreen(candidateScreen);
+        environment.dataset.workspaceMode = "3d";
+        environment.dataset.workspaceUpgrade = "ready";
+        sceneHost.classList.add("is-ready");
+    };
+    const sceneHooks = (request) => ({
+        onReady() {
+            if (!isCurrentVisit(request) || upgradeBlocked) return;
+            // Match the captured settled camera rather than replaying an entrance
+            // pan underneath an already usable, fixed-position CRT player.
+            queueMicrotask(() => {
+                if (isCurrentVisit(request) && !upgradeBlocked) scene?.beginPlayback();
+            });
+        },
+        onScreenRect(rect) {
+            if (!isCurrentVisit(request) || upgradeBlocked || rect.width <= 0 || rect.height <= 0) return;
+            candidateScreen = insetJournalScreen(rect, environment.clientWidth, environment.clientHeight);
+            if (liveScene) setScreen(candidateScreen);
+            else upgradeWhenFramed(request);
+        },
+        onError() { keepStill(request, "unavailable"); }
+    });
+    const loadBackgroundScene = async (request) => {
+        await waitForRoomReveal();
+        if (!isCurrentVisit(request)) return;
+        // Let the small still decode and the episode controls become usable
+        // before requesting Three.js and the 8.9 MB workspace.
+        await stillImage?.decode().catch(() => {});
+        if (!isCurrentVisit(request)) return;
+        upgradeTimeout = setTimeout(() => keepStill(request, "timeout"), sceneTimeout);
+        try {
+            sceneModule ||= import("./video-journal-scene.js?v=20261213-still-first");
+            const { mountVideoJournalScene } = await sceneModule;
+            if (!isCurrentVisit(request) || upgradeBlocked) return;
+            scene = mountVideoJournalScene(sceneHost, sceneHooks(request));
+        } catch {
+            keepStill(request, "unavailable");
+        }
+    };
     const showEnvironment = () => {
-        booting = false;
+        clearTimeout(upgradeTimeout);
+        scene?.detach();
+        liveScene = false;
+        upgradeBlocked = false;
+        candidateScreen = null;
+        environment.dataset.workspaceMode = "still";
+        environment.dataset.workspaceUpgrade = "pending";
         environment.setAttribute("aria-hidden", "false");
         environment.inert = false;
+        sceneHost.classList.remove("is-ready");
+        sceneStatus.textContent = "LOADING EPISODES…";
+        stillImage.loading = "eager";
+        stillImage.fetchPriority = "high";
+        positionStillPlayer();
         crtControls.hidden = true;
         closeCrtArchive();
         stopCrtPlayback();
-        scene?.reset();
-    };
-
-    const powerOn = async () => {
-        if (booting || crtPlaying || !room.classList.contains("is-open")) return;
-        const token = entranceSequence;
-        booting = true;
-        updateCrtMetadata();
-        startCrtPlayback();
-        try {
-            await scene?.boot();
-            // Back may be pressed while the CRT startup animation is pending.
-            // A stale startup must never restore an invisible player over the menu.
-            if (token !== entranceSequence || !room.classList.contains("is-open")) return;
-            scene?.beginPlayback();
-            crtPlaying = true;
-            crtPlayer.classList.add("is-playing");
-            crtPlayer.setAttribute("aria-hidden", "false");
-            updateCrtMetadata();
-        } finally {
-            if (token === entranceSequence) booting = false;
-        }
-    };
-
-    const beginVisibleCrtExperience = async () => {
-        if (!scene?.loaded || crtPlaying || booting) return;
-        const token = ++entranceSequence;
-        await waitForRoomReveal();
-        if (token !== entranceSequence || !room.classList.contains("is-open")) return;
-        scene.beginEntrance?.();
-        powerOn();
-    };
-
-    const sceneHooks = {
-        onReady() {
-            sceneHost.classList.add("is-ready");
-            sceneStatus.textContent = "";
-            window.dispatchEvent(new CustomEvent("pog:room-ready", { detail: { roomId: "documentary-room" } }));
-            if (room.classList.contains("is-open")) beginVisibleCrtExperience();
-        },
-        onCrtPower() {
-            if (!room.classList.contains("is-open")) return;
-            crtControls.hidden = false;
-            crtAudio("power");
-        },
-        onCrtStaticStart(duration) {
-            crtAudio("static-start", { duration });
-        },
-        onCrtStaticEnd() {
-            crtAudio("static-stop");
-        },
-        onScreenRect(rect) {
-            const insetLeft = rect.width * .048;
-            const insetRight = rect.width * .044;
-            const insetTop = rect.height * .03;
-            const insetBottom = rect.height * .032;
-            environment.style.setProperty("--crt-left", `${rect.left + insetLeft}px`);
-            environment.style.setProperty("--crt-top", `${rect.top + insetTop}px`);
-            environment.style.setProperty("--crt-width", `${Math.max(0, rect.width - insetLeft - insetRight)}px`);
-            environment.style.setProperty("--crt-height", `${Math.max(0, rect.height - insetTop - insetBottom)}px`);
-        },
-        onError() {
-            sceneStatus.textContent = "WORKSPACE RECONSTRUCTION UNAVAILABLE";
-            window.dispatchEvent(new CustomEvent("pog:room-ready", { detail: { roomId: "documentary-room" } }));
-        }
-    };
-
-    const mountScene = () => {
-        if (scene) {
-            scene.attach(sceneHost, sceneHooks);
-            return Promise.resolve(scene);
-        }
-        sceneLoading ||= import("./video-journal-scene.js").then(({ mountVideoJournalScene }) => {
-            scene = mountVideoJournalScene(sceneHost, sceneHooks);
-            return scene;
-        });
-        return sceneLoading;
+        tuning = false;
+        tuneSequence += 1;
+        crtPlayer.classList.remove("is-tuning");
     };
 
     crtPrevious.addEventListener("click", () => moveCrtEpisode(1));
@@ -344,9 +359,10 @@ export async function initDocumentary() {
     });
     window.addEventListener("pog:room-closing", (event) => {
         if (event.detail?.roomId !== "documentary-room") return;
-        entranceSequence += 1;
         navigation += 1;
-        booting = false;
+        clearTimeout(upgradeTimeout);
+        upgradeBlocked = true;
+        liveScene = false;
         environment.inert = true;
         crtControls.hidden = true;
         closeCrtArchive();
@@ -356,18 +372,28 @@ export async function initDocumentary() {
         stopCrtPlayback();
         crtAudio("stop");
         scene?.detach();
+        sceneHost.classList.remove("is-ready");
     });
     window.addEventListener("pog:room-opened", async (event) => {
         if (event.detail?.roomId !== "documentary-room") return;
-        showEnvironment();
         const request = ++navigation;
+        showEnvironment();
         pendingLoad ||= load().finally(() => { pendingLoad = null; });
         await pendingLoad;
-        if (request !== navigation || !room.classList.contains("is-open")) return;
-        if (event.detail.route) selected = Math.max(0, episodes.findIndex(episode => episode.videoId === event.detail.route[1]));
-        updateCrtMetadata();
-        if (episodes[selected]) writeLocation(["video-journal", episodes[selected].videoId]);
-        await mountScene();
-        if (scene?.loaded && !crtPlaying) beginVisibleCrtExperience();
+        if (!isCurrentVisit(request)) return;
+        if (episodes.length) {
+            if (event.detail.route) selected = Math.max(0, episodes.findIndex(episode => episode.videoId === event.detail.route[1]));
+            updateCrtMetadata();
+            writeLocation(["video-journal", episodes[selected].videoId]);
+            startCrtPlayback();
+            crtPlaying = true;
+            crtPlayer.classList.add("is-playing");
+            crtPlayer.setAttribute("aria-hidden", "false");
+            crtControls.hidden = false;
+            sceneStatus.textContent = "";
+        }
+        // Archive/player readiness, never WebGL readiness, releases the room.
+        window.dispatchEvent(new CustomEvent("pog:room-ready", { detail: { roomId: "documentary-room" } }));
+        if (episodes.length) loadBackgroundScene(request);
     });
 }

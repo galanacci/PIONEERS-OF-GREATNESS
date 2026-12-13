@@ -45,6 +45,13 @@ class VideoJournalScene {
         this.renderer.toneMappingExposure = 0.79;
         this.renderer.domElement.className = "documentary-renderer";
         this.renderer.domElement.dataset.cameraMode = "entrance-pan";
+        this.renderer.domElement.addEventListener("webglcontextlost", (event) => {
+            event.preventDefault();
+            this.failed = true;
+            this.loaded = false;
+            this.stop();
+            this.hooks?.onError?.(new Error("Video Journal WebGL context lost"));
+        });
         this.renderer.domElement.tabIndex = -1;
         this.renderer.domElement.setAttribute("aria-hidden", "true");
         this.loader = new GLTFLoader();
