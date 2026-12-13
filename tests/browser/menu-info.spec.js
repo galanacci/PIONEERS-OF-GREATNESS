@@ -16,7 +16,16 @@ test('information opens without shifting the menu and closes by cross, Escape an
     const audioBox = await page.locator(".audio-toggle").boundingBox();
     expect(Math.abs(triggerBox.y + triggerBox.height / 2 - audioBox.y - audioBox.height / 2)).toBeLessThan(1);
     await expect(trigger).toHaveText("");
+    if (!(await page.evaluate(() => matchMedia('(hover: none)').matches))) {
+        await trigger.hover();
+        await expect(trigger).toHaveCSS('color', 'rgb(155, 112, 223)');
+        await expect(trigger).toHaveCSS('border-top-width', '0px');
+        await expect(trigger).toHaveCSS('outline-style', 'none');
+    }
     await trigger.click();
+    await expect(trigger).toHaveCSS('border-top-width', '0px');
+    await expect(trigger).toHaveCSS('outline-style', 'none');
+    await expect(trigger).toHaveCSS('box-shadow', 'none');
     await expect(dialog).toBeVisible();
     await expect(dialog).not.toContainText('THIS RIPPLE WILL BE A TSUNAMI');
     await expect(dialog).toContainText('Founded by GALANA©CI');
@@ -48,6 +57,9 @@ test('keyboard reaches INFO, opens only information and traps focus', async ({ p
     await expect(page.locator('.audio-toggle')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(page.locator('.menu-info-trigger')).toBeFocused();
+    await expect(page.locator('.menu-info-trigger')).toHaveCSS('color', 'rgb(155, 112, 223)');
+    await expect(page.locator('.menu-info-trigger')).toHaveCSS('outline-style', 'none');
+    await expect(page.locator('.menu-info-symbol')).toHaveCSS('filter', 'none');
     await page.keyboard.press('Enter');
     await expect(page.locator('#menu-info-dialog')).toBeVisible();
     await expect(page.locator('.menu-waitlist')).toBeHidden();
