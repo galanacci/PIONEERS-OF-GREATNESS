@@ -18,8 +18,10 @@ test('information opens without shifting the menu and closes by cross, Escape an
     await expect(trigger).toHaveText("");
     await trigger.click();
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('h2')).toHaveText('THIS RIPPLE WILL BE A TSUNAMI');
-    await expect(dialog).toContainText('Founded by GALANACCI');
+    await expect(dialog).not.toContainText('THIS RIPPLE WILL BE A TSUNAMI');
+    await expect(dialog).toContainText('Founded by GALANA©CI');
+    await expect(dialog.getByRole('link', { name: 'GALANA©CI', exact: true })).toHaveAttribute('href', 'https://www.instagram.com/galanacci/');
+    await expect(dialog.getByRole('link', { name: 'GALANA©CI', exact: true })).toHaveAttribute('rel', 'noopener noreferrer');
     await expect(dialog).toContainText('humanwear shaped by boxing philosophy');
     await expect(dialog.locator('a[href="https://www.instagram.com/pioneersofgreatness/"]')).toHaveCount(1);
     await expect(dialog.locator('a[href^="https://www.youtube.com/playlist?list=PL_UEBZlt-mUL5Hc2zGP4_Xsr6ayZAtWs3"]')).toHaveCount(1);

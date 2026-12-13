@@ -274,6 +274,8 @@
 .menu-info-body { display: grid; gap: 18px; padding: clamp(24px,5vw,34px); }
 .menu-info-body h2 { margin: 0; font-size: clamp(18px,2.2vw,23px); line-height: 1.35; letter-spacing: .08em; }
 .menu-info-body p { margin: 0; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,.85); }
+.menu-info-founder { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.menu-info-founder:is(:hover,:focus-visible) { color: #9b70df; }
 .menu-info-links { display: flex; gap: 10px; }
 .menu-info-links a {
     display: grid; place-items: center; box-sizing: border-box; width: 44px; height: 44px;
