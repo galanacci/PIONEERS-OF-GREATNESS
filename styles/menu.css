@@ -249,8 +249,9 @@
 .menu-info-symbol {
     display: block; width: 22px; height: 22px; flex-shrink: 0;
 }
-.menu-info-trigger:is(:hover,:focus-visible) { color: #9b70df; outline: 0; }
-.menu-info-trigger:focus-visible .menu-info-symbol { filter: drop-shadow(0 0 4px #9b70df); }
+.menu-info-trigger,
+.menu-info-trigger:is(:hover,:focus,:active) { border: 0; outline: 0; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.menu-info-trigger:is(:hover,:focus-visible,:active,[aria-expanded="true"]) { color: #9b70df; }
 .menu-overlay.is-waitlist-open .menu-info-trigger { display: none; }
 .menu-info-dialog {
     position: fixed; inset: 0; box-sizing: border-box; width: min(500px,calc(100vw - 36px));
