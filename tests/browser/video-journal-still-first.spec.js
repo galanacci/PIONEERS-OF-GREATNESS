@@ -78,9 +78,21 @@ test('stills and controls work before geometry; framed upgrade preserves the liv
     await player(page).evaluate(n=>window.__originalJournalFrame=n);
     await page.frameLocator('#documentary-crt-player iframe').getByRole('button',{name:'PLAY',exact:true}).click();
     const before=await page.locator('#documentary-crt-player').boundingBox();
+    await page.evaluate(()=>{
+        window.__journalEntranceHeights=[];
+        new MutationObserver(()=>{
+            if(document.querySelector('#documentary-environment').dataset.workspaceUpgrade==='entering')
+                window.__journalEntranceHeights.push(document.querySelector('#documentary-crt-player').getBoundingClientRect().height);
+        }).observe(document.querySelector('#documentary-environment'),{attributes:true,attributeFilter:['style']});
+    });
     release();
     await expect(environment(page)).toHaveAttribute('data-workspace-mode','3d',{timeout:12000});
+    await expect(environment(page)).toHaveAttribute('data-workspace-upgrade','ready',{timeout:8000});
+    await expect(page.locator('#documentary-scene canvas')).toHaveAttribute('data-camera-mode','settled');
     const after=await page.locator('#documentary-crt-player').boundingBox();
+    const heights=await page.evaluate(()=>window.__journalEntranceHeights);
+    expect(heights.length).toBeGreaterThan(1);
+    expect(after.height).toBeGreaterThan(Math.min(...heights)*1.05);
     for(const key of ['x','y','width','height'])expect(Math.abs(before[key]-after[key])).toBeLessThanOrEqual(2);
     expect(await player(page).evaluate(n=>n===window.__originalJournalFrame)).toBe(true);
     expect(await page.frameLocator('#documentary-crt-player iframe').locator('body').evaluate(()=>window.currentTime)).toBe(37);

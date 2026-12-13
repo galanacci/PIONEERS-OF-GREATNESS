@@ -265,24 +265,26 @@ export async function initDocumentary() {
     const upgradeWhenFramed = (request) => {
         if (!isCurrentVisit(request) || upgradeBlocked || !scene?.loaded || !candidateScreen) return;
         const fallback = stillScreen();
-        // Never move the live player into a different crop mid-video. A later
-        // visit can try again; its iframe is never replaced by a 3D upgrade.
+        // Reject an incompatible settled crop. The approved entrance tracks
+        // the player without replacing its iframe; a later visit can retry.
         if (["left", "top", "width", "height"].some(key => Math.abs(fallback[key] - candidateScreen[key]) > 2)) {
             keepStill(request, "deferred");
             return;
         }
         clearTimeout(upgradeTimeout);
         liveScene = true;
-        setScreen(candidateScreen);
-        environment.dataset.workspaceMode = "3d";
-        environment.dataset.workspaceUpgrade = "ready";
-        sceneHost.classList.add("is-ready");
+        environment.dataset.workspaceUpgrade = "entering";
+        // The still is only a fallback. Restore the approved camera entrance
+        // once a valid scene is available, without replacing the video iframe.
+        queueMicrotask(() => {
+            if (isCurrentVisit(request) && !upgradeBlocked) scene?.beginEntrance();
+        });
     };
     const sceneHooks = (request) => ({
         onReady() {
             if (!isCurrentVisit(request) || upgradeBlocked) return;
-            // Match the captured settled camera rather than replaying an entrance
-            // pan underneath an already usable, fixed-position CRT player.
+            // First validate the settled framing against the fallback. The
+            // normal entrance then runs with the same player over the CRT.
             queueMicrotask(() => {
                 if (isCurrentVisit(request) && !upgradeBlocked) scene?.beginPlayback();
             });
@@ -290,8 +292,14 @@ export async function initDocumentary() {
         onScreenRect(rect) {
             if (!isCurrentVisit(request) || upgradeBlocked || rect.width <= 0 || rect.height <= 0) return;
             candidateScreen = insetJournalScreen(rect, environment.clientWidth, environment.clientHeight);
-            if (liveScene) setScreen(candidateScreen);
-            else upgradeWhenFramed(request);
+            if (liveScene) {
+                setScreen(candidateScreen);
+                environment.dataset.workspaceMode = "3d";
+                sceneHost.classList.add("is-ready");
+            } else upgradeWhenFramed(request);
+        },
+        onEntranceComplete() {
+            if (isCurrentVisit(request) && !upgradeBlocked && liveScene) environment.dataset.workspaceUpgrade = "ready";
         },
         onError() { keepStill(request, "unavailable"); }
     });
@@ -304,7 +312,7 @@ export async function initDocumentary() {
         if (!isCurrentVisit(request)) return;
         upgradeTimeout = setTimeout(() => keepStill(request, "timeout"), sceneTimeout);
         try {
-            sceneModule ||= import("./video-journal-scene.js?v=20261213-still-first");
+            sceneModule ||= import("./video-journal-scene.js?v=20261213-entrance");
             const { mountVideoJournalScene } = await sceneModule;
             if (!isCurrentVisit(request) || upgradeBlocked) return;
             scene = mountVideoJournalScene(sceneHost, sceneHooks(request));
