@@ -13,8 +13,13 @@ test("Current Mission opens first and completed missions remain navigable", asyn
     await expect(page.locator(".founder-mission-count")).toHaveText("06 / 06");
     await expect(page.locator(".founder-mission-state")).toHaveText("CURRENT MISSION");
     await expect(page.locator("#founder-mission-title")).toHaveText("SECURE THE RUNWAY");
-    await expect(page.locator(".founder-mission-objective")).toHaveAttribute("data-mission-type", "BUILD THE FINANCIAL AND DIGITAL FOUNDATION THAT KEEPS POG MOVING.");
-    await expect(page.locator('.founder-mission-details [data-mission-type="12 JUL—14 SEP 2026"]')).toHaveCount(1);
+    await expect(page.locator(".founder-mission-objective")).toHaveAttribute("data-mission-type", "TURN THE LIVE POG WORLD INTO A SUSTAINABLE, INDEPENDENT BRAND.");
+    await expect(page.locator('.founder-mission-details [data-mission-type="12 JUL 2026—PRESENT"]')).toHaveCount(1);
+    await expect(page.locator('.founder-mission-details [data-mission-type="13 DECEMBER 2026"]')).toHaveCount(1);
+    await expect(page.locator('.founder-mission-details [data-mission-type="POG WORLD & PUBLIC COLLECTIONS LAUNCH"]')).toHaveCount(1);
+    await expect(page.locator('.founder-mission-details [data-mission-type="MADE-TO-ORDER ENQUIRIES OPEN"]')).toHaveCount(1);
+    await expect(page.locator('.founder-mission-priorities')).toContainText('SECURE STABLE INCOME');
+    await expect(page.locator('.founder-mission-priorities')).not.toContainText('FINISH THE DIGITAL WORLD');
     await expect(page.locator(".founder-mission-pixel")).toHaveCount(0);
     await expect(page.locator(".founder-mission-stage")).toBeFocused();
     await expect(page.locator(".founder-mission-stage")).toHaveCSS("border-top-width", "0px");
@@ -49,7 +54,7 @@ test("Mission briefs type only on their first visit", async ({ page }, testInfo)
     await expect(page.locator(".founder-mission-stage")).toHaveCSS("animation-name", "founder-mission-grid-drift");
     await expect(page.locator(".founder-mission-terminal")).toHaveCSS("box-shadow", "none");
     await expect(page.locator(".founder-mission-objective")).toHaveAttribute("data-mission-speed", "6");
-    await expect(page.locator(".founder-mission-objective")).not.toHaveText("BUILD THE FINANCIAL AND DIGITAL FOUNDATION THAT KEEPS POG MOVING.");
+    await expect(page.locator(".founder-mission-objective")).not.toHaveText("TURN THE LIVE POG WORLD INTO A SUSTAINABLE, INDEPENDENT BRAND.");
 
     const terminalBox = await page.locator(".founder-mission-terminal").boundingBox();
     if (testInfo.project.name === "mobile") {
@@ -67,7 +72,7 @@ test("Mission briefs type only on their first visit", async ({ page }, testInfo)
 
     await page.locator("#founder-experience .page-controls .is-next").click();
     await expect(page.locator(".founder-mission-terminal")).not.toHaveClass(/is-typing/);
-    await expect(page.locator(".founder-mission-objective")).toHaveText("BUILD THE FINANCIAL AND DIGITAL FOUNDATION THAT KEEPS POG MOVING.");
+    await expect(page.locator(".founder-mission-objective")).toHaveText("TURN THE LIVE POG WORLD INTO A SUSTAINABLE, INDEPENDENT BRAND.");
 
     if (testInfo.project.name === "desktop") {
         const terminalSize = await page.locator(".founder-mission-terminal").evaluate((element) => ({
