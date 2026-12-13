@@ -348,7 +348,8 @@
             "frontLength": 63.7,
             "chestWidth": 65.1
           }
-        ]
+        ],
+        "imageAlt": "FORGE denim jacket diagram showing front length from shoulder to hem and chest width across the body"
       }
     },
     {
@@ -627,6 +628,32 @@
       "modelFraming": {
         "scale": 0.818,
         "anchor": "top"
+      },
+      "sizeGuide": {
+        "image": "src/collections/size-guide/forge-vest-measurements.webp",
+        "measurements": [
+          {
+            "size": "S",
+            "frontLength": 56.2,
+            "chestWidth": 56.1
+          },
+          {
+            "size": "M",
+            "frontLength": 58.7,
+            "chestWidth": 59.1
+          },
+          {
+            "size": "L",
+            "frontLength": 61.2,
+            "chestWidth": 62.1
+          },
+          {
+            "size": "XL",
+            "frontLength": 63.7,
+            "chestWidth": 65.1
+          }
+        ],
+        "imageAlt": "FORGE sleeveless denim vest with mandarin collar, showing front length from shoulder to hem excluding the collar and chest width across the body"
       }
     }
   ]

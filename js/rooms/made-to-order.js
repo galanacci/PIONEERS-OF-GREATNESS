@@ -1,5 +1,5 @@
 import { DELIVERY_COUNTRIES, deliveryCountry } from './delivery-countries.js';
-import { renderSizeGuide } from './size-guide.js';
+import { renderSizeGuide } from './size-guide.js?v=20261213-vest-guide';
 
 // Prices use integer minor units; preparing an enquiry never initiates payment.
 export function quoteFor(product, marketId) {

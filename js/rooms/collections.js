@@ -1,6 +1,6 @@
 import { productPath } from "../core/product-pages.js?v=20261210-product-pages";
 import { writeLocation } from "../core/location.js?v=20261210-product-pages";
-import { initMadeToOrder } from "./made-to-order.js?v=20261213-enquiry-action";
+import { initMadeToOrder } from "./made-to-order.js?v=20261213-vest-guide";
 import { collectionEntries } from './collection-entries.js';
 
 const ROOM_ID = "collections-room";
@@ -442,7 +442,7 @@ export function initCollections() {
 
     const mount = async (route) => {
         const request = ++navigation;
-        loading ||= fetch('data/collections.json?v=20261206-still-first').then((response) => {
+        loading ||= fetch('data/collections.json?v=20261213-vest-guide').then((response) => {
             if (!response.ok) throw new Error('Collections data unavailable');
             return response.json();
         });
