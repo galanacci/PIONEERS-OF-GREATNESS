@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "title": "FOUNDER",
   "identity": "GALANACCI",
   "hub": [
@@ -136,20 +136,23 @@
       "state": "active",
       "label": "CURRENT MISSION",
       "title": "SECURE THE RUNWAY",
-      "phase": "STABILISATION · JUL—SEP 2026",
-      "objective": "BUILD THE FINANCIAL AND DIGITAL FOUNDATION THAT KEEPS POG MOVING.",
-      "brief": "Restore stability without abandoning the vision. Secure dependable income, protect creative capacity and finish a digital world that documents what PoG is becoming beyond the products.",
+      "phase": "STABILISATION & LAUNCH · JUL—DEC 2026",
+      "objective": "TURN THE LIVE POG WORLD INTO A SUSTAINABLE, INDEPENDENT BRAND.",
+      "brief": "The PoG digital world is live. Collections is open, with the FORGE denim jacket and vest available for made-to-order enquiries in four colourways each. Product galleries and size guides are in place; Video Journal and the personal blog document the journey. Now the work is to build demand, turn enquiries into finished garments and protect the income and creative time needed to keep moving independently.",
       "details": [
         ["PROJECT", "PIONEERS OF GREATNESS"],
         ["LOCATION", "LONDON"],
-        ["DATE", "12 JUL—14 SEP 2026"],
-        ["UPDATED", "SEPTEMBER 2026"]
+        ["DATE", "12 JUL 2026—PRESENT"],
+        ["UPDATED", "13 DECEMBER 2026"],
+        ["DELIVERED", "POG WORLD & PUBLIC COLLECTIONS LAUNCH"],
+        ["RANGE", "FORGE DENIM JACKET & VEST · FOUR COLOURWAYS EACH"],
+        ["ORDERING", "MADE-TO-ORDER ENQUIRIES OPEN"]
       ],
       "priorities": [
         "SECURE STABLE INCOME",
-        "FINISH THE DIGITAL WORLD",
-        "RESTORE THE CREATIVE RHYTHM",
-        "RETURN TO PRODUCT DEVELOPMENT"
+        "GROW THE COMMUNITY & FORGE ENQUIRIES",
+        "MAKE & DELIVER EACH CONFIRMED ORDER",
+        "DOCUMENT THE PROCESS & DEVELOP THE NEXT PIECES"
       ]
     }
   ],
