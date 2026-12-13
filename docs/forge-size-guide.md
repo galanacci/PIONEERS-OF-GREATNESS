@@ -1,6 +1,6 @@
 # FORGE denim jacket size guide
 
-The enquiry's expandable guide uses `products[].sizeGuide` in `data/collections.json`. Its diagram is cropped from the existing approved SIZE GUIDE illustration; the old chart is excluded. Keep the illustration white on transparent so the existing dark enquiry surface supplies the background.
+The expandable guides in Details and the enquiry share `products[].sizeGuide` in `data/collections.json`. The diagram uses the approved SIZE GUIDE illustration, with CHEST WIDTH corrected to match the table; the old chart is excluded. Keep the illustration white on transparent so the existing dark surface supplies the background.
 
 Measurements are pattern-derived garment dimensions in centimetres, rounded to one decimal. They are not body-size recommendations or measurements of a sewn sample. No jacket dimensions are assigned to the vest.
 
@@ -23,4 +23,4 @@ Francis confirmed that the raw 10 cm placket (excluding seam allowance) becomes 
 | L | 38.6206 | 61.9920 | 61.2 | 62.1 |
 | XL | 40.1206 | 64.9879 | 63.7 | 65.1 |
 
-Recheck the guide if the hem, body seams, placket fold or closing overlap changes. Opening or closing the guide must preserve the customer's size and colourway; it uses the existing enquiry scrollbar rather than a second scrolling panel.
+Recheck the guide if the hem, body seams, placket fold or closing overlap changes. Opening or closing the guide must preserve the customer's size and colourway. The enquiry has one scrolling content region (`.collections-order-scroll`) and a separate, always-visible action row inside the drawer, so controls cannot overlap the content.
