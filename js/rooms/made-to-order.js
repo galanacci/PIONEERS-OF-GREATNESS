@@ -1,4 +1,5 @@
 import { DELIVERY_COUNTRIES, deliveryCountry } from './delivery-countries.js';
+import { renderSizeGuide } from './size-guide.js';
 
 // Prices use integer minor units; preparing an enquiry never initiates payment.
 export function quoteFor(product, marketId) {
@@ -71,7 +72,8 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
     const colourSelect = element('select');
     colourSelect.id = 'collections-order-colourway'; colourLabel.htmlFor = colourSelect.id;
     colourField.append(colourLabel, colourSelect, element('p', 'collections-order-note', 'Product photographs update to match your selected colourway.'));
-    steps[0].append(colourField, sizeFields, summary, breakdown, deliveryNote, dispatchNote, fitNote);
+    const sizeGuide = element('details', 'collections-size-guide');
+    steps[0].append(colourField, sizeFields, sizeGuide, summary, breakdown, deliveryNote, dispatchNote, fitNote);
 
     const customer = {}, fieldLabels = {};
     const fieldGrid = element("div", "collections-order-fields");
@@ -247,6 +249,7 @@ export function initMadeToOrder(page, { onColourwayChange } = {}) {
             product = nextProduct; config = settings || {};
             testMode = new URLSearchParams(window.location.search).get("payment-test") === "forge";
             if (!sameProduct) {
+                renderSizeGuide(sizeGuide, product);
                 size = null; step = 0;
                 reference = `${testMode ? "TEST" : "POG"}-${crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()}`;
                 form.reset();

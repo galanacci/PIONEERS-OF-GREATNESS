@@ -236,6 +236,18 @@
     .collections-room.is-image-background .is-editorial .collections-product-photo { width: 100%; max-width: none; height: 100%; margin: 0; object-fit: cover; object-position: center; }
 }
 #collections-order-colourway, #collections-order-colourway option { text-transform: uppercase; }
+.collections-size-guide { margin: 0 0 20px; }
+.collections-size-guide summary { display: flex; align-items: center; min-height: 44px; width: fit-content; cursor: pointer; font-family: var(--font-brand); font-size: 12px; letter-spacing: .1em; color: #fff; list-style: none; }
+.collections-size-guide summary::-webkit-details-marker { display: none; }
+.collections-size-guide summary::after { content: '+'; margin-left: 12px; }
+.collections-size-guide[open] summary::after { content: '−'; }
+.collections-size-guide summary:is(:hover,:focus-visible) { color: var(--collections-purple); }
+.collections-size-guide img { display: block; width: 100%; height: auto; margin: 8px 0 18px; }
+.collections-size-guide table { width: 100%; border-collapse: collapse; table-layout: fixed; color: #fff; font-size: 13px; }
+.collections-size-guide caption { margin-bottom: 12px; text-align: left; font-family: var(--font-brand); font-size: 12px; letter-spacing: .06em; }
+.collections-size-guide :is(th,td) { border: 1px solid #737373; padding: 10px 4px; text-align: center; overflow-wrap: anywhere; }
+.collections-size-guide th:first-child { width: 28%; }
+.collections-size-guide th { font-weight: 600; }
 .collections-fallback { overflow-y: auto; grid-template-columns: repeat(2,minmax(0,320px)); align-content: safe center; }
 .collections-fallback-card { box-sizing: border-box; width: 100%; min-width: 0; padding: 12px; max-width: 100%; }
 .collections-fallback-card img { width: 100%; }

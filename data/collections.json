@@ -324,7 +324,32 @@
         "M",
         "L",
         "XL"
-      ]
+      ],
+      "sizeGuide": {
+        "image": "src/collections/size-guide/forge-jacket-measurements.webp",
+        "measurements": [
+          {
+            "size": "S",
+            "frontLength": 56.2,
+            "chestWidth": 56.1
+          },
+          {
+            "size": "M",
+            "frontLength": 58.7,
+            "chestWidth": 59.1
+          },
+          {
+            "size": "L",
+            "frontLength": 61.2,
+            "chestWidth": 62.1
+          },
+          {
+            "size": "XL",
+            "frontLength": 63.7,
+            "chestWidth": 65.1
+          }
+        ]
+      }
     },
     {
       "id": "forge-denim-vest",
