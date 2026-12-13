@@ -1,6 +1,6 @@
 # FORGE denim jacket size guide
 
-The expandable guides in Details and the enquiry share `products[].sizeGuide` in `data/collections.json`. The diagram uses the approved SIZE GUIDE illustration, with CHEST WIDTH corrected to match the table; the old chart is excluded. Keep the illustration white on transparent so the existing dark surface supplies the background.
+The expandable guide in the enquiry uses `products[].sizeGuide` in `data/collections.json`. The diagram uses the approved SIZE GUIDE illustration, with CHEST WIDTH corrected to match the table; the old chart is excluded. Keep the illustration white on transparent so the existing dark surface supplies the background.
 
 Measurements are pattern-derived garment dimensions in centimetres, rounded to one decimal. They are not body-size recommendations or measurements of a sewn sample. No jacket dimensions are assigned to the vest.
 

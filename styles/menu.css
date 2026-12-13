@@ -99,7 +99,9 @@
 .menu-list li + li {
     margin-top: clamp(16px, 3vh, 30px);
 }
-.menu-item-subtitle { display: block; padding: 0 12px 0 36px; color: #aaa; font: 11px/1.6 var(--font-brand); letter-spacing: .08em; }
+.menu-item-subtitle { display: block; margin-top: 4px; color: #aaa; font: 11px/1.6 var(--font-brand); letter-spacing: .08em; }
+.menu-item:has(.menu-item-subtitle) { display: flex; flex-direction: column; align-items: flex-start; }
+.menu-item:is(:hover,:focus-visible,.is-selected,.is-activated) .menu-item-subtitle { color: inherit; }
 
 .menu-item {
     position: relative;
