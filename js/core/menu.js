@@ -61,8 +61,8 @@ export function initMenu() {
         overlay.classList.remove("is-opening", "is-open");
         overlay.setAttribute("aria-hidden", "true");
     };
-    const open = ({ randomize = false } = {}) => {
-        showOverlay();
+    const open = ({ randomize = false, animate = true } = {}) => {
+        showOverlay({ animate });
         if (randomize) {
             pendingVideoStart = true;
             randomizeVideoStart();
@@ -160,7 +160,9 @@ export function initMenu() {
         }
     });
     window.addEventListener("pog:opening-complete", () => open({ randomize: true }));
-    window.addEventListener("pog:return-to-menu", open);
+    // Room returns replace an opaque room: fading the menu from transparent
+    // exposes the desktop behind both layers during their overlapping fades.
+    window.addEventListener("pog:return-to-menu", () => open({ animate: false }));
     window.addEventListener("pog:waitlist-complete", () => hideWaitlist());
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) backgroundVideo?.pause();
