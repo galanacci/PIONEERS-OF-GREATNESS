@@ -61,7 +61,7 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     if (testInfo.project.name === 'desktop') {
         await continueButton(page).hover();
         await expect(continueButton(page)).toHaveCSS('color', 'rgb(155, 112, 223)');
-        await expect(continueButton(page)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+        await expect(continueButton(page)).toHaveCSS('border-top-color', 'rgb(138, 138, 138)');
         await expect(continueButton(page)).toHaveCSS('background-color', 'rgb(0, 0, 0)');
         await page.mouse.move(0, 0);
     }
@@ -76,12 +76,12 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     await expect(progress.locator('li').nth(2)).toHaveCSS('border-top-color', 'rgb(79, 79, 79)');
     const nameField = page.getByLabel('FULL NAME', { exact: true });
     await nameField.focus();
-    await expect(nameField).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
-    await expect(nameField).toHaveCSS('outline-color', 'rgb(155, 112, 223)');
+    await expect(nameField).toHaveCSS('border-top-color', 'rgb(115, 115, 115)');
+    await expect(nameField).toHaveCSS('outline-style', 'none');
     if (testInfo.project.name === 'desktop') {
         const addressField = page.getByLabel('ADDRESS LINE 1', { exact: true });
         await addressField.hover();
-        await expect(addressField).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+        await expect(addressField).toHaveCSS('border-top-color', 'rgb(115, 115, 115)');
         await page.mouse.move(0, 0);
     }
     await page.screenshot({ path: testInfo.outputPath('purple-delivery-address.png') });
@@ -114,7 +114,7 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     if (testInfo.project.name === 'desktop') {
         await link.hover();
         await expect(link).toHaveCSS('color', 'rgb(155, 112, 223)');
-        await expect(link).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
+        await expect(link).toHaveCSS('border-top-color', 'rgb(245, 245, 245)');
         await expect(link).toHaveCSS('background-color', 'rgb(0, 0, 0)');
         await page.mouse.move(0, 0);
     }

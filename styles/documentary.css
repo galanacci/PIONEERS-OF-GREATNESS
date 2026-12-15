@@ -183,7 +183,7 @@
     transition: color 160ms ease,border-color 160ms ease;
 }
 .documentary-crt-controls > button:is(:hover,:focus-visible),
-.documentary-crt-archive-toggle:is(:hover,:focus-visible,[aria-expanded="true"]) { border-color: #9b70df; outline: 0; color: #9b70df; }
+.documentary-crt-archive-toggle:is(:hover,:focus-visible,[aria-expanded="true"]) { outline: 0; color: #9b70df; }
 #documentary-room .documentary-crt-controls > button,
 #documentary-room .documentary-crt-archive-toggle,
 #documentary-room .documentary-crt-controls > button:is(:hover,:focus,:focus-visible,:active),
@@ -229,7 +229,7 @@
 .documentary-crt-episode-option time { color: rgba(255,255,255,.4); }
 .documentary-crt-episode-option:is(:hover,:focus-visible,.is-current) { outline: 0; color: #fff; }
 .documentary-crt-episode-option.is-current span { color: #9b70df; }
-.documentary-crt-episode-option.is-current { outline: 1px solid #9b70df; outline-offset: -1px; }
+.documentary-crt-episode-option.is-current { outline: 0; outline-offset: -1px; }
 .documentary-crt-episode-option.is-current strong { color: #9b70df; }
 
 html[data-performance-tier="low"] .documentary-renderer { filter: brightness(.86) contrast(1.08) saturate(.88); }

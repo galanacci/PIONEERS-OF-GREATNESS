@@ -141,7 +141,8 @@ test('keyboard focus stays visible and Enter launches; a single mouse click does
     await page.keyboard.press('Tab');
     await expect(shortcutFor(page)).toBeFocused();
     expect(await shortcutFor(page).evaluate(node=>node.matches(':focus-visible'))).toBe(true);
-    await expect(shortcutFor(page)).toHaveCSS('border-top-color','rgba(169, 129, 232, 0.86)');
+    await expect(shortcutFor(page)).toHaveCSS('border-top-color','rgba(0, 0, 0, 0)');
+    await expect(shortcutFor(page)).toHaveCSS('color','rgb(155, 112, 223)');
     await page.keyboard.press('Enter');
     await expect(page.locator('#pog-launch-loading')).toBeVisible();
     await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);

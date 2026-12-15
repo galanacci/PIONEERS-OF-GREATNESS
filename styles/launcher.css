@@ -46,17 +46,23 @@
     text-transform: none;
     touch-action: none;
     cursor: default;
-    transition: background-color 100ms ease, border-color 100ms ease;
+    transition: color 160ms ease;
 }
 .pog-exe-shortcut img { width: 74px; height: 74px; object-fit: contain; pointer-events: none; }
-.pog-exe-shortcut:hover { color: #fff; }
+.pog-exe-icon { display: block; width: 74px; height: 74px; pointer-events: none; }
+@supports (mask-mode: luminance) {
+    .pog-exe-icon { background: currentColor; mask: url('../src/PoG.EXE.svg') center / contain no-repeat; mask-mode: luminance; }
+    .pog-exe-icon img { visibility: hidden; }
+}
+.pog-exe-shortcut:hover,
+.pog-exe-shortcut:active,
 .pog-exe-shortcut.is-selected,
 .pog-exe-shortcut:focus-visible {
-    border-color: rgba(169, 129, 232, .86);
-    background: rgba(103, 60, 175, .32);
+    color: #9b70df;
+    border-color: transparent;
+    background: transparent;
     outline: 0;
 }
-.pog-exe-shortcut:active { border-color: #a981e8; }
 
 .pog-exe-hint {
     box-sizing: border-box;

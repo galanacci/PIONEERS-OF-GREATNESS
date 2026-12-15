@@ -53,7 +53,7 @@
 .collections-fallback[hidden], .collections-canvas[hidden] { display: none; }
 .collections-fallback-card { display: grid; justify-items: center; gap: 18px; width: min(320px,calc(100vw - 72px)); padding: 20px; border: 1px solid rgba(255,255,255,.6); background: #000; color: #fff; font-family: var(--font-brand); font-size: 14px; letter-spacing: .14em; cursor: pointer; }
 .collections-fallback-card img { display: block; height: min(32svh,260px); max-width: 100%; object-fit: contain; }
-.collections-fallback-card:is(:hover,:focus-visible) { color: var(--collections-purple); border-color: var(--collections-purple); outline: 2px solid var(--collections-purple); outline-offset: 3px; }
+.collections-fallback-card:is(:hover,:focus-visible) { color: var(--collections-purple); outline: 0; outline-offset: 3px; }
 .collections-room.is-product-open .collections-fallback { visibility: hidden; pointer-events: none; }
 .collections-status { position: absolute; left: 50%; top: 50%; z-index: 4; margin: 0; color: rgba(255,255,255,.42); font-family: var(--font-brand); font-size: 9px; letter-spacing: .18em; transform: translate(-50%,-50%); transition: opacity 240ms ease; }
 .collections-stage.is-ready .collections-status { opacity: 0; pointer-events: none; }
@@ -133,7 +133,7 @@
 .collections-size-options button { min-width: 54px; min-height: 42px; padding: 0 14px; border: 1px solid rgba(255,255,255,.48); background: #000; color: #fff; font-family: var(--font-brand); font-size: 10px; }
 /* Selection keeps its purple fill; focus and hover use the shared accent. */
 .collections-size-options button[aria-pressed="false"] { border-color: rgba(255,255,255,.48); background: #000; color: #fff; }
-.collections-size-options button[aria-pressed]:focus-visible { outline: 2px solid var(--collections-purple); outline-offset: 3px; }
+.collections-size-options button[aria-pressed]:focus-visible { outline: 0; outline-offset: 3px; }
 .collections-size-feedback { min-height: 12px; margin: 14px 0 0; color: rgba(255,255,255,.62); font-size: 8px; }
 .collections-cart-empty { margin: 0; color: rgba(255,255,255,.52); font-size: 9px; }
 .collections-cart-empty[hidden] { display: none; }
@@ -142,7 +142,7 @@
 .collections-product-footer { position: absolute; left: 50%; bottom: max(25px,env(safe-area-inset-bottom)); z-index: 5; display: flex; flex-direction: column; align-items: center; width: min(720px,calc(100% - 80px)); transform: translateX(-50%); }
 .collections-product-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(8px,1.5vw,14px); width: 100%; }
 .collections-product-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; width: 100%; height: 42px; padding: 0 14px; border: 1px solid #fff; background: #000; color: #fff; font-family: var(--font-brand); font-size: 11px; font-weight: 600; letter-spacing: .18em; }
-.collections-product-action:is(:hover,:focus-visible,.is-active) { border-color: var(--collections-purple); outline: 0; color: var(--collections-purple); }
+.collections-product-action:is(:hover,:focus-visible,.is-active) { outline: 0; color: var(--collections-purple); }
 .collections-product-footer > .collections-product-credit { margin: 15px 0 0; color: #fff; font-family: var(--font-brand); font-size: 8px; font-weight: 700; line-height: normal; letter-spacing: 0; text-align: center; white-space: nowrap; }
 .collections-room.is-product-open .collections-header { opacity: 0; }
 .collections-room.is-product-open .collections-rail, .collections-room.is-product-open .collections-room-cart-drawer { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -192,7 +192,7 @@
 .collections-order-breakdown dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
 .collections-order-email, [data-collections-panel="enquiry"] > button { display: block; width: 100%; box-sizing: border-box; padding: 12px; margin-top: 12px; border: 1px solid #f5f5f5; color: #121212; background: #f5f5f5; font: inherit; text-align: center; text-decoration: none; cursor: pointer; }
 [data-collections-panel="enquiry"] [hidden] { display: none; }
-.collections-order-email:focus-visible, [data-collections-panel="enquiry"] :focus-visible { outline: 2px solid var(--collections-purple); outline-offset: 3px; }
+.collections-order-email:focus-visible, [data-collections-panel="enquiry"] :focus-visible { outline: 0; outline-offset: 3px; }
 
 .collections-order-size { min-inline-size: 0; margin: 18px 0; padding: 0; border: 0; }
 .collections-order-size .collections-size-options { justify-content: flex-start; flex-wrap: wrap; }
@@ -225,12 +225,12 @@
 .collections-order-form .collections-order-primary { flex: 1; background: #f5f5f5; color: #121212; font-weight: 700; }
 .collections-order-form button:disabled { opacity: .45; cursor: default; }
 .collections-order-form .collections-order-secondary { background: transparent; }
-[data-collections-panel="enquiry"] :is(button:enabled:not([aria-pressed="true"]), a[href]):is(:focus-visible,:active) { color: var(--collections-purple); border-color: var(--collections-purple); }
-[data-collections-panel="enquiry"] :is(input, select, textarea):focus { border-color: var(--collections-purple); }
+[data-collections-panel="enquiry"] :is(button:enabled:not([aria-pressed="true"]), a[href]):is(:focus-visible,:active) { color: var(--collections-purple); }
+[data-collections-panel="enquiry"] :is(input, select, textarea):focus { color: var(--collections-purple); }
 [data-collections-panel="enquiry"] .collections-order-form :is(.collections-order-primary, .collections-order-secondary):enabled:is(:focus-visible,:active), .collections-order-email[href]:is(:focus-visible,:active) { background: #000; }
 @media (hover:hover) and (pointer:fine) {
-    [data-collections-panel="enquiry"] :is(button:enabled:not([aria-pressed="true"]), a[href]):hover { color: var(--collections-purple); border-color: var(--collections-purple); }
-    [data-collections-panel="enquiry"] :is(input, select, textarea):hover { border-color: var(--collections-purple); }
+    [data-collections-panel="enquiry"] :is(button:enabled:not([aria-pressed="true"]), a[href]):hover { color: var(--collections-purple); }
+    [data-collections-panel="enquiry"] :is(input, select, textarea):hover { color: var(--collections-purple); }
     [data-collections-panel="enquiry"] .collections-order-form :is(.collections-order-primary, .collections-order-secondary):enabled:hover, .collections-order-email[href]:hover { background: #000; }
 }
 .collections-order-timeline { padding-left: 22px; color: #dedede; }

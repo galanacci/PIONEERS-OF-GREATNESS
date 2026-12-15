@@ -225,7 +225,7 @@
     color: #fff;
     cursor: pointer;
 }
-#field-notes-room .field-note-card:focus-visible { outline: 2px solid #9b70df; outline-offset: -2px; }
+#field-notes-room .field-note-card:focus-visible { outline: 0; outline-offset: -2px; }
 #field-notes-room .field-note-media {
     position: relative;
     display: block;
@@ -464,7 +464,7 @@
     scroll-snap-align: start;
 }
 #field-notes-room .field-note-viewer-gallery-image img { display: block; width: 100%; height: 100%; object-fit: cover; }
-#field-notes-room .field-note-viewer-gallery-image:is(:hover,:focus-visible) { border-color: #9b70df; outline: 0; }
+#field-notes-room .field-note-viewer-gallery-image:is(:hover,:focus-visible) { outline: 0; }
 #field-notes-room .field-note-viewer-details,
 #field-notes-room .field-note-viewer-gallery { scrollbar-width: none; -ms-overflow-style: none; }
 #field-notes-room .field-note-viewer-details::-webkit-scrollbar,

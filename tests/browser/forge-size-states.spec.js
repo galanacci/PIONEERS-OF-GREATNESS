@@ -30,12 +30,12 @@ test("FORGE size selection stays distinct from purple hover and focus feedback",
         await expect(medium).toHaveAttribute("aria-pressed", "false");
         await expect(medium).toHaveCSS("background-color", "rgb(0, 0, 0)");
         await expect(medium).toHaveCSS("color", "rgb(155, 112, 223)");
-        await expect(medium).toHaveCSS("border-top-color", "rgb(155, 112, 223)");
+        await expect(medium).toHaveCSS("border-top-color", "rgba(255, 255, 255, 0.48)");
         await page.mouse.move(0, 0);
         await page.keyboard.press("Tab");
         await medium.focus();
         await expect(medium).toHaveCSS("outline-color", "rgb(155, 112, 223)");
-        await expect(medium).toHaveCSS("outline-style", "solid");
+        await expect(medium).toHaveCSS("outline-style", "none");
         await expect(medium).toHaveAttribute("aria-pressed", "false");
         await expect(medium).toHaveCSS("color", "rgb(155, 112, 223)");
         await medium.press("Space");
