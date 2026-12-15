@@ -31,7 +31,8 @@ test('information opens without shifting the menu and closes by cross, Escape an
     await expect(dialog).toContainText('Founded by GALANA©CI');
     await expect(dialog.getByRole('link', { name: 'GALANA©CI', exact: true })).toHaveAttribute('href', 'https://www.instagram.com/galanacci/');
     await expect(dialog.getByRole('link', { name: 'GALANA©CI', exact: true })).toHaveAttribute('rel', 'noopener noreferrer');
-    await expect(dialog).toContainText('humanwear shaped by boxing philosophy');
+    await expect(dialog.locator('#menu-info-description')).toHaveText('PIONEERS OF GREATNESS is a humanwear brand shaped by boxing philosophy. Rooted in discipline, resilience and the pursuit of greatness, it carries the spirit of a fighter beyond the ring through fashion, art and storytelling.');
+    await expect(dialog.locator('.menu-info-body > p').nth(1)).toHaveText('Founded by GALANA©CI, whose path moved from architecture into fashion, PoG is built through hands-on craft and building in public.');
     await expect(dialog.locator('a[href="https://www.instagram.com/pioneersofgreatness/"]')).toHaveCount(1);
     await expect(dialog.locator('a[href^="https://www.youtube.com/playlist?list=PL_UEBZlt-mUL5Hc2zGP4_Xsr6ayZAtWs3"]')).toHaveCount(1);
     await expect(dialog.locator('a[href="mailto:service@pioneersofgreatness.com"]')).toHaveCount(1);

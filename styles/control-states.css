@@ -21,18 +21,18 @@
 
 /* Boxed navigation follows the size choices: accent border, then filled press.
    Disabled controls, icon-only controls and 3D models keep their own treatment. */
-:is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email) {
+:is(#founder-room,#documentary-room,#field-notes-room,#collections-room,#menu-info-dialog) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email,.menu-info-links a) {
     transition: color 100ms ease, border-color 100ms ease, background-color 100ms ease !important;
 }
-:is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email):not(:disabled):not([aria-disabled="true"]):focus-visible {
+:is(#founder-room,#documentary-room,#field-notes-room,#collections-room,#menu-info-dialog) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email,.menu-info-links a):not(:disabled):not([aria-disabled="true"]):focus-visible {
     color: #9b70df !important; border-color: #9b70df !important; background-color: #000 !important;
 }
 @media (hover: hover) and (pointer: fine) {
-    :is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email):not(:disabled):not([aria-disabled="true"]):hover {
+    :is(#founder-room,#documentary-room,#field-notes-room,#collections-room,#menu-info-dialog) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email,.menu-info-links a):not(:disabled):not([aria-disabled="true"]):hover {
         color: #9b70df !important; border-color: #9b70df !important; background-color: #000 !important;
     }
 }
-:is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email):not(:disabled):not([aria-disabled="true"]):is(:active,.is-touch-feedback,.is-active,[aria-expanded="true"],[aria-pressed="true"]) {
+:is(#founder-room,#documentary-room,#field-notes-room,#collections-room,#menu-info-dialog) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email,.menu-info-links a):not(:disabled):not([aria-disabled="true"]):is(:active,.is-touch-feedback,.is-active,[aria-expanded="true"],[aria-pressed="true"]) {
     color: #fff !important; border-color: #c5a3ff !important; background-color: #39254d !important;
 }
 
