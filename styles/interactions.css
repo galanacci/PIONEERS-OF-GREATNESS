@@ -1,0 +1,29 @@
+/* Shared interaction language: the control changes colour, never a focus box.
+   Garment and Journey 3D controls retain their existing zoom/scene feedback. */
+:is(button,a[href],input,select,textarea,summary,[role="button"],[role="menuitem"],[role="option"],[tabindex]) { -webkit-tap-highlight-color: transparent; }
+:is(button,a[href],input,select,textarea,summary,[role="button"],[role="menuitem"],[role="option"],[tabindex]):not(.collections-model-card,.journey-object):focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+}
+:is(button,a[href],input,select,textarea,summary,[role="button"],[role="menuitem"],[role="option"]):not(.collections-model-card,.journey-object):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):is(:focus-visible,:active,.is-touch-feedback),
+.pog-exe-shortcut.is-selected,
+.menu-item:not([aria-disabled="true"]).is-selected {
+    color: #9b70df !important;
+}
+/* Native selects use an explicit text fill on iOS; keep it tied to feedback. */
+:is(input,select,textarea):not(:disabled) { -webkit-text-fill-color: currentColor !important; }
+@media (hover: hover) and (pointer: fine) {
+    :is(button,a[href],input,select,textarea,summary,[role="button"],[role="menuitem"],[role="option"]):not(.collections-model-card,.journey-object):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):hover {
+        color: #9b70df !important;
+    }
+}
+.menu-list .menu-item:is(.is-selected,.is-activated,:active) { outline: none; background: transparent; }
+.menu-item:is(:hover,:focus-visible,.is-selected,.is-activated) .menu-item-subtitle,
+.documentary-crt-episode-option:is(:hover,:focus-visible) :is(span,strong,time),
+.field-note-card:is(:hover,:focus-visible) :is(h2,h3,p,time,span),
+.documentary-crt-now-playing summary:is(:hover,:focus-visible) :is(h3,span),
+.documentary-crt-now-playing summary:is(:hover,:focus-visible)::after { color: inherit; }
+.world-room .room-return:is(:focus-visible,:active,.is-touch-feedback)::before { background-color: #9b70df !important; }
+.world-room .room-return:is(:focus-visible,:active,.is-touch-feedback)::after { color: #9b70df; }
+.pog-exe-shortcut { box-shadow: none !important; }
+@media (max-width:680px) { .pog-exe-icon { width: 66px; height: 66px; } }

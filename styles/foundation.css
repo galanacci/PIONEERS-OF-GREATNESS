@@ -68,9 +68,9 @@ input[type="email"] {
     max-width: 250px;
     margin-right: 10px;
     border-radius: 0px;
-    background-color: transparent; 
-    color: white; 
-    border: 0.2px solid white; 
+    background-color: transparent;
+    color: white;
+    border: 0.2px solid white;
     z-index: 1000;
     font-family: var(--font-brand);
     font-weight: 600;
@@ -117,7 +117,7 @@ input[type="email"]::placeholder {
 #email-form input[type="email"]:focus-visible,
 #email-form > button[type="submit"]:focus-visible {
     outline: 0;
-    box-shadow: inset 0 0 0 1px #9b70df;
+    color: #9b70df;
 }
 
 #email-form > button[type="submit"] {
@@ -138,7 +138,6 @@ button {
 
 button:hover {
     background-color:transparent;
-    border: 0.2px solid #9b70df;
     color: #9b70df;
 }
 
@@ -302,12 +301,10 @@ button:hover {
 @media (hover: none), (pointer: coarse) {
     :is(button, a[href], [role="button"], [role="menuitem"], [role="option"]).is-touch-feedback {
         color: #9b70df !important;
-        border-color: #9b70df !important;
         transition: color 170ms ease, border-color 170ms ease, background-color 170ms ease !important;
     }
     :is(button, a[href], [role="button"], [role="menuitem"], [role="option"]).is-touch-resting:not(.is-selected):not(.is-current):not(.is-active):not([aria-current="true"]):not([aria-expanded="true"]):not([aria-disabled="true"]) {
         color: #fff !important;
-        border-color: rgba(255,255,255,.72) !important;
         background-color: transparent !important;
         transition: color 260ms ease, border-color 260ms ease, background-color 260ms ease !important;
     }

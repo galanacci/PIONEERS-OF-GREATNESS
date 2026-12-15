@@ -115,7 +115,7 @@ test("Video Journal plays and changes episodes inside the reconstructed CRT", as
     await chosenEpisode.click();
     await expect(page.locator("#documentary-crt-archive-menu")).toBeVisible();
     await expect(chosenEpisode).toHaveClass(/is-current/, { timeout: 3000 });
-    await expect(chosenEpisode).toHaveCSS("outline-style", "solid");
+    await expect(chosenEpisode).toHaveCSS("outline-style", "none");
     await expect(chosenEpisode.locator("strong")).toHaveCSS("color", "rgb(155, 112, 223)");
     await expect(page.locator("#documentary-crt-player")).not.toHaveClass(/is-tuning/, { timeout: 5000 });
     await page.locator("#documentary-crt-archive-toggle").click();

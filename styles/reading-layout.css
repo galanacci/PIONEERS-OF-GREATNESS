@@ -48,7 +48,7 @@
 #documentary-room .documentary-crt-now-playing p { font-size: 16px; line-height: 1.6; }
 #documentary-room .documentary-crt-now-playing :is(span,h3),
 #documentary-room .documentary-crt-year-filter { font-size: 14px; }
-#documentary-room :is(button,select):focus-visible { outline: 2px solid #9b70df; outline-offset: 3px; }
+#documentary-room :is(button,select):focus-visible { outline: 0; outline-offset: 3px; }
 
 /* Journey and Mission: one room scroll, no copy inside the header or terminal scroll. */
 #founder-room.is-reading-room { overflow-y: auto; overflow-x: hidden; }
@@ -104,7 +104,7 @@
     grid-area: 1 / 1; align-self: end; justify-self: start; position: relative; z-index: 2;
     width: min(56%,62ch); margin: 0; text-shadow: 0 1px 4px #000,0 0 8px #000;
 }
-#founder-room.is-journey-entry .founder-journey-body:focus-visible { outline: 2px solid #9b70df; outline-offset: -2px; }
+#founder-room.is-journey-entry .founder-journey-body:focus-visible { outline: 0; outline-offset: -2px; }
 #founder-room.is-journey-entry .founder-journey-media { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
 #founder-room.is-journey-entry .founder-journey-controls { grid-area: auto; min-width: 0; align-items: stretch; }
 #founder-room.is-journey-entry .founder-journey-control { min-width: 0; padding-inline: 4px; gap: 4px; flex-wrap: wrap; }
@@ -136,7 +136,7 @@
 #documentary-room .documentary-crt-now-playing summary::-webkit-details-marker { display: none; }
 #documentary-room .documentary-crt-now-playing summary::after { content: 'SHOW SUMMARY +'; display: block; margin: 8px 0; color: #aaa; font-size: 14px; line-height: 1.5; }
 #documentary-room .documentary-crt-now-playing[open] summary::after { content: 'HIDE SUMMARY −'; }
-#documentary-room .documentary-crt-now-playing summary:focus-visible { outline: 2px solid #9b70df; outline-offset: -2px; }
+#documentary-room .documentary-crt-now-playing summary:focus-visible { outline: 0; outline-offset: -2px; }
 #documentary-room .documentary-crt-now-playing :is(h3,p) { overflow-wrap: anywhere; }
 @media (max-width:680px) {
     #documentary-room .documentary-crt-archive-menu { width: calc(100vw - 36px); padding: 12px; }
@@ -239,7 +239,7 @@
 #collections-room.is-enquiry-open .collections-order-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 24px; scroll-padding-block: 112px 24px; scrollbar-width: thin; scrollbar-color: #737373 #080808; }
 #collections-room.is-enquiry-open .collections-order-navigation { position: relative; bottom: auto; flex: 0 0 auto; margin-top: 0; padding: 12px 0 max(12px,env(safe-area-inset-bottom)); background: #080808; }
 #collections-room.is-enquiry-open .collections-product-action[data-collections-action="enquiry"] { color: #aaa; border-color: #555; background: transparent; }
-#collections-room.is-enquiry-open .collections-product-action[data-collections-action="enquiry"]:is(:hover,:focus-visible) { color: var(--collections-purple); border-color: var(--collections-purple); }
+#collections-room.is-enquiry-open .collections-product-action[data-collections-action="enquiry"]:is(:hover,:focus-visible) { color: var(--collections-purple); }
 
 #field-notes-room {
     --room-header-gradient-background: linear-gradient(to bottom, rgba(0,0,0,.72) 0%, rgba(0,0,0,.38) 48%, rgba(0,0,0,.12) 76%, transparent 100%);
