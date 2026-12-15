@@ -1,4 +1,4 @@
-import { runPoGBoot } from './boot.js?v=local-loading-entry';
+import { runPoGBoot, prepareLoadingVideo } from './boot.js?v=local-loading-video-entry';
 import { readLocation } from './location.js?v=20261210-product-pages';
 import { ENTRY_CONTEXT } from './entry-context.js';
 
@@ -6,6 +6,7 @@ export function initStartScreen() {
     const loading = document.getElementById('pog-launch-loading');
     const start = document.getElementById('pog-launch-start');
     const progress = document.getElementById('pog-launch-progress');
+    const video = document.getElementById('pog-launch-loading-video');
     if (!loading || !start || !progress) return;
     let waiting = false;
     let starting = false;
@@ -18,6 +19,7 @@ export function initStartScreen() {
         loading.hidden = true;
         loading.classList.remove('is-awaiting-start', 'is-open');
         loading.setAttribute('aria-hidden', 'true');
+        video?.pause();
     };
     // Existing direct content and external launch routes own their entry path.
     ['pog:opening-complete','pog:room-opened','pog:start-requested'].forEach(name => window.addEventListener(name, dismiss));
@@ -32,7 +34,18 @@ export function initStartScreen() {
         start.hidden = false;
         start.disabled = false;
         progress.hidden = true;
+        if (video) {
+            prepareLoadingVideo(video);
+            video.muted = true;
+            video.loop = true;
+            video.play().catch(() => {});
+        }
     };
+    document.addEventListener('visibilitychange', () => {
+        if (!waiting || !video) return;
+        if (document.hidden) video.pause();
+        else video.play().catch(() => {});
+    });
     start.addEventListener('click', async () => {
         if (starting || !waiting) return;
         starting = true;

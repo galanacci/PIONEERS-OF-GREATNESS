@@ -52,7 +52,7 @@ function runLoadingProgress(elements, startedAt) {
     });
 }
 
-function prepareLoadingVideo(loadingVideo) {
+export function prepareLoadingVideo(loadingVideo) {
     if (!loadingVideo || loadingVideo.src) return;
 
     const mobile = window.matchMedia(
@@ -173,10 +173,14 @@ export async function runPoGBoot({
             : loadingDurationSeconds) - loadingDurationSeconds
     );
 
-    loadingVideo.currentTime = Math.random() * playableDuration;
-    loadingVideo.play().catch(() => {
-        // Muted playback may still be restricted on some browsers.
-    });
+    // A click-to-enter screen may already be playing this same background.
+    // Continue that playback while the bar loads instead of seeking again.
+    if (loadingVideo.paused) {
+        loadingVideo.currentTime = Math.random() * playableDuration;
+        loadingVideo.play().catch(() => {
+            // Muted playback may still be restricted on some browsers.
+        });
+    }
 
     await progressComplete;
 

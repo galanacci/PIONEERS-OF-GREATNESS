@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-test('a fresh page waits on the loading-screen logo and start button without starting media or progress',async({page},info)=>{
+test('a fresh page plays the original muted boot video while waiting for the start click',async({page,isMobile},info)=>{
  await page.goto('/');
  await expect(page.getByRole('button',{name:'CLICK TO ENTER',exact:true})).toBeVisible();
  await expect(page.locator('.pog-launch-full-logo')).toBeVisible();
@@ -9,7 +9,11 @@ test('a fresh page waits on the loading-screen logo and start button without sta
  await page.waitForTimeout(1200);
  await expect(page.locator('#menu-overlay')).not.toHaveClass(/is-open/);
  await expect(page.locator('#founder-introduction')).not.toHaveClass(/is-open/);
- expect(await page.locator('#pog-launch-loading-video').getAttribute('src')).toBeNull();
+ const video=page.locator('#pog-launch-loading-video');
+ await expect(video).toHaveAttribute('src',isMobile?/pog-launch-loading-mobile-optimized.mp4$/:/pog-launch-loading-desktop-optimized.mp4$/);
+ await expect.poll(()=>video.evaluate(n=>!n.paused&&n.currentTime>0)).toBe(true);
+ expect(await video.evaluate(n=>n.muted&&n.loop)).toBe(true);
+ expect(await page.locator('#site-ambience').evaluate(n=>n.paused)).toBe(true);
  await page.screenshot({path:info.outputPath('start-screen.png')});
 });
 
@@ -20,10 +24,14 @@ test('click or tap enables audio and boots a returning visitor; Exit returns to 
   window.addEventListener('pog:ambience-prime',()=>{window.__startGesture ||= navigator.userActivation.isActive;});
  });
  await page.goto('/');
+ const video=page.locator('#pog-launch-loading-video');
+ await expect.poll(()=>video.evaluate(n=>!n.paused&&n.readyState>=2)).toBe(true);
+ await video.evaluate(n=>{window.__entryBootSeeks=0;n.addEventListener('seeking',()=>window.__entryBootSeeks++);});
  const start=page.getByRole('button',{name:'CLICK TO ENTER',exact:true});
  if(isMobile)await start.tap();else await start.click();
  await expect(start).toBeHidden();
  await expect(page.locator('#pog-launch-progress')).toBeVisible();
+ expect(await page.evaluate(()=>window.__entryBootSeeks)).toBe(0);
  await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
  await expect(page.locator('#pog-launch-loading')).toBeHidden();
  expect(await page.evaluate(()=>window.__startGesture)).toBe(true);
