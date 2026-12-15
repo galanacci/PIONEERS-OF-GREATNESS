@@ -1,0 +1,65 @@
+/* Keep browser-owned control and text selection accents in the PoG palette. */
+:root { accent-color: #9b70df; }
+::selection { background: #39254d; color: #fff; }
+
+/* Desktop Chrome/Edge expose their native picker for styling. Retain the
+   select itself, including labels, validation, type-ahead and keyboard input.
+   Touch devices keep their accessible system picker and existing field UI. */
+@supports (appearance: base-select) {
+    @media (hover: hover) and (pointer: fine) {
+        select, select::picker(select) { appearance: base-select !important; }
+        select::picker-icon { display: none; }
+        select::picker(select) {
+            margin-block: 4px;
+            padding: 4px;
+            max-block-size: min(320px,50dvh);
+            border: 1px solid #737373;
+            border-radius: 0;
+            outline: none;
+            background: #080808;
+            color: #fff;
+            font: 14px/1.4 var(--font-brand);
+            box-shadow: 0 5px 18px rgba(0,0,0,.6);
+            opacity: 1;
+        }
+        select option {
+            box-sizing: border-box;
+            min-block-size: 36px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: 0;
+            background: #080808 !important;
+            color: #fff !important;
+            -webkit-text-fill-color: currentColor !important;
+            outline: none;
+        }
+        select option:is(:hover,:focus,:focus-visible) {
+            border-color: #9b70df;
+            color: #9b70df !important;
+        }
+        select option:is(:checked,:active) {
+            border-color: #c5a3ff;
+            background: #39254d !important;
+            color: #fff !important;
+        }
+        select option:disabled { color: #888 !important; background: #080808 !important; }
+        select option::checkmark { display: none; }
+        /* The gallery used an invisible system select over a printed label.
+           Render the actual selected value so its styled picker stays visible. */
+        .collections-gallery-colourway-label { display: none; }
+        .collections-gallery-colourway select {
+            position: static; inset: auto; opacity: 1;
+            display: flex; align-items: center; justify-content: flex-end;
+            width: auto; field-sizing: content; min-width: 0;
+            padding: 0; border: 0; background: transparent;
+            color: inherit; font: 500 12px/1 var(--font-brand);
+            letter-spacing: .12em; text-shadow: 0 1px 4px #000;
+        }
+        [data-collections-panel="enquiry"] select:is(:hover,:focus-visible,:open) { border-color: #9b70df; }
+    }
+}
+
+/* Chapter rows are unboxed links, not permanently selected menu cards. */
+#founder-room :is(.founder-hub-item,.founder-journey-item) { background: transparent !important; box-shadow: none !important; }
+:root:not(.is-keyboard-input) #founder-room :is(.founder-hub-item,.founder-journey-item):not(:hover,:active,.is-touch-feedback) { color: rgba(255,255,255,.7) !important; }
+:root:not(.is-keyboard-input) #founder-room :is(.founder-hub-item,.founder-journey-item):not(:hover,:active,.is-touch-feedback)::before { opacity: 0; }
