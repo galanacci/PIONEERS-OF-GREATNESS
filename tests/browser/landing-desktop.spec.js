@@ -73,9 +73,15 @@ test('fresh and return visits centre the whole group and ignore old saved prefer
     }
 });
 
-test('brightness pulses without hiding the hint or moving the icon, and reduced motion is static', async ({page}) => {
+test('hint brightness pulses independently, and reduced motion keeps the whole shortcut static', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'});
     await ready(page);
     const start = await positionFor(page), hint = page.locator('#pog-exe-hint');
+    await expect(hint).toHaveCSS('animation-name','none');
+    await expect(hint).toHaveCSS('opacity','0.86');
+    await page.clock.install(); await page.clock.runFor(12000);
+    expect(await positionFor(page)).toBe(start);
+    await page.emulateMedia({reducedMotion:'no-preference'});
     const samples = await hint.evaluate(node => {
         const animation = node.getAnimations()[0];
         animation.pause();
@@ -87,11 +93,44 @@ test('brightness pulses without hiding the hint or moving the icon, and reduced 
     expect(Math.min(...samples.map(s=>s.opacity))).toBeGreaterThanOrEqual(.7);
     expect(Math.max(...samples.map(s=>s.opacity))-Math.min(...samples.map(s=>s.opacity))).toBeGreaterThan(.2);
     expect(samples.every(s=>s.transform==='none')).toBe(true);
-    await page.clock.install(); await page.clock.runFor(12000);
+});
+
+test('shortcut and hint drift after ten seconds, bounce within bounds and pause for dragging and launch',async({page,isMobile})=>{
+    await page.clock.install();
+    await ready(page);
+    const start=await positionFor(page);
+    await page.clock.runFor(9000);
     expect(await positionFor(page)).toBe(start);
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await expect(hint).toHaveCSS('animation-name','none');
-    await expect(hint).toHaveCSS('opacity','0.86');
+    // Pointer activity and focus must not restart the original countdown.
+    await page.mouse.move(20,20);
+    await page.clock.runFor(1500);
+    await expect(groupFor(page)).toHaveClass(/is-idle-drifting/);
+    expect(await positionFor(page)).not.toBe(start);
+    const first=await positionFor(page);
+    await page.clock.runFor(1000);
+    expect(await positionFor(page)).not.toBe(first);
+    await expectInBounds(page);
+    await page.setViewportSize({width:320,height:480});
+    const nearEdge=await positionFor(page);
+    await page.clock.runFor(16000);
+    await expectInBounds(page);
+    expect(await positionFor(page)).not.toBe(nearEdge);
+    await dragBy(page,isMobile,30,30);
+    await expect(page.locator('#pog-launch-loading')).toBeHidden();
+    await expectInBounds(page);
+    await page.clock.runFor(600);
+    const target=await shortcutFor(page).boundingBox();
+    if(isMobile) await page.touchscreen.tap(target.x+target.width/2,target.y+target.height/2);
+    else await page.mouse.dblclick(target.x+target.width/2,target.y+target.height/2);
+    await page.clock.runFor(6000);
+    await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+    await expect(groupFor(page)).not.toHaveClass(/is-idle-drifting/);
+    await page.getByRole('menuitem',{name:'EXIT',exact:true}).click();
+    const returned=await positionFor(page);
+    await page.clock.runFor(9000);
+    expect(await positionFor(page)).toBe(returned);
+    await page.clock.runFor(1500);
+    await expect(groupFor(page)).toHaveClass(/is-idle-drifting/);
 });
 
 test('mouse and touch drag the whole group, release never launches, Exit preserves and reload recentres', async ({page,isMobile}) => {
