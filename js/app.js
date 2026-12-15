@@ -15,7 +15,7 @@ import { initFounderMission } from "./rooms/founder-mission.js";
 import { initWaitlist } from "./services/waitlist.js";
 import { initLauncher } from "./core/launcher.js?v=20261215-idle-bounce";
 import { initExternalEntry } from "./core/external-entry.js?v=20261206-unpadded-counter";
-import { initTouchFeedback } from "./core/touch-feedback.js";
+import { initTouchFeedback } from "./core/touch-feedback.js?v=20261215-held-press";
 import { initPerformanceTier } from "./core/performance-tier.js";
 import { initOrientationGuard } from "./core/orientation-guard.js";
 
