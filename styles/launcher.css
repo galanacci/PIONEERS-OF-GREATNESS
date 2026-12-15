@@ -6,13 +6,28 @@
     z-index: 20;
     overflow: hidden;
     background-color: #000;
+    box-sizing: border-box;
+    padding: max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));
 }
 
-.pog-exe-shortcut {
+.pog-exe-group {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    visibility: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.pog-exe-group.is-ready { visibility: visible; }
+.pog-exe-shortcut {
+    position: relative;
     width: 100px;
     min-height: 112px;
     display: grid;
@@ -31,11 +46,8 @@
     text-transform: none;
     touch-action: none;
     cursor: default;
-    visibility: hidden;
     transition: background-color 100ms ease, border-color 100ms ease;
 }
-.pog-exe-shortcut.is-ready { visibility: visible; }
-.pog-exe-shortcut.is-idle-drifting { will-change: transform; }
 .pog-exe-shortcut img { width: 74px; height: 74px; object-fit: contain; pointer-events: none; }
 .pog-exe-shortcut:hover { color: #fff; }
 .pog-exe-shortcut.is-selected,
@@ -47,16 +59,11 @@
 .pog-exe-shortcut:active { border-color: #a981e8; }
 
 .pog-exe-hint {
-    position: fixed;
-    top: 25px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 2;
     box-sizing: border-box;
     width: max-content;
-    max-width: calc(100vw - 40px);
+    max-width: 100%;
     margin: 0;
-    color: rgba(255, 255, 255, .68);
+    color: #fff;
     font-family: var(--font-brand);
     font-size: 9px;
     font-weight: 600;
@@ -66,16 +73,18 @@
     pointer-events: none;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 260ms ease, visibility 0s linear 260ms;
 }
 .pog-exe-hint.is-visible {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 0s;
+    opacity: .82;
+    visibility: inherit;
+    animation: pog-hint-brightness 6s ease-in-out infinite;
 }
-.pog-exe-hint.is-dismissing {
-    opacity: 0;
-    visibility: hidden;
+@keyframes pog-hint-brightness {
+    0%, 100% { opacity: .72; }
+    50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pog-exe-hint.is-visible { animation: none; opacity: .86; }
 }
 
 .pog-launch-loading {
