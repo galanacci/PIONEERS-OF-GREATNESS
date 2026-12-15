@@ -3,6 +3,12 @@ import { ENTRY_CONTEXT, exitToEntrySource } from "./entry-context.js";
 import { initMenuInfo } from "./menu-info.js?v=20261207-menu-info";
 
 export function initMenu() {
+    document.addEventListener('keydown', event => {
+        if (['Tab','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End'].includes(event.key)) document.documentElement.classList.add('is-keyboard-input');
+    }, true);
+    const pointerInput = () => document.documentElement.classList.remove('is-keyboard-input');
+    document.addEventListener('pointerdown', pointerInput, true);
+    document.addEventListener('pointermove', pointerInput, true);
     const toggle = document.querySelector(".menu-toggle");
     const overlay = document.getElementById("menu-overlay");
     const panel = overlay?.querySelector(".menu-panel");
@@ -185,6 +191,9 @@ export function initMenu() {
         const item = event.target.closest(".menu-item");
         if (item) select(items.indexOf(item), true);
     });
+    // Roving selection remembers where keys resume, but is only painted when
+    // keyboard navigation is actually being used. Pointer hover paints itself.
+    overlay.addEventListener("pointermove", () => list.classList.remove("is-keyboard-nav"));
     document.addEventListener("keydown", (event) => {
         if (!overlay.classList.contains("is-open")) return;
         if (info?.isOpen()) return;

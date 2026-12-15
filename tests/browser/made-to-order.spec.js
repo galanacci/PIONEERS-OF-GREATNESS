@@ -61,7 +61,7 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     if (testInfo.project.name === 'desktop') {
         await continueButton(page).hover();
         await expect(continueButton(page)).toHaveCSS('color', 'rgb(155, 112, 223)');
-        await expect(continueButton(page)).toHaveCSS('border-top-color', 'rgb(138, 138, 138)');
+        await expect(continueButton(page)).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
         await expect(continueButton(page)).toHaveCSS('background-color', 'rgb(0, 0, 0)');
         await page.mouse.move(0, 0);
     }
@@ -114,7 +114,7 @@ test("UK customer reviews the full delivery address and prepares an enquiry with
     if (testInfo.project.name === 'desktop') {
         await link.hover();
         await expect(link).toHaveCSS('color', 'rgb(155, 112, 223)');
-        await expect(link).toHaveCSS('border-top-color', 'rgb(245, 245, 245)');
+        await expect(link).toHaveCSS('border-top-color', 'rgb(155, 112, 223)');
         await expect(link).toHaveCSS('background-color', 'rgb(0, 0, 0)');
         await page.mouse.move(0, 0);
     }
