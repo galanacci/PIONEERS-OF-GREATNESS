@@ -83,7 +83,7 @@ test('Video Journal links select the requested episode before scene loading', as
 
 test('fresh homepage waits for entry and cross-room history restores the exact entry', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('button',{name:'CLICK TO ENTER',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true})).toBeVisible();
     await expect(page.locator('#pog-desktop')).toBeHidden();
     await expect(page.locator('.world-room.is-open')).toHaveCount(0);
     await page.goto('/#/founder/journey/greatness');

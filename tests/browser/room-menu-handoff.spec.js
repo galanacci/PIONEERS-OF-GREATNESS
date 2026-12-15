@@ -68,7 +68,7 @@ test('fresh homepage waits for entry and intentional EXIT reveals the desktop sh
     await page.goto('/');
     const shortcut=page.locator('#pog-exe-shortcut');
     await expect(shortcut).toBeHidden();
-    await expect(page.getByRole('button',{name:'CLICK TO ENTER',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true})).toBeVisible();
     await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pog:opening-complete')));
     await expect(shortcut).toBeHidden();
     await page.getByRole('menuitem',{name:'EXIT',exact:true}).click();
