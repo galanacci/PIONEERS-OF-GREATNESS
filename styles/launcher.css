@@ -160,11 +160,11 @@
     transition: color 160ms ease;
 }
 .pog-launch-start:is(:hover,:focus-visible,:active) { border: 0; outline: 0; background: transparent; color: #9b70df; }
-.pog-launch-loading.is-awaiting-start .pog-launch-start { animation: pog-start-blink 2.8s steps(1,end) infinite; }
-.pog-launch-loading.is-awaiting-start .pog-launch-start:is(:hover,:focus-visible,:active) { animation: none; opacity: 1; }
-@keyframes pog-start-blink {
+.pog-launch-loading.is-awaiting-start { cursor: pointer; }
+.pog-launch-loading.is-awaiting-start .pog-launch-start { animation: pog-start-fade 2.8s ease-in-out infinite; }
+@keyframes pog-start-fade {
     0%, 100% { opacity: 1; }
-    55% { opacity: 0; }
+    50% { opacity: .3; }
 }
 @media (prefers-reduced-motion: reduce) {
     .pog-launch-loading.is-awaiting-start .pog-launch-start { animation: none; opacity: 1; }

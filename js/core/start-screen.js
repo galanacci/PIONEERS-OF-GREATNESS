@@ -46,7 +46,7 @@ export function initStartScreen() {
         if (document.hidden) video.pause();
         else video.play().catch(() => {});
     });
-    start.addEventListener('click', async () => {
+    loading.addEventListener('click', async () => {
         if (starting || !waiting) return;
         starting = true;
         waiting = false;

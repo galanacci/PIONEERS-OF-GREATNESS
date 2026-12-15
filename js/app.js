@@ -14,7 +14,7 @@ import { initFounderHub } from "./rooms/founder-hub.js?v=20261210-product-pages"
 import { initFounderMission } from "./rooms/founder-mission.js";
 import { initWaitlist } from "./services/waitlist.js";
 import { initLauncher } from "./core/launcher.js?v=20261215-click-entry";
-import { initStartScreen } from "./core/start-screen.js?v=20261215-click-entry";
+import { initStartScreen } from "./core/start-screen.js?v=20261215-entry-fade";
 import { initExternalEntry } from "./core/external-entry.js?v=20261215-click-entry";
 import { initTouchFeedback } from "./core/touch-feedback.js?v=20261215-held-press";
 import { initSelectInteractions } from "./core/select-interactions.js?v=20261215-purple-pickers";

@@ -44,7 +44,7 @@ test("the launch instruction matches the input mode and returns after every exit
     await page.getByRole('menuitem', {name:'EXIT',exact:true}).click();
     await expect(hint).toBeVisible();
     await page.reload();
-    await expect(page.getByRole("button",{name:"CLICK TO ENTER",exact:true})).toBeVisible();
+    await expect(page.getByRole("button",{name:"*CLICK TO ENTER*",exact:true})).toBeVisible();
     await returnToDesktop(page);
     await expect(hint).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('pog:desktop-shortcut-hint:v1'))).toBeNull();
@@ -151,7 +151,7 @@ test("the narrated poem retains every word already spoken", async ({ page }) => 
     await page.goto("/");
     await page.evaluate(() => localStorage.removeItem("pog:founder-introduction:v2"));
     await page.reload();
-    await page.getByRole("button",{name:"CLICK TO ENTER",exact:true}).click();
+    await page.getByRole("button",{name:"*CLICK TO ENTER*",exact:true}).click();
     await expect(page.locator("#founder-introduction")).toHaveClass(/is-open/, { timeout: 5000 });
     await page.waitForFunction(() => document.querySelector("#founder-poem-narration")?.currentTime >= 5.8, null, { timeout: 15000 });
     const state = await page.locator("#founder-introduction-copy .is-active").evaluate((element) => ({
@@ -171,7 +171,7 @@ test("the first-visit poem reveals a clean delayed skip path", async ({ page }) 
     await page.goto("/");
     await page.evaluate(() => localStorage.removeItem("pog:founder-introduction:v2"));
     await page.reload();
-    await page.getByRole("button",{name:"CLICK TO ENTER",exact:true}).click();
+    await page.getByRole("button",{name:"*CLICK TO ENTER*",exact:true}).click();
     const introduction = page.locator("#founder-introduction");
     const skip = page.locator("#founder-introduction-skip");
     await expect(introduction).toHaveClass(/is-open/, { timeout: 5000 });

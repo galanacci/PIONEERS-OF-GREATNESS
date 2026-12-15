@@ -1,8 +1,52 @@
 import {test,expect} from '@playwright/test';
 
+for(const target of ['background','logo']) test(`clicking the entry ${target} starts boot once with a trusted audio gesture`,async({page,isMobile})=>{
+ await page.addInitScript(()=>{
+  localStorage.setItem('pog:founder-introduction:v2','complete');
+  window.__primes=[];
+  window.__bootStarts=0;
+  window.addEventListener('pog:start-requested',()=>window.__bootStarts++);
+  window.addEventListener('pog:ambience-prime',()=>window.__primes.push(navigator.userActivation.isActive));
+ });
+ await page.goto('/');
+ await expect(page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true})).toBeVisible();
+ const point=target==='background'?{x:20,y:20}:await page.locator('.pog-launch-full-logo').evaluate(node=>{
+  const bounds=node.getBoundingClientRect();return {x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2};
+ });
+ if(isMobile) await page.touchscreen.tap(point.x,point.y);else await page.mouse.click(point.x,point.y);
+ await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+ expect(await page.evaluate(()=>window.__primes[0])).toBe(true);
+ expect(await page.evaluate(()=>window.__bootStarts)).toBe(1);
+});
+
+test('entry prompt fades smoothly, including on desktop hover, and respects reduced motion',async({page,isMobile})=>{
+ await page.goto('/');
+ const start=page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true});
+ await expect(start).toBeVisible();
+ if(!isMobile) await start.hover();
+ const samples=await start.evaluate(node=>{
+  const animation=node.getAnimations().find(a=>a.animationName==='pog-start-fade');
+  if(!animation) throw Error('Entry fade is missing');
+  animation.pause();
+  return [0,700,1400,2100,2800].map(time=>{
+   animation.currentTime=time;
+   return Number(getComputedStyle(node).opacity);
+  });
+ });
+ expect(samples[0]).toBeCloseTo(1);
+ expect(samples[1]).toBeGreaterThan(samples[2]);
+ expect(samples[1]).toBeLessThan(samples[0]);
+ expect(samples[2]).toBeCloseTo(.3);
+ expect(samples[3]).toBeCloseTo(samples[1]);
+ expect(samples[4]).toBeCloseTo(1);
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(start).toHaveCSS('animation-name','none');
+ await expect(start).toHaveCSS('opacity','1');
+});
+
 test('a fresh page plays the original muted boot video while waiting for the start click',async({page,isMobile},info)=>{
  await page.goto('/');
- await expect(page.getByRole('button',{name:'CLICK TO ENTER',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true})).toBeVisible();
  await expect(page.locator('.pog-launch-full-logo')).toBeVisible();
  await expect(page.locator('#pog-exe-shortcut')).toBeHidden();
  await expect(page.locator('#pog-launch-progress')).toBeHidden();
@@ -27,7 +71,7 @@ test('click or tap enables audio and boots a returning visitor; Exit returns to 
  const video=page.locator('#pog-launch-loading-video');
  await expect.poll(()=>video.evaluate(n=>!n.paused&&n.readyState>=2)).toBe(true);
  await video.evaluate(n=>{window.__entryBootSeeks=0;n.addEventListener('seeking',()=>window.__entryBootSeeks++);});
- const start=page.getByRole('button',{name:'CLICK TO ENTER',exact:true});
+ const start=page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true});
  const logoBefore=await page.locator('.pog-launch-full-logo').boundingBox();
  if(isMobile)await start.tap();else await start.click();
  await expect(start).toBeHidden();
@@ -59,7 +103,7 @@ test('Enter on the start button boots a first-time visitor into the poem with th
  await page.addInitScript(()=>localStorage.removeItem('pog:founder-introduction:v2'));
  await page.goto('/');
  await page.keyboard.press('Tab');
- const start=page.getByRole('button',{name:'CLICK TO ENTER',exact:true});
+ const start=page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true});
  await expect(start).toBeFocused();
  await page.keyboard.press('Enter');
  await expect(page.locator('#founder-introduction')).toHaveClass(/is-open/);
