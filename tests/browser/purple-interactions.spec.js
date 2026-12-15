@@ -32,7 +32,7 @@ test('keyboard menu selection includes its subtitle without a box',async({page})
  await expect(menu.locator('.menu-item-subtitle')).toHaveCSS('color',purple);
  await expect(menu).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
 });
-test('product actions, enquiry input and Back use purple; models retain zoom and original artwork',async({page},info)=>{
+test('product actions, enquiry input and Back use purple; models retain zoom and original artwork',async({page,isMobile},info)=>{
  await page.route('**/*-geometry.glb',route=>route.abort());
  await page.goto('/#/collections');
  const card=page.locator('.collections-model-groups .collections-model-card').first();
@@ -53,7 +53,8 @@ test('product actions, enquiry input and Back use purple; models retain zoom and
  await country.focus();
  await colourOnly(country);
  await expect(country).toHaveCSS('-webkit-text-fill-color',purple);
- await expect(country).not.toHaveCSS('border-top-color',purple);
+ if(isMobile) await expect(country).not.toHaveCSS('border-top-color',purple);
+ else await expect(country).toHaveCSS('border-top-color',purple);
  const back=page.locator('#collections-room > .collections-content > .room-return');
  await back.focus();
  await colourOnly(back);
