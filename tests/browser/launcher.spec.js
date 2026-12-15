@@ -22,26 +22,28 @@ test("loading preview opens the main menu after the launch screen", async ({ pag
     await expect(page.locator("#pog-desktop")).toHaveCSS("visibility", "visible");
 });
 
-test("the launch instruction matches the input mode and is remembered after use", async ({ page }) => {
+test("the launch instruction matches the input mode and returns after every exit and reload", async ({ page, isMobile }) => {
     await page.goto("/");
-    const isTouch = page.viewportSize()?.width <= 680;
+    const isTouch = isMobile;
     const hint = page.locator("#pog-exe-hint");
     const shortcut = page.locator("#pog-exe-shortcut");
-    await expect(hint).toHaveText(isTouch ? 'TAP “PoG.EXE” TO OPEN' : 'DOUBLE CLICK “PoG.EXE” TO OPEN');
+    await expect(hint).toHaveText(isTouch ? 'TAP PoG.EXE TO OPEN' : 'DOUBLE-CLICK PoG.EXE TO OPEN');
     await expect(hint).toBeVisible();
     const hintBox = await hint.boundingBox();
-    const footerBox = await page.locator('.copyright').boundingBox();
-    expect(hintBox.y).toBeCloseTo(page.viewportSize().height-footerBox.y-footerBox.height, 0);
-    expect(hintBox.x+hintBox.width/2).toBeCloseTo(footerBox.x+footerBox.width/2, 0);
+    const shortcutBox = await shortcut.boundingBox();
+    expect(hintBox.y).toBeCloseTo(shortcutBox.y + shortcutBox.height + 12, 0);
+    expect(hintBox.x+hintBox.width/2).toBeCloseTo(shortcutBox.x+shortcutBox.width/2, 0);
     await expect(shortcut).toHaveAttribute("aria-label", isTouch ? /Tap to enter/ : /Double click or press Enter/);
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     if (isTouch) await shortcut.tap();
     else await shortcut.dblclick();
-    await expect.poll(() => page.evaluate(() => localStorage.getItem("pog:desktop-shortcut-hint:v1")), { timeout: 3000 })
-        .toBe("dismissed");
     await expect(hint).not.toHaveClass(/is-visible/);
+    await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
+    await page.getByRole('menuitem', {name:'EXIT',exact:true}).click();
+    await expect(hint).toBeVisible();
     await page.reload();
-    await expect(hint).not.toHaveClass(/is-visible/);
+    await expect(hint).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem('pog:desktop-shortcut-hint:v1'))).toBeNull();
 });
 
 test("the main menu fades in but hard-cuts when exiting", async ({ page }) => {
@@ -58,7 +60,7 @@ test("the main menu fades in but hard-cuts when exiting", async ({ page }) => {
     await expect(menu).toHaveCSS("visibility", "hidden");
 });
 
-test("PoG.EXE behaves like a persistent desktop shortcut", async ({ page }) => {
+test("PoG.EXE can be selected and dragged without persisting its position", async ({ page }) => {
     test.skip(page.viewportSize()?.width <= 680, "Mobile uses single-tap launch.");
     await page.goto("/");
     const shortcut = page.locator("#pog-exe-shortcut");
@@ -69,12 +71,14 @@ test("PoG.EXE behaves like a persistent desktop shortcut", async ({ page }) => {
     await shortcut.click();
     await expect(shortcut).toHaveClass(/is-selected/);
 
-    const before = await shortcut.evaluate((element) => element.style.transform);
+    const group = page.locator('#pog-exe-group');
+    const before = await group.evaluate((element) => element.style.transform);
     await shortcut.dragTo(page.locator("#pog-desktop"), { targetPosition: { x: 220, y: 240 } });
-    const after = await shortcut.evaluate((element) => element.style.transform);
+    const after = await group.evaluate((element) => element.style.transform);
     expect(after).not.toBe(before);
     await page.reload();
-    await expect(shortcut).toHaveCSS("transform", /matrix/);
+    await expect(group).toHaveCSS("transform", /matrix/);
+    await expect.poll(() => group.evaluate(element => element.style.transform)).toBe(before);
 });
 
 test("double clicking PoG.EXE starts the returning entry path", async ({ page }) => {
