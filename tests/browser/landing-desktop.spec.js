@@ -1,4 +1,5 @@
 import {test, expect} from '@playwright/test';
+import {returnToDesktop} from './helpers/desktop.js';
 
 const groupFor = page => page.locator('#pog-exe-group');
 const shortcutFor = page => page.locator('#pog-exe-shortcut');
@@ -6,6 +7,7 @@ const positionFor = page => groupFor(page).evaluate(node => node.style.transform
 
 async function ready(page) {
     await page.goto('/');
+    await returnToDesktop(page);
     await expect(groupFor(page)).toHaveClass(/is-ready/);
     await expect(page.locator('#pog-exe-hint')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -152,6 +154,7 @@ test('mouse and touch drag the whole group, release never launches, Exit preserv
     await expect(page.locator('#pog-exe-hint')).toBeVisible();
     expect(await positionFor(page)).toBe(moved);
     await page.reload();
+    await returnToDesktop(page);
     await expect(groupFor(page)).toHaveClass(/is-ready/);
     await expectCentred(page);
 });
@@ -175,8 +178,9 @@ test('keyboard focus stays visible and Enter launches; a single mouse click does
     if(!isMobile) {
         await shortcutFor(page).click();
         await expect(page.locator('#pog-launch-loading')).toBeHidden();
-        await page.mouse.click(5,5);
     }
+    // Start keyboard navigation from the desktop, rather than the hidden Exit item.
+    await page.mouse.click(5,5);
     await page.keyboard.press('Tab');
     await expect(shortcutFor(page)).toBeFocused();
     expect(await shortcutFor(page).evaluate(node=>node.matches(':focus-visible'))).toBe(true);

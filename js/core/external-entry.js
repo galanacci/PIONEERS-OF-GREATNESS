@@ -1,5 +1,5 @@
 import { ENTRY_CONTEXT } from "./entry-context.js";
-import { runPoGBoot } from "./boot.js?v=local-loading-video-entry";
+import { runPoGBoot } from "./boot.js?v=20261215-click-entry";
 
 let started = false;
 

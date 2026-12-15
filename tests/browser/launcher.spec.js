@@ -1,9 +1,10 @@
 import { test, expect } from "@playwright/test";
+import {returnToDesktop} from "./helpers/desktop.js";
 
-test("selects an appropriate launch asset and performance tier for the device", async ({ page }) => {
+test("selects an appropriate launch asset and performance tier for the device", async ({ page, isMobile }) => {
     await page.goto("/");
     const loadingVideo = page.locator("#pog-launch-loading-video");
-    await expect(loadingVideo).not.toHaveAttribute("src", /.+/);
+    await expect(loadingVideo).toHaveAttribute("src", isMobile ? /pog-launch-loading-mobile-optimized\.mp4$/ : /pog-launch-loading-desktop-optimized\.mp4$/);
     await expect(loadingVideo).toHaveAttribute("preload", "none");
     await expect(loadingVideo).toHaveAttribute("data-mobile-src", /pog-launch-loading-mobile-optimized\.mp4$/);
     await expect(loadingVideo).toHaveAttribute("data-desktop-src", /pog-launch-loading-desktop-optimized\.mp4$/);
@@ -24,6 +25,7 @@ test("loading preview opens the main menu after the launch screen", async ({ pag
 
 test("the launch instruction matches the input mode and returns after every exit and reload", async ({ page, isMobile }) => {
     await page.goto("/");
+    await returnToDesktop(page);
     const isTouch = isMobile;
     const hint = page.locator("#pog-exe-hint");
     const shortcut = page.locator("#pog-exe-shortcut");
@@ -42,6 +44,8 @@ test("the launch instruction matches the input mode and returns after every exit
     await page.getByRole('menuitem', {name:'EXIT',exact:true}).click();
     await expect(hint).toBeVisible();
     await page.reload();
+    await expect(page.getByRole("button",{name:"CLICK TO ENTER",exact:true})).toBeVisible();
+    await returnToDesktop(page);
     await expect(hint).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('pog:desktop-shortcut-hint:v1'))).toBeNull();
 });
@@ -63,11 +67,12 @@ test("the main menu fades in but hard-cuts when exiting", async ({ page }) => {
 test("PoG.EXE can be selected and dragged without persisting its position", async ({ page }) => {
     test.skip(page.viewportSize()?.width <= 680, "Mobile uses single-tap launch.");
     await page.goto("/");
+    await returnToDesktop(page);
     const shortcut = page.locator("#pog-exe-shortcut");
     await expect(shortcut).toBeVisible();
     await expect(shortcut).toHaveText("PoG.EXE");
     await shortcut.hover();
-    await expect(shortcut).toHaveCSS("color", "rgb(255, 255, 255)");
+    await expect(shortcut).toHaveCSS("color", "rgb(155, 112, 223)");
     await shortcut.click();
     await expect(shortcut).toHaveClass(/is-selected/);
 
@@ -77,6 +82,7 @@ test("PoG.EXE can be selected and dragged without persisting its position", asyn
     const after = await group.evaluate((element) => element.style.transform);
     expect(after).not.toBe(before);
     await page.reload();
+    await returnToDesktop(page);
     await expect(group).toHaveCSS("transform", /matrix/);
     await expect.poll(() => group.evaluate(element => element.style.transform)).toBe(before);
 });
@@ -86,8 +92,9 @@ test("double clicking PoG.EXE starts the returning entry path", async ({ page })
     await page.goto("/");
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.reload();
+    await returnToDesktop(page);
     const progress = page.locator("#pog-launch-progress");
-    await expect(progress).toHaveAttribute("aria-valuenow", "1");
+    await expect(progress).toBeHidden();
     const progressAtStart = page.evaluate(() => new Promise((resolve) => {
         window.addEventListener("pog:start-requested", () => {
             resolve(document.getElementById("pog-launch-progress")?.getAttribute("aria-valuenow"));
@@ -119,6 +126,7 @@ test("a mobile tap selects PoG.EXE briefly then launches", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(() => localStorage.setItem("pog:founder-introduction:v2", "complete"));
     await page.reload();
+    await returnToDesktop(page);
     const shortcut = page.locator("#pog-exe-shortcut");
     const sawSelected = page.evaluate(() => new Promise((resolve) => {
         const shortcutElement = document.getElementById("pog-exe-shortcut");
@@ -143,7 +151,7 @@ test("the narrated poem retains every word already spoken", async ({ page }) => 
     await page.goto("/");
     await page.evaluate(() => localStorage.removeItem("pog:founder-introduction:v2"));
     await page.reload();
-    await page.locator("#pog-exe-shortcut").dblclick();
+    await page.getByRole("button",{name:"CLICK TO ENTER",exact:true}).click();
     await expect(page.locator("#founder-introduction")).toHaveClass(/is-open/, { timeout: 5000 });
     await page.waitForFunction(() => document.querySelector("#founder-poem-narration")?.currentTime >= 5.8, null, { timeout: 15000 });
     const state = await page.locator("#founder-introduction-copy .is-active").evaluate((element) => ({
@@ -163,7 +171,7 @@ test("the first-visit poem reveals a clean delayed skip path", async ({ page }) 
     await page.goto("/");
     await page.evaluate(() => localStorage.removeItem("pog:founder-introduction:v2"));
     await page.reload();
-    await page.locator("#pog-exe-shortcut").dblclick();
+    await page.getByRole("button",{name:"CLICK TO ENTER",exact:true}).click();
     const introduction = page.locator("#founder-introduction");
     const skip = page.locator("#founder-introduction-skip");
     await expect(introduction).toHaveClass(/is-open/, { timeout: 5000 });

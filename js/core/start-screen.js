@@ -1,4 +1,4 @@
-import { runPoGBoot, prepareLoadingVideo } from './boot.js?v=local-loading-video-entry';
+import { runPoGBoot, prepareLoadingVideo } from './boot.js?v=20261215-click-entry';
 import { readLocation } from './location.js?v=20261210-product-pages';
 import { ENTRY_CONTEXT } from './entry-context.js';
 

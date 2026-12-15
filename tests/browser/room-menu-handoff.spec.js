@@ -64,10 +64,11 @@ test('browser Back to the menu never exposes the desktop',async({page})=>{
     await expectNoFlash(page);
 });
 
-test('fresh homepage and intentional EXIT still show the desktop shortcut',async({page})=>{
+test('fresh homepage waits for entry and intentional EXIT reveals the desktop shortcut',async({page})=>{
     await page.goto('/');
     const shortcut=page.locator('#pog-exe-shortcut');
-    await expect(shortcut).toBeVisible();
+    await expect(shortcut).toBeHidden();
+    await expect(page.getByRole('button',{name:'CLICK TO ENTER',exact:true})).toBeVisible();
     await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pog:opening-complete')));
     await expect(shortcut).toBeHidden();
     await page.getByRole('menuitem',{name:'EXIT',exact:true}).click();
