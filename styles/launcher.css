@@ -140,6 +140,21 @@
     font-weight: 600;
     letter-spacing: .18em;
 }
+.pog-launch-start {
+    justify-self: center;
+    min-height: 44px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    color: #fff;
+    font: 600 11px/1.4 var(--font-brand);
+    letter-spacing: .18em;
+    cursor: pointer;
+    transition: color 160ms ease;
+}
+.pog-launch-start:is(:hover,:focus-visible,:active) { border: 0; outline: 0; background: transparent; color: #9b70df; }
+.pog-launch-start[hidden], .pog-launch-progress[hidden] { display: none; }
+.start-entry-pending .pog-desktop, .start-entry-pending .pog-desktop * { visibility: hidden !important; pointer-events: none !important; }
 .pog-launch-progress-track {
     display: block;
     box-sizing: border-box;

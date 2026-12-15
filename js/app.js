@@ -13,8 +13,9 @@ import { initOpening } from "./rooms/founder.js?v=20260919-loading-preview";
 import { initFounderHub } from "./rooms/founder-hub.js?v=20261210-product-pages";
 import { initFounderMission } from "./rooms/founder-mission.js";
 import { initWaitlist } from "./services/waitlist.js";
-import { initLauncher } from "./core/launcher.js?v=20261215-idle-bounce";
-import { initExternalEntry } from "./core/external-entry.js?v=20261206-unpadded-counter";
+import { initLauncher } from "./core/launcher.js?v=local-loading-entry";
+import { initStartScreen } from "./core/start-screen.js?v=local-loading-entry";
+import { initExternalEntry } from "./core/external-entry.js?v=local-loading-entry";
 import { initTouchFeedback } from "./core/touch-feedback.js?v=20261215-held-press";
 import { initSelectInteractions } from "./core/select-interactions.js?v=20261215-purple-pickers";
 import { initPerformanceTier } from "./core/performance-tier.js";
@@ -29,6 +30,7 @@ initAudio();
 initMenuSound();
 initMenu();
 initLauncher();
+initStartScreen();
 initTouchFeedback();
 initSelectInteractions();
 initPresentationLock();
@@ -41,5 +43,6 @@ initDocumentary();
 initCollections();
 
 // Run external-entry routing only after the normal PoG controllers/listeners
-// are mounted. Direct visitors still remain on the PoG desktop.
+// are mounted. Ordinary visits wait on the click-to-enter loading screen.
 if (!initLocations()) initExternalEntry();
+document.documentElement.classList.remove('start-entry-pending');
