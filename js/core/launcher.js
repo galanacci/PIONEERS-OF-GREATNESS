@@ -1,4 +1,5 @@
 import { runPoGBoot } from "./boot.js?v=20261206-unpadded-counter";
+import { initIdleShortcut } from "./idle-shortcut.js?v=20261215-group-bounce";
 
 const LAUNCH_START_DELAY = 180;
 const LOADING_PREVIEW_ENABLED =
@@ -51,8 +52,14 @@ export function initLauncher() {
     };
     const showHint = () => hint.classList.add("is-visible");
     const hideHint = () => hint.classList.remove("is-visible");
+    const idle = initIdleShortcut({
+        desktop, group, getPosition: () => position, getBounds: bounds,
+        setPosition: next => { hasMoved = true; position = next; render(); },
+        busy: () => launching || Boolean(drag)
+    });
     const launch = async () => {
         if (launching || drag) return;
+        idle.reset();
         launching = true;
         mouseClicks = 0;
         hideHint();
@@ -67,6 +74,7 @@ export function initLauncher() {
 
     group.addEventListener("pointerdown", event => {
         if (launching || drag || !event.isPrimary || event.button !== 0) return;
+        idle.pause();
         shortcut.classList.add("is-selected");
         shortcut.focus({preventScroll: true});
         window.dispatchEvent(new CustomEvent("pog:menu-sound", {detail: {name: "select"}}));
@@ -90,6 +98,7 @@ export function initLauncher() {
         if (!drag || drag.id !== event.pointerId) return;
         const completed = drag;
         drag = null;
+        idle.resume();
         if (group.hasPointerCapture(event.pointerId)) group.releasePointerCapture(event.pointerId);
         if (cancelled || completed.moved || !completed.onShortcut) { mouseClicks = 0; return; }
         if (completed.type === "touch" || completed.type === "pen") launch();
@@ -124,6 +133,7 @@ export function initLauncher() {
         group.classList.add("is-ready");
         shortcut.classList.add("is-ready");
         showHint();
+        idle.resume();
     });
     // Preserve the existing developer-only boot preview.
     if (LOADING_PREVIEW_ENABLED) setTimeout(launch, 0);
