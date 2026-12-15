@@ -28,9 +28,12 @@ test('click or tap enables audio and boots a returning visitor; Exit returns to 
  await expect.poll(()=>video.evaluate(n=>!n.paused&&n.readyState>=2)).toBe(true);
  await video.evaluate(n=>{window.__entryBootSeeks=0;n.addEventListener('seeking',()=>window.__entryBootSeeks++);});
  const start=page.getByRole('button',{name:'CLICK TO ENTER',exact:true});
+ const logoBefore=await page.locator('.pog-launch-full-logo').boundingBox();
  if(isMobile)await start.tap();else await start.click();
  await expect(start).toBeHidden();
  await expect(page.locator('#pog-launch-progress')).toBeVisible();
+ const logoAfter=await page.locator('.pog-launch-full-logo').boundingBox();
+ for(const key of ['x','y','width','height']) expect(logoAfter[key]).toBeCloseTo(logoBefore[key],1);
  expect(await page.evaluate(()=>window.__entryBootSeeks)).toBe(0);
  await expect(page.locator('#menu-overlay')).toHaveClass(/is-open/);
  await expect(page.locator('#pog-launch-loading')).toBeHidden();
