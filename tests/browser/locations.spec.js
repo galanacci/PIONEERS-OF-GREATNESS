@@ -81,9 +81,10 @@ test('Video Journal links select the requested episode before scene loading', as
     await expect(page.locator('#documentary-crt-archive-toggle')).toHaveAttribute('aria-label', 'Episodes, current episode 112');
 });
 
-test('fresh homepage is unchanged and cross-room history restores the exact entry', async ({ page }) => {
+test('fresh homepage waits for entry and cross-room history restores the exact entry', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#pog-desktop')).toBeVisible();
+    await expect(page.getByRole('button',{name:'CLICK TO ENTER',exact:true})).toBeVisible();
+    await expect(page.locator('#pog-desktop')).toBeHidden();
     await expect(page.locator('.world-room.is-open')).toHaveCount(0);
     await page.goto('/#/founder/journey/greatness');
     await expect(page.locator('#founder-journey-entry-title')).toHaveText('GREATNESS');

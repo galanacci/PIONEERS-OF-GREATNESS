@@ -52,7 +52,7 @@ function runLoadingProgress(elements, startedAt) {
     });
 }
 
-function prepareLoadingVideo(loadingVideo) {
+export function prepareLoadingVideo(loadingVideo) {
     if (!loadingVideo || loadingVideo.src) return;
 
     const mobile = window.matchMedia(
@@ -107,7 +107,7 @@ function openDestination({ source, destination, preview }) {
         return;
     }
 
-    // Normal PoG desktop launches keep the existing first-visit / returning
+    // Normal PoG launches keep the existing first-visit / returning
     // visitor logic owned by founder.js.
     window.dispatchEvent(new CustomEvent("pog:start-requested", {
         detail: { source, preview }
@@ -130,6 +130,10 @@ export async function runPoGBoot({
     const elements = getLoadingElements();
     const { loading, loadingVideo } = elements;
 
+    document.getElementById('pog-launch-start')?.setAttribute('hidden', '');
+    loading?.classList.remove('is-awaiting-start');
+    if (elements.loadingProgress) elements.loadingProgress.hidden = false;
+
     window.dispatchEvent(new CustomEvent("pog:menu-sound", {
         detail: { name: "boot" }
     }));
@@ -147,6 +151,7 @@ export async function runPoGBoot({
 
     loading.hidden = false;
     loading.setAttribute("aria-hidden", "false");
+    loading.setAttribute('aria-label', 'Loading PIONEERS OF GREATNESS');
     loading.classList.remove("is-blackout", "is-exiting");
 
     requestAnimationFrame(() => loading.classList.add("is-open"));
@@ -168,10 +173,14 @@ export async function runPoGBoot({
             : loadingDurationSeconds) - loadingDurationSeconds
     );
 
-    loadingVideo.currentTime = Math.random() * playableDuration;
-    loadingVideo.play().catch(() => {
-        // Muted playback may still be restricted on some browsers.
-    });
+    // A click-to-enter screen may already be playing this same background.
+    // Continue that playback while the bar loads instead of seeking again.
+    if (loadingVideo.paused) {
+        loadingVideo.currentTime = Math.random() * playableDuration;
+        loadingVideo.play().catch(() => {
+            // Muted playback may still be restricted on some browsers.
+        });
+    }
 
     await progressComplete;
 

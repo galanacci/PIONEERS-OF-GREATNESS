@@ -2,7 +2,7 @@
 
 ## Visitor experience
 
-Ordinary homepage visits start at the PoG.EXE desktop. The shortcut interaction supplies the user gesture needed to initiate audio; preserve this launch step. Existing direct content links and GALANACCI entry routes retain their own behaviour. The shortcut and instruction form one centred, draggable group inside safe desktop margins above the copyright footer. A moved position lasts only for the current page session, survives app open/Exit, and is clamped after resize; a reload starts centred and ignores legacy saved positions. The icon never drifts automatically. The instruction reads DOUBLE-CLICK PoG.EXE TO OPEN for desktop pointers and TAP PoG.EXE TO OPEN for touch, appears on every desktop return, and hides on launch. Its six-second brightness pulse stays readable and becomes static under reduced motion. Drag/cancel never launches; desktop requires double-click, touch requires a stationary tap, and focused Enter remains supported.
+Ordinary homepage visits open the original muted boot-video screen with CLICK TO ENTER beneath the full PoG logo. The explicit click/tap or focused Enter supplies the audio gesture. The prompt blinks slowly every 2.8 seconds and stays steady on hover, keyboard focus or reduced motion. A reserved 44px control row keeps the logo in exactly the same position when the prompt becomes the 1–100 loading bar; an already-playing background continues without seeking. Intentional EXIT reveals the PoG.EXE desktop. The shortcut and instruction remain one centred, draggable group within safe margins above the copyright footer; moved positions last for the page session, survive app open/Exit and clamp after resize. After ten seconds on the desktop the group starts its slow boundary bounce, except under reduced motion. Drag/cancel never launches; desktop double-click, touch tap and focused Enter still open the app. Refresh returns to CLICK TO ENTER and resets the shortcut position. Direct content and GALANACCI entry routes retain their own behaviour.
 
 - `index.html` contains the semantic shell and room markup.
 - `style.css` is the stylesheet entry point.
@@ -16,9 +16,9 @@ Ordinary homepage visits start at the PoG.EXE desktop. The shortcut interaction 
 - `js/services/` owns the waitlist integration.
 - `js/room-registry.js` is the central list of available rooms.
 
-BEGIN emits `pog:start-requested`; first-time visitors receive the full unskippable poem followed by the Greatness Tee image-and-ENTER reveal. Once completed, the persisted CONTINUE state opens the menu directly behind the loading veil. The Origin frame `THE FIRST PHYSICAL EXPRESSION` becomes the only poem replay easter egg and returns visitors to that frame after completion or SKIP. Rooms communicate through separate `pog:*` browser events. A room controller emits `pog:room-opened`, `pog:room-closing` and `pog:room-closed`; media modules use these lifecycle events to clean up playback.
+The boot controller emits `pog:start-requested` at 100% beneath the loading blackout. First-time visitors receive the narrated poem with its existing seven-second delayed SKIP and then the main menu. Completed visitors reach the menu directly. The Origin frame THE FIRST PHYSICAL EXPRESSION remains the poem replay easter egg and returns visitors to that frame after completion or SKIP. Rooms communicate through separate `pog:*` browser events. A room controller emits `pog:room-opened`, `pog:room-closing` and `pog:room-closed`; media modules use these lifecycle events to clean up playback.
 
-Room-to-menu returns open the menu fully opaque in the same turn, without the initial-launch fade. Keep the desktop and all of its descendants hidden while a room, menu, poem or launch screen is active: the shortcut and hint have explicit visible states that otherwise override inherited visibility. Ordinary first launch and intentional EXIT retain their existing desktop/audio behaviour.
+Room-to-menu returns open the menu fully opaque in the same turn, without the initial-launch fade. Keep the desktop and all of its descendants hidden while a room, menu, poem or launch screen is active: the shortcut and hint have explicit visible states that otherwise override inherited visibility. The initial page waits on CLICK TO ENTER; intentional EXIT reveals the desktop.
 
 Founder Hub labels, availability, Origin frames and the eight Journey memories live in `data/founder-room.json`. Later Founder stages extend this single content source with principles, notes and the current mission.
 
@@ -52,7 +52,7 @@ This resynchronisation step is mandatory after every production release.
 
 ### Content links
 
-Copy the address bar while viewing a room, Journey chapter, Behind the Scenes entry, Video Journal episode or FORGE colourway. Fragment routes work on the static host and survive refresh and browser Back/Forward. They open content directly without requiring the desktop launch or intro playback; the normal unlinked first visit is unchanged.
+Copy the address bar while viewing a room, Journey chapter, Behind the Scenes entry, Video Journal episode or FORGE colourway. Fragment routes work on the static host and survive refresh and browser Back/Forward. They open content directly without requiring the desktop launch or intro playback; the normal unlinked homepage waits on the CLICK TO ENTER screen.
 
 - `/#/founder/journey/greatness` — exact Journey chapter (content ID).
 - `/#/behind-the-scenes/18122434631318616` — exact archive entry (stable Instagram ID).

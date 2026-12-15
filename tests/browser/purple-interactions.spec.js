@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {returnToDesktop} from './helpers/desktop.js';
 const purple='rgb(155, 112, 223)';
 async function colourOnly(control) {
  await expect(control).toHaveCSS('color',purple);
@@ -7,6 +8,7 @@ async function colourOnly(control) {
 }
 test('launcher artwork and label use colour for hover, touch and keyboard selection',async({page,isMobile},info)=>{
  await page.goto('/');
+ await returnToDesktop(page);
  const shortcut=page.locator('#pog-exe-shortcut');
  await expect(shortcut).toBeVisible();
  if(!isMobile) await shortcut.hover();

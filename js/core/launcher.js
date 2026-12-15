@@ -1,4 +1,4 @@
-import { runPoGBoot } from "./boot.js?v=20261206-unpadded-counter";
+import { runPoGBoot } from "./boot.js?v=20261215-click-entry";
 import { initIdleShortcut } from "./idle-shortcut.js?v=20261215-group-bounce";
 
 const LAUNCH_START_DELAY = 180;
