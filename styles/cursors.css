@@ -1,0 +1,12 @@
+/* Visible desktop affordance for every actionable control, including icons,
+   image buttons, native pickers and the draggable PoG.EXE launch shortcut. */
+@media (any-hover: hover) and (any-pointer: fine) {
+    :root :is(button,a[href],select,option,summary,label[for],label:has(input,select,textarea),[role="button"],[role="link"],[role="menuitem"],[role="option"],input[type="button"],input[type="submit"],input[type="reset"],input[type="checkbox"],input[type="radio"],input[type="range"],input[type="file"]) {
+        cursor: pointer !important;
+    }
+    :root :is(input:not([type]),input[type="text"],input[type="email"],input[type="search"],input[type="tel"],input[type="url"],input[type="password"],input[type="number"],textarea) {
+        cursor: text !important;
+    }
+    html:root :is(:disabled,[aria-disabled="true"]) { cursor: not-allowed !important; }
+    html:root [inert], html:root [inert] * { cursor: default !important; }
+}
