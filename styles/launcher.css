@@ -164,10 +164,7 @@
 .pog-launch-loading.is-awaiting-start .pog-launch-start { animation: pog-start-fade 2.8s ease-in-out infinite; }
 @keyframes pog-start-fade {
     0%, 100% { opacity: 1; }
-    50% { opacity: .3; }
-}
-@media (prefers-reduced-motion: reduce) {
-    .pog-launch-loading.is-awaiting-start .pog-launch-start { animation: none; opacity: 1; }
+    50% { opacity: .1; }
 }
 .pog-launch-start[hidden], .pog-launch-progress[hidden] { display: none; }
 .start-entry-pending .pog-desktop, .start-entry-pending .pog-desktop * { visibility: hidden !important; pointer-events: none !important; }

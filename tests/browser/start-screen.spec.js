@@ -19,7 +19,7 @@ for(const target of ['background','logo']) test(`clicking the entry ${target} st
  expect(await page.evaluate(()=>window.__bootStarts)).toBe(1);
 });
 
-test('entry prompt fades smoothly, including on desktop hover, and respects reduced motion',async({page,isMobile})=>{
+test('entry prompt fades smoothly on hover even when desktop animation settings are off',async({page,isMobile})=>{
  await page.goto('/');
  const start=page.getByRole('button',{name:'*CLICK TO ENTER*',exact:true});
  await expect(start).toBeVisible();
@@ -36,12 +36,17 @@ test('entry prompt fades smoothly, including on desktop hover, and respects redu
  expect(samples[0]).toBeCloseTo(1);
  expect(samples[1]).toBeGreaterThan(samples[2]);
  expect(samples[1]).toBeLessThan(samples[0]);
- expect(samples[2]).toBeCloseTo(.3);
+ expect(samples[2]).toBeCloseTo(.1);
  expect(samples[3]).toBeCloseTo(samples[1]);
  expect(samples[4]).toBeCloseTo(1);
  await page.emulateMedia({reducedMotion:'reduce'});
- await expect(start).toHaveCSS('animation-name','none');
- await expect(start).toHaveCSS('opacity','1');
+ await expect(start).toHaveCSS('animation-name','pog-start-fade');
+ const dimmed=await start.evaluate(node=>{
+  const animation=node.getAnimations().find(a=>a.animationName==='pog-start-fade');
+  animation.pause();animation.currentTime=1400;
+  return Number(getComputedStyle(node).opacity);
+ });
+ expect(dimmed).toBeCloseTo(.1);
 });
 
 test('a fresh page plays the original muted boot video while waiting for the start click',async({page,isMobile},info)=>{
