@@ -26,7 +26,8 @@ test('keyboard menu selection includes its subtitle without a box',async({page})
  await page.goto('/');
  await page.evaluate(()=>window.dispatchEvent(new CustomEvent('pog:opening-complete')));
  const menu=page.getByRole('menuitem',{name:'COLLECTIONS',exact:true});
- await menu.focus();
+ await page.keyboard.press('ArrowUp');
+ await page.keyboard.press('ArrowUp');
  await colourOnly(menu);
  await expect(menu.locator('.menu-item-subtitle')).toHaveCSS('color',purple);
  await expect(menu).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
@@ -44,10 +45,9 @@ test('product actions, enquiry input and Back use purple; models retain zoom and
  await card.click();
  const action=page.getByRole('button',{name:'Made-to-order enquiry',exact:true});
  await expect(action).toBeVisible();
- const border=await action.evaluate(n=>getComputedStyle(n).borderTopColor);
  await action.focus();
  await colourOnly(action);
- await expect(action).toHaveCSS('border-top-color',border);
+ await expect(action).toHaveCSS('border-top-color',purple);
  await action.click();
  const country=page.locator('[data-collections-panel="enquiry"] select').first();
  await country.focus();

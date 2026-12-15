@@ -305,7 +305,6 @@ button:hover {
     }
     :is(button, a[href], [role="button"], [role="menuitem"], [role="option"]).is-touch-resting:not(.is-selected):not(.is-current):not(.is-active):not([aria-current="true"]):not([aria-expanded="true"]):not([aria-disabled="true"]) {
         color: #fff !important;
-        background-color: transparent !important;
         transition: color 260ms ease, border-color 260ms ease, background-color 260ms ease !important;
     }
     .room-return.is-touch-resting { color: #fff !important; text-decoration: none !important; }

@@ -1,0 +1,48 @@
+/* Remembered menu position is not a visible selection until keys are used. */
+#menu-overlay .menu-list .menu-item { color: #fff !important; background: transparent; }
+#menu-overlay .menu-list .menu-item .menu-item-subtitle { color: #aaa !important; }
+#menu-overlay .menu-list .menu-item::before { opacity: 0; }
+#menu-overlay .menu-list.is-keyboard-nav .menu-item.is-selected,
+#menu-overlay .menu-list .menu-item:is(:active,.is-touch-feedback) { color: #9b70df !important; }
+#menu-overlay .menu-list.is-keyboard-nav .menu-item.is-selected .menu-item-subtitle,
+#menu-overlay .menu-list .menu-item:is(:active,.is-touch-feedback) .menu-item-subtitle { color: inherit !important; }
+#menu-overlay .menu-list.is-keyboard-nav .menu-item.is-selected::before,
+#menu-overlay .menu-list .menu-item:is(:active,.is-touch-feedback)::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+    #menu-overlay .menu-list .menu-item:hover { color: #9b70df !important; }
+    #menu-overlay .menu-list .menu-item:hover .menu-item-subtitle { color: inherit !important; }
+    #menu-overlay .menu-list .menu-item:hover::before { opacity: 1; }
+}
+#menu-overlay .menu-list .menu-item[aria-disabled="true"] { color: rgba(255,255,255,.4) !important; }
+
+/* Unboxed chapter links follow the same intentional colour-only feedback. */
+#founder-room :is(.founder-hub-item,.founder-journey-item).is-selected:not(:hover,:focus-visible,:active,.is-touch-feedback) { color: rgba(255,255,255,.7); background: transparent; box-shadow: none; }
+#founder-room :is(.founder-hub-item,.founder-journey-item).is-selected:not(:hover,:focus-visible,:active,.is-touch-feedback)::before { opacity: 0; }
+
+/* Boxed navigation follows the size choices: accent border, then filled press.
+   Disabled controls, icon-only controls and 3D models keep their own treatment. */
+:is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email) {
+    transition: color 100ms ease, border-color 100ms ease, background-color 100ms ease !important;
+}
+:is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email):not(:disabled):not([aria-disabled="true"]):focus-visible {
+    color: #9b70df !important; border-color: #9b70df !important; background-color: #000 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+    :is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email):not(:disabled):not([aria-disabled="true"]):hover {
+        color: #9b70df !important; border-color: #9b70df !important; background-color: #000 !important;
+    }
+}
+:is(#founder-room,#documentary-room,#field-notes-room,#collections-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle,.collections-product-action,.collections-order-form button,.collections-order-email):not(:disabled):not([aria-disabled="true"]):is(:active,.is-touch-feedback,.is-active,[aria-expanded="true"],[aria-pressed="true"]) {
+    color: #fff !important; border-color: #c5a3ff !important; background-color: #39254d !important;
+}
+
+/* Automatic focus after opening a chapter is not a keyboard selection. */
+:root:not(.is-keyboard-input) :is(#founder-room,#documentary-room,#field-notes-room) :is(.page-controls button,.founder-origin-control,.founder-journey-control,.archive-bottom-menu,.journey-menu-return,.founder-origin-return,.founder-journey-return,.documentary-crt-controls > button,.documentary-crt-archive-toggle):not(:disabled):focus-visible:not(:hover,:active,.is-touch-feedback,[aria-expanded="true"]) {
+    color: #fff !important; border-color: #fff !important; background-color: #000 !important;
+}
+/* One neutral scrollbar treatment for every scrolling surface. */
+:root, :root * { scrollbar-color: #737373 #080808 !important; scrollbar-width: auto !important; }
+:root *::-webkit-scrollbar { display: block !important; width: 11px !important; height: 11px !important; }
+:root *::-webkit-scrollbar-track { background: #080808 !important; }
+:root *::-webkit-scrollbar-thumb { background: #737373 !important; border: 2px solid #080808; border-radius: 8px; }
+:root *::-webkit-scrollbar-corner { background: #080808; }

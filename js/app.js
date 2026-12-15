@@ -2,7 +2,7 @@ import { initLocations } from "./core/location.js?v=20261210-product-pages";
 import { initAudio } from "./core/audio.js";
 import { initPageTemplate } from "./rooms/page-template.js?v=20261206-founder-menu-return";
 import { initScrollingHeaders } from "./rooms/scrolling-headers.js";
-import { initMenu } from "./core/menu.js?v=20261213-room-handoff";
+import { initMenu } from "./core/menu.js?v=20261215-unified-controls";
 import { initMenuSound } from "./core/menu-sound.js";
 import { initPresentationLock } from "./core/presentation-lock.js";
 import { initRoomController } from "./core/room-controller.js?v=20261204-room-entry";
@@ -15,7 +15,7 @@ import { initFounderMission } from "./rooms/founder-mission.js";
 import { initWaitlist } from "./services/waitlist.js";
 import { initLauncher } from "./core/launcher.js?v=20261215-idle-bounce";
 import { initExternalEntry } from "./core/external-entry.js?v=20261206-unpadded-counter";
-import { initTouchFeedback } from "./core/touch-feedback.js";
+import { initTouchFeedback } from "./core/touch-feedback.js?v=20261215-held-press";
 import { initPerformanceTier } from "./core/performance-tier.js";
 import { initOrientationGuard } from "./core/orientation-guard.js";
 
