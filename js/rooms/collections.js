@@ -111,7 +111,38 @@ export function initCollections() {
             objectPosition: 'center'
         });
     };
-    new ResizeObserver(frameEditorial).observe(imageContainer);
+    const edgeFrameKeys = new WeakMap();
+    const frameEdgeExtension = () => {
+        const image = productImages[imageIndex];
+        const extension = image?.querySelector('.collections-product-edge-extension');
+        const photo = image?.querySelector('img');
+        if (!extension) return;
+        extension.hidden = true;
+        if (!window.matchMedia('(min-width:761px)').matches || !photo?.complete || !photo.naturalWidth) return;
+        const {width, height} = image.getBoundingClientRect();
+        if (!width || !height) return;
+        const key = `${photo.currentSrc}:${width}:${height}`;
+        if (key === edgeFrameKeys.get(extension)) { extension.hidden = false; return; }
+        const context = extension.getContext('2d');
+        if (!context) return;
+        // Stretch only the outermost pixel columns into the side gutters.
+        // The original photograph stays whole, centred and undistorted above it.
+        extension.width = Math.ceil(width);
+        extension.height = Math.ceil(height);
+        const scale = Math.min(width / photo.naturalWidth, height / photo.naturalHeight);
+        const drawnWidth = photo.naturalWidth * scale;
+        const drawnHeight = photo.naturalHeight * scale;
+        const left = (width - drawnWidth) / 2, top = (height - drawnHeight) / 2;
+        if (left > 0) {
+            context.drawImage(photo, 0, 0, 1, photo.naturalHeight, 0, top, left + 1, drawnHeight);
+            context.drawImage(photo, photo.naturalWidth - 1, 0, 1, photo.naturalHeight,
+                left + drawnWidth - 1, top, left + 1, drawnHeight);
+        }
+        edgeFrameKeys.set(extension, key);
+        extension.hidden = false;
+    };
+    const frameGallery = () => { frameEditorial(); frameEdgeExtension(); };
+    new ResizeObserver(frameGallery).observe(imageContainer);
 
     const sendReady = () => {
         if (readySent) return;
@@ -131,7 +162,7 @@ export function initCollections() {
         const description = productImages[imageIndex]?.querySelector('img')?.alt || products[selected]?.images?.[imageIndex]?.alt;
         const announcement = `Image ${imageIndex + 1} of ${imageCount}${description ? `: ${description}` : ""}`;
         if (imageStatus.textContent !== announcement) imageStatus.textContent = announcement;
-        frameEditorial();
+        frameGallery();
     };
 
     const ensureImageSlots = (count) => {
@@ -253,11 +284,19 @@ export function initCollections() {
                 content.decoding = "async";
                 content.draggable = false;
                 setFocalPoint(content, asset);
-                content.addEventListener('load', frameEditorial);
+                content.addEventListener('load', frameGallery);
+                content.addEventListener('error', frameGallery);
             } else {
                 content.querySelector("[data-collections-image-title]").textContent = product.title;
             }
             image.replaceChildren(content);
+            if (asset?.presentation === 'background') {
+                const extension = document.createElement('canvas');
+                extension.className = 'collections-product-edge-extension';
+                extension.setAttribute('aria-hidden', 'true');
+                extension.hidden = true;
+                image.prepend(extension);
+            }
             image.classList.toggle('is-background', asset?.presentation === 'background');
             image.classList.toggle('is-editorial', asset?.framing === 'editorial');
             image.hidden = itemIndex >= imageCount;

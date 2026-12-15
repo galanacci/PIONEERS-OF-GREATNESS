@@ -28,6 +28,8 @@ Video Journal is still-first: approved desktop/mobile captures of the settled wo
 
 ## Content pipelines
 
+Desktop product close-ups and editorials retain their uncropped, proportional centre photograph. A decorative 2D canvas extends its outermost pixel columns into the side gutters, matching the approved horizontal edge-stretch reference. It redraws only when the active source or frame size changes. Front/back product shots and mobile framing are unchanged; the extension requires no WebGL or additional image downloads.
+
 Collections keeps two product records and expands their `colourways[].model` into grouped showroom entries: jackets together, then vests. Accessible model cards share their measured frames with one WebGL renderer, use the existing garment-specific framing, and open the product with that colourway selected in both gallery and enquiry. A matching grouped photo fallback preserves every colourway when WebGL or a model cannot load; Collections is publicly available.
 
 Product galleries expose a compact colourway selector synchronized with the enquiry. Only the enquiry includes size guides. Jacket and vest share the body measurements confirmed by Francis, with garment-specific diagrams. The enquiry's content scrolls independently of its reserved action row on desktop and phones. Keyboard-focused showroom cards use a purple marker below the silhouette without a surrounding box. Diary entries link to a product only when their caption explicitly identifies one FORGE jacket or vest; general entries and jeans do not acquire unrelated product links.
