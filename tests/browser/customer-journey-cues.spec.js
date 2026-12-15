@@ -96,8 +96,8 @@ test('menu subtitle, eight silhouettes, keyboard marker and page zoom stay quiet
  await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM JACKET');
 });
 
-test('diary product links identify the garment and exclude jeans or general entries',async({page},info)=>{
- for(const [id,slug] of [['17984041317084170','forge-denim-jacket'],['18117034688494443','forge-denim-vest'],['18141892564509490',null]]){
+test('diary entries keep their Instagram link without product promotion links',async({page})=>{
+ for(const id of ['17984041317084170','18117034688494443','18141892564509490']){
   await page.goto(`/#/behind-the-scenes/${id}`);
   await expect(page.locator('#room-transition')).toHaveCSS('visibility','hidden');
   const piece=page.locator('.field-note-viewer-piece');
@@ -105,24 +105,7 @@ test('diary product links identify the garment and exclude jeans or general entr
   await expect(entry).toHaveCSS('color','rgb(255, 255, 255)');
   await expect(entry).toHaveCSS('text-decoration-line','underline');
   await expect(page.locator('.field-note-viewer-meta time')).toHaveCSS('color','rgb(255, 255, 255)');
-  if(info.project.name==='desktop'){
-   await entry.hover();await expect(entry).toHaveCSS('color','rgb(155, 112, 223)');
-   await page.mouse.move(0,0);
-   await entry.focus();await expect(entry).toHaveCSS('color','rgb(255, 255, 255)');
-  }
-  if(slug){
-   await expect(piece).toBeVisible();
-   await expect(piece).toHaveAttribute('href',`/products/${slug}/`);
-   await expect(page.locator('.field-note-viewer-link')).toHaveAttribute('href',/^https:\/\/www.instagram.com\/p\//);
-   const box=await piece.boundingBox();
-   expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(page.viewportSize().width);
-   if(slug==='forge-denim-jacket'){
-    await page.screenshot({path:info.outputPath('diary-piece-link.png')});
-    await piece.click();
-    await expect(page.locator('#collections-product-title')).toHaveText('FORGE DENIM JACKET');
-    await page.goBack();
-    await expect(page.locator('.field-note-viewer-piece')).toBeVisible();
-   }
-  }else await expect(piece).toBeHidden();
+  await expect(piece).toHaveCount(0);
+  await expect(entry).toHaveAttribute('href',/^https:\/\/www.instagram.com\/p\//);
  }
 });
