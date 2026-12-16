@@ -10,6 +10,7 @@ Ordinary homepage visits open the original muted boot-video screen with CLICK TO
 - `styles/archive-controls.css` owns Field Notes carousel and UNCUT chapter controls.
 - `styles/reading-layout.css` owns the shared room header spacing and type scale, single-scroll Journey/Mission/diary reading layouts, and focused mobile enquiry. Keep reading copy out of headers; use 16px or larger body copy, 14px functional labels, 44px touch targets, and purple focus/selection. Main-menu and image-gallery behaviour remain separate.
 - `js/app.js` starts independent modules.
+- `styles/foundation.css` and `js/core/presentation-lock.js` share the mobile presentation lock across all rooms and dynamic media: suppress native image/link callouts, text selection outside editable fields, and native media dragging. Keep form inputs, textareas, selects and editable content available for native editing/copy/paste. Do not cancel ordinary single-touch scrolling, gallery swipes or the pointer-driven desktop shortcut drag. Composed context-menu events are caught at document capture so 3D shadow content follows the same rule. Existing zoom and desktop policies are unchanged.
 - `js/core/` owns navigation, audio and room lifecycle.
 - `js/rooms/` owns room-specific rendering.
 - `js/rooms/founder.js` currently owns the preserved GREATNESS POEM opening ritual triggered by BEGIN; `js/rooms/founder-hub.js` separately owns the interactive Founder story state.
