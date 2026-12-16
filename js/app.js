@@ -4,7 +4,7 @@ import { initPageTemplate } from "./rooms/page-template.js?v=20261206-founder-me
 import { initScrollingHeaders } from "./rooms/scrolling-headers.js";
 import { initMenu } from "./core/menu.js?v=20261215-unified-controls";
 import { initMenuSound } from "./core/menu-sound.js";
-import { initPresentationLock } from "./core/presentation-lock.js";
+import { initPresentationLock } from "./core/presentation-lock.js?v=20261216-mobile-hold";
 import { initRoomController } from "./core/room-controller.js?v=20261204-room-entry";
 import { initDocumentary } from "./rooms/documentary.js?v=20261213-journal-entrance";
 import { initFieldNotes } from "./rooms/field-notes.js?v=20261215-no-product-links";

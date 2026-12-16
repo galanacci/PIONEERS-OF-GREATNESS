@@ -195,7 +195,7 @@ test("presentation controls match the viewing device", async ({ page }, testInfo
         bubbles: true,
         cancelable: true
     })));
-    expect(contextMenuAllowed).toBe(testInfo.project.name !== "desktop");
+    expect(contextMenuAllowed).toBe(false);
     const zoomGestures = await page.evaluate(() => {
         const gestureAllowed = document.dispatchEvent(new Event("gesturestart", { bubbles: true, cancelable: true }));
         const multiTouch = new Event("touchmove", { bubbles: true, cancelable: true });
