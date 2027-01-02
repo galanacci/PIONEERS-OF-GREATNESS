@@ -649,7 +649,7 @@ test("Founder Origin opens a kinetic pre-PoG visual archive", async ({ page }) =
     await expect(page.locator(".origin-memory")).toHaveCount(94);
     await expect(page.locator(".founder-origin-frame-header")).toHaveCount(0);
     await expect(page.locator(".founder-origin-controls")).toHaveCount(0);
-    await expect(page.locator(".origin-room-credit")).toHaveText("© 2026 A GALANACCI® COMPANY");
+    await expect(page.locator(".origin-room-credit")).toHaveText("© 2027 A GALANACCI® COMPANY");
     await expect(page.locator("#founder-room .room-return")).toHaveAttribute("aria-label", "Back to Founder");
 
     const firstMemory = page.locator(".origin-memory").first();

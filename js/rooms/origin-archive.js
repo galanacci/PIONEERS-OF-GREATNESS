@@ -16,7 +16,7 @@ export function createOriginArchive() {
     backdrop.setAttribute('aria-hidden', 'true');
     const credit = document.createElement('p');
     credit.className = 'origin-room-credit';
-    credit.textContent = '© 2026 A GALANACCI® COMPANY';
+    credit.textContent = '© 2027 A GALANACCI® COMPANY';
     shell.append(field, backdrop, credit);
 
     let disposed = false;
