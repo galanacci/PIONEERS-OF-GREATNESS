@@ -2,7 +2,7 @@ export const openMenu = () => window.dispatchEvent(new CustomEvent('pog:close-ro
 export function roomNavigationCredit() {
     const credit = document.createElement('p');
     credit.className = 'room-navigation-credit';
-    credit.textContent = '© 2026 A GALANACCI® COMPANY';
+    credit.textContent = '© 2027 A GALANACCI® COMPANY';
     return credit;
 }
 export function pageControls(previous, next) {
